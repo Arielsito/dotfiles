@@ -6,6 +6,7 @@ Row {
   spacing: 12
 
   readonly property real value: Osd.value
+  readonly property bool silent: Osd.muted || value <= 0
 
   // icon
   Item {
@@ -38,19 +39,44 @@ Row {
         PathLine { x: 2; y: 11 }
         PathLine { x: 2; y: 7 }
       }
+    }
+
+    // waves
+    Shape {
+      visible: Osd.kind === "volume" && !root.silent
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+
       ShapePath {
-        strokeColor: !Osd.muted && root.value > 0 ? Theme.fg : Theme.dim
+        strokeColor: Theme.fg
         strokeWidth: 1.8
         fillColor: "transparent"
         capStyle: ShapePath.RoundCap
         PathAngleArc { centerX: 9; centerY: 9; radiusX: 3.5; radiusY: 3.5; startAngle: -45; sweepAngle: 90 }
       }
       ShapePath {
-        strokeColor: !Osd.muted && root.value > 0.5 ? Theme.fg : Theme.dim
+        strokeColor: root.value > 0.5 ? Theme.fg : Theme.dim
         strokeWidth: 1.8
         fillColor: "transparent"
         capStyle: ShapePath.RoundCap
         PathAngleArc { centerX: 9; centerY: 9; radiusX: 6.8; radiusY: 6.8; startAngle: -45; sweepAngle: 90 }
+      }
+    }
+
+    // mute
+    Shape {
+      visible: Osd.kind === "volume" && root.silent
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+
+      ShapePath {
+        strokeColor: Theme.fg
+        strokeWidth: 1.8
+        capStyle: ShapePath.RoundCap
+        startX: 11.6; startY: 6.6
+        PathLine { x: 16.4; y: 11.4 }
+        PathMove { x: 16.4; y: 6.6 }
+        PathLine { x: 11.6; y: 11.4 }
       }
     }
 
@@ -61,6 +87,7 @@ Row {
 
       Rectangle {
         anchors.centerIn: parent
+        anchors.alignWhenCentered: false
         width: 7; height: 7; radius: 3.5
         color: Theme.fg
       }
@@ -69,10 +96,11 @@ Row {
         Rectangle {
           required property int index
           width: 1.8; height: 3; radius: 0.9
-          color: Theme.fg
+          color: root.value > (index + 0.5) / 8 ? Theme.fg : Theme.dim
           x: 9 - width / 2
           y: 0.5
           transform: Rotation { origin.x: 0.9; origin.y: 8.5; angle: index * 45 }
+          Behavior on color { ColorAnimation { duration: 120 } }
         }
       }
     }
