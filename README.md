@@ -14,7 +14,6 @@ dotfiles/
     ├── StatusSplit.qml                   # indicators, wifi/ethernet, battery (in use)
     ├── BatteryIcon.qml, WifiIcon.qml     # icons, shared by the bar and the notices
     ├── Reveal.qml                        # grows indicators in so the pill widens smoothly
-    ├── StatusRing.qml, StatusBars.qml    # older status designs (not used)
     ├── Osd.qml, OsdContent.qml           # volume / brightness OSD (+ notice logic)
     ├── NoticeContent.qml                 # battery / charger / wifi notices
     ├── Niri.qml                          # niri event-stream → workspaces/windows
