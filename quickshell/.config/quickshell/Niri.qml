@@ -9,7 +9,7 @@ Singleton {
   property var workspaces: []
   property var windows: ({})
   readonly property string focusedOutput: workspaces.find(w => w.is_focused)?.output ?? ""
-  property int casts: 0 // active screencasts (screen sharing)
+  property int casts: 0
 
   function workspacesOn(output) {
     return workspaces.filter(w => w.output === output).sort((a, b) => a.idx - b.idx);
@@ -46,7 +46,7 @@ Singleton {
     } else if (ev.CastsChanged) {
       casts = ev.CastsChanged.casts.length;
     } else if (Object.keys(ev)[0].startsWith("Cast")) {
-      castsQuery.running = true; // other cast events: payload unknown, ask niri for the list
+      castsQuery.running = true;
     } else if (ev.WindowClosed) {
       const m = Object.assign({}, windows);
       delete m[ev.WindowClosed.id];

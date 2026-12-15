@@ -1,12 +1,10 @@
 import QtQuick
 
-// Shows its content by growing from 0 to full width (+ the gap after it), so the
-// Row, and the pill around it, widen smoothly instead of jumping.
 Item {
   id: r
   property bool shown: false
   property real full: 16 // content width
-  property real gap: 9   // space after it, part of the reveal so nothing pops
+  property real gap: 9
   default property alias content: holder.data
 
   property real t: shown ? 1 : 0

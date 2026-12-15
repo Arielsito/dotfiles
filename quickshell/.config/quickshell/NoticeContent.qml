@@ -1,8 +1,6 @@
 import QtQuick
 import Quickshell.Services.UPower
 
-// [icon  Text  detail] shown in the middle piece for events: battery low,
-// charger plugged / unplugged, wifi connected / disconnected. Driven by Osd.notify().
 Row {
   id: root
   spacing: 10

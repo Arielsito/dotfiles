@@ -1,4 +1,3 @@
-// Saved variant: wifi signal bars + battery pill. To use it, swap StatusRing for StatusBars in Bar.qml.
 import QtQuick
 import Quickshell.Io
 import Quickshell.Services.UPower
@@ -45,7 +44,6 @@ Row {
     onTriggered: nmcli.running = true
   }
 
-  // battery: solid rounded body + tip, no outline
   Item {
     id: battery
     readonly property var dev: UPower.displayDevice

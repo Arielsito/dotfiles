@@ -1,17 +1,15 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Wifi antenna: dot + 3 arcs lit by signal; dim when disconnected, crossed out when off.
-// Used by the bar (StatusSplit) and by the notices (NoticeContent).
 Item {
   id: root
-  property int signal: -1        // 0-100, -1 = off / disconnected
+  property int signal: -1
   property bool wifiOff: false
 
   width: 18
   height: 15
 
-  readonly property real ox: 9   // antenna origin (its dot)
+  readonly property real ox: 9
   readonly property real oy: 13
 
   Shape {
@@ -48,7 +46,6 @@ Item {
     color: root.signal >= 0 ? Theme.accent : root.wifiOff ? Theme.occupied : Theme.dim
   }
 
-  // wifi off: a slash across the antenna, with a bg-colored halo behind it
   Shape {
     visible: root.wifiOff
     anchors.fill: parent
@@ -62,7 +59,7 @@ Item {
       PathLine { x: 13.5; y: 13 }
     }
     ShapePath {
-      strokeColor: Theme.occupied // same tone as the off arcs: the slash shouldn't shout
+      strokeColor: Theme.occupied
       strokeWidth: 1.6
       capStyle: ShapePath.RoundCap
       startX: 4.5; startY: 3

@@ -6,15 +6,13 @@ import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
-// What the bar's OSD shows. Volume comes from PipeWire events; brightness is
-// pushed by niri's brightness keys with `qs ipc call osd brightness`.
 Singleton {
   id: root
 
   property bool active: false
   property string kind: "volume" // "volume" | "brightness" | "notice"
-  property real brightness: 0     // 0-1
-  property bool hovered: false     // the mouse is over the OSD: keep it open
+  property real brightness: 0 // 0-1
+  property bool hovered: false
 
   readonly property PwNode sink: Pipewire.defaultAudioSink
   readonly property real volume: sink?.audio?.volume ?? 0
@@ -30,10 +28,10 @@ Singleton {
     hide.restart();
   }
 
-  // ---- notices: events shown in the middle piece (battery, charger, wifi) ----
+  // notices
   property string noticeIcon: ""   // "battery" | "wifi"
   property string noticeText: ""
-  property string noticeDetail: "" // secondary, dimmer (percent, network name)
+  property string noticeDetail: ""
   property bool noticeUrgent: false
 
   function notify(icon, text, detail, urgent, ms) {
@@ -53,9 +51,9 @@ Singleton {
   readonly property var bat: UPower.displayDevice
   readonly property bool hasBattery: bat.ready && bat.isLaptopBattery
   readonly property real batLevel: bat.energyCapacity > 0 ? bat.energy / bat.energyCapacity : 0
-  readonly property bool plugged: !UPower.onBattery // reacts faster than the battery's own state
+  readonly property bool plugged: !UPower.onBattery
   readonly property string batPercent: Math.round(batLevel * 100) + "%"
-  property int lowStage: 0 // 0 ok, 1 warned at 15%, 2 warned at 5%: warn once per threshold
+  property int lowStage: 0
 
   function checkLow() {
     if (!hasBattery)
@@ -91,7 +89,6 @@ Singleton {
       notify("wifi", wifiOff ? "Wifi off" : "Disconnected", "", false, 2500);
   }
 
-  // set from the OSD itself (click / drag / wheel)
   function set(v) {
     v = Math.max(0, Math.min(1, v));
     if (kind === "volume") {
@@ -100,7 +97,7 @@ Singleton {
       sink.audio.muted = false;
       sink.audio.volume = v;
     } else {
-      v = Math.max(0.01, v); // never fully black
+      v = Math.max(0.01, v);
       brightness = v;
       Quickshell.execDetached(["brightnessctl", "-q", "-c", "backlight", "set", Math.round(v * 100) + "%"]);
       show("brightness");
@@ -112,14 +109,13 @@ Singleton {
       sink.audio.muted = !sink.audio.muted;
   }
 
-  // PipeWire reports the initial volume as a change; don't pop the OSD at startup.
   property bool ready: false
   Timer {
     interval: 1500
     running: true
     onTriggered: {
       root.ready = true;
-      root.checkLow(); // already low at login: warn once
+      root.checkLow();
     }
   }
 
@@ -129,7 +125,6 @@ Singleton {
     onTriggered: root.hovered ? restart() : root.active = false
   }
 
-  // audio properties are only live while the node is tracked
   PwObjectTracker { objects: [root.sink] }
 
   Connections {
@@ -143,7 +138,6 @@ Singleton {
     command: ["brightnessctl", "-m", "-c", "backlight"]
     stdout: StdioCollector {
       onStreamFinished: {
-        // device,class,current,percent,max
         const f = text.trim().split(",");
         if (f.length >= 5) {
           root.brightness = parseInt(f[2]) / parseInt(f[4]);

@@ -3,25 +3,19 @@ import QtQuick.Shapes
 import Quickshell.Io
 import Quickshell.Services.UPower
 
-// Wifi antenna inside a full ring that shows the battery (sketch IMG_6600).
-// Ring starts at the bottom and fills clockwise: green = charged, dim = empty.
-// The dot (same thickness as the ring) sits exactly at the level; the green part
-// stops a small gap before it.
 Item {
   id: root
 
-  property int signal: -1 // 0-100, -1 = disconnected
+  property int signal: -1
 
   readonly property var dev: UPower.displayDevice
   readonly property bool hasBattery: dev.ready && dev.isLaptopBattery
   readonly property real level: dev.energyCapacity > 0 ? dev.energy / dev.energyCapacity : 0
   readonly property bool charging: dev.state === UPowerDeviceState.Charging
 
-  // animated copy of the level so the arc and the dot move together
   property real shownLevel: level
   Behavior on shownLevel { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
 
-  // ring geometry (Qt angles in degrees: 0 = right, 90 = down, 180 = left, 270 = up)
   readonly property real size: 24
   readonly property real stroke: 2
   readonly property real c: size / 2
@@ -29,11 +23,9 @@ Item {
   readonly property real ringStart: 90 // bottom
   readonly property real batAngle: ringStart + 360 * shownLevel
   readonly property color batColor: level < 0.15 && !charging ? Theme.danger : Theme.accent
-  // space between the end of the green part and the dot: round cap (stroke/2) + gap + dot radius (stroke/2), as an angle
   readonly property real gap: 2
   readonly property real gapAngle: (stroke + gap) / ringR * 180 / Math.PI
 
-  // antenna: origin below the center so the fan looks centered in the ring
   readonly property real wy: c + 4
 
   implicitWidth: size
@@ -41,9 +33,9 @@ Item {
 
   Shape {
     anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer // smooth antialiased arcs
+    preferredRendererType: Shape.CurveRenderer
 
-    // ---- battery ring: dim track + charged part ----
+    // battery ring
     ShapePath {
       strokeColor: root.hasBattery ? Theme.dim : "transparent"
       strokeWidth: root.stroke
@@ -58,7 +50,7 @@ Item {
       PathAngleArc { centerX: root.c; centerY: root.c; radiusX: root.ringR; radiusY: root.ringR; startAngle: root.ringStart; sweepAngle: Math.max(0, root.batAngle - root.ringStart - root.gapAngle) }
     }
 
-    // ---- wifi antenna: 3 arcs ----
+    // wifi antenna
     ShapePath {
       strokeColor: root.signal > 0 ? Theme.accent : Theme.dim
       strokeWidth: 2
@@ -90,8 +82,6 @@ Item {
     color: root.signal >= 0 ? Theme.accent : Theme.dim
   }
 
-  // charging: a small bolt at the bottom of the ring, where the charge starts; the
-  // bg-colored halo cuts the ring so the bolt reads cleanly
   Item {
     visible: root.hasBattery && root.charging
     width: 9
@@ -125,7 +115,6 @@ Item {
     }
   }
 
-  // battery level dot; hidden when full, where it would land on the start of the ring
   Rectangle {
     visible: root.hasBattery && root.shownLevel < 0.98
     width: root.stroke; height: root.stroke; radius: root.stroke / 2

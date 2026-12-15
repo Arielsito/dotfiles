@@ -15,7 +15,7 @@ Singleton {
   readonly property string font: "Iosevka Nerd Font Propo"
   readonly property int fontSize: 13
 
-  readonly property bool attached: false // true = bar hangs from the top edge (Impasto-like, experimental, corners need work)
+  readonly property bool attached: false
   readonly property int barHeight: 32
   readonly property int barMargin: 8
   readonly property int padding: 14

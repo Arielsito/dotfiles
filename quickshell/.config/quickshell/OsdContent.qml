@@ -1,15 +1,13 @@
 import QtQuick
 import QtQuick.Shapes
 
-// [icon  slider  32%] shown in the middle piece of the bar.
-// Mouse (optional): click/drag the slider, wheel = ±5%, click the speaker = mute.
 Row {
   id: root
   spacing: 12
 
   readonly property real value: Osd.value
 
-  // ---- icon: speaker or sun, drawn like the other icons ----
+  // icon
   Item {
     width: 18
     height: 18
@@ -23,7 +21,7 @@ Row {
       onClicked: Osd.toggleMute()
     }
 
-    // speaker: body + 2 arcs that light up with the volume
+    // speaker
     Shape {
       visible: Osd.kind === "volume"
       anchors.fill: parent
@@ -56,7 +54,7 @@ Row {
       }
     }
 
-    // sun: disc + 8 rays
+    // sun
     Item {
       visible: Osd.kind === "brightness"
       anchors.fill: parent
@@ -85,7 +83,7 @@ Row {
     onWheel: e => Osd.set(Osd.value + (e.angleDelta.y > 0 ? 0.05 : -0.05))
   }
 
-  // ---- slider ----
+  // slider
   Rectangle {
     anchors.verticalCenter: parent.verticalCenter
     width: 150
@@ -95,7 +93,7 @@ Row {
 
     MouseArea {
       anchors.fill: parent
-      anchors.margins: -10 // a 5px track is too thin to hit
+      anchors.margins: -10
       cursorShape: Qt.PointingHandCursor
       function apply(mx) { Osd.set((mx - 10) / parent.width); }
       onPressed: m => apply(m.x)
@@ -111,10 +109,10 @@ Row {
     }
   }
 
-  // ---- percent ----
+  // percent
   Text {
     anchors.verticalCenter: parent.verticalCenter
-    width: 32 // fits "100%" so the row doesn't jitter
+    width: 32
     horizontalAlignment: Text.AlignRight
     text: Math.round(root.value * 100) + "%"
     color: Theme.fg

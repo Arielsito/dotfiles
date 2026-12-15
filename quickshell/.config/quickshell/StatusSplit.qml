@@ -4,39 +4,33 @@ import Quickshell.Networking
 import Quickshell.Services.Pipewire
 import Quickshell.Services.UPower
 
-// Wifi antenna and battery as two separate icons. Replaced the combined ring
-// (StatusRing.qml) once charging was added: a reviewer found 3 signals in one
-// icon too crowded.
 Row {
   id: root
-  spacing: 0 // gaps are explicit: indicators carry their own (Reveal)
+  spacing: 0
 
-  // wifi from NetworkManager over D-Bus (event driven, no polling)
+  // wifi
   readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
   readonly property var wifiNetwork: wifiDevice ? (wifiDevice.networks.values.find(n => n.connected) ?? null) : null
-  readonly property int signal: Networking.wifiEnabled && wifiNetwork ? Math.round(wifiNetwork.signalStrength * 100) : -1 // 0-100, -1 = off / disconnected
+  readonly property int signal: Networking.wifiEnabled && wifiNetwork ? Math.round(wifiNetwork.signalStrength * 100) : -1
   readonly property bool wifiOff: !Networking.wifiEnabled
-  // a connected cable wins over wifi: show the ethernet icon instead of the antenna
   readonly property var wiredDevice: Networking.devices.values.find(d => d.type === DeviceType.Wired) ?? null
   readonly property bool ethernet: wiredDevice ? wiredDevice.connected : false
 
   readonly property PwNode mic: Pipewire.defaultAudioSource
   readonly property bool micMuted: mic?.audio?.muted ?? false
   readonly property bool sharing: Niri.casts > 0
-  PwObjectTracker { objects: [root.mic] } // mic.audio is only live while tracked
+  PwObjectTracker { objects: [root.mic] }
 
   readonly property var dev: UPower.displayDevice
   readonly property bool hasBattery: dev.ready && dev.isLaptopBattery
   readonly property real level: dev.energyCapacity > 0 ? dev.energy / dev.energyCapacity : 0
-  readonly property bool charging: !UPower.onBattery // plugged in; same signal as the charger notice, reacts faster than dev.state
+  readonly property bool charging: !UPower.onBattery
 
-  // ---- indicators: hidden unless active; they grow in (Reveal) so the pill widens smoothly ----
+  // screen sharing
   Reveal {
     anchors.verticalCenter: parent.verticalCenter
     shown: root.sharing
     full: 16
-    // ICON:sharing
-    // screen sharing: filled screen with an "up" arrow cut out, red (privacy: must be noticed)
     Item {
       anchors.verticalCenter: parent.verticalCenter
       width: 16
@@ -60,15 +54,13 @@ Row {
         }
       }
     }
-    // END:sharing
   }
 
+  // mic muted
   Reveal {
     anchors.verticalCenter: parent.verticalCenter
     shown: root.micMuted
     full: 14
-    // ICON:mic
-    // mic muted: filled capsule + holder, crossed out in gray (same language as wifi off)
     Item {
       anchors.verticalCenter: parent.verticalCenter
       width: 14
@@ -77,7 +69,7 @@ Row {
       Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
-        ShapePath { // holder arc + stem
+        ShapePath {
           strokeColor: Theme.occupied
           strokeWidth: 1.6
           fillColor: "transparent"
@@ -102,23 +94,21 @@ Row {
         }
       }
     }
-    // END:mic
   }
 
-  // ---- network: wifi antenna or ethernet, crossfading in the same slot ----
+  // network
   Item {
     anchors.verticalCenter: parent.verticalCenter
     width: 18
     height: 15
 
-    // ICON:ethernet
-    // ethernet: filled monitor with its cable plugged in (plug top-left, cable runs into the stand)
+    // ethernet
     Item {
       anchors.fill: parent
       opacity: root.ethernet ? 1 : 0
       Behavior on opacity { NumberAnimation { duration: 260 } }
-      Rectangle { x: 0.8; y: 0.5; width: 3.4; height: 4; radius: 0.6; color: Theme.accent }  // plug
-      Rectangle { x: 6.2; y: 1; width: 11.3; height: 8.6; radius: 2; color: Theme.accent }   // screen
+      Rectangle { x: 0.8; y: 0.5; width: 3.4; height: 4; radius: 0.6; color: Theme.accent } // plug
+      Rectangle { x: 6.2; y: 1; width: 11.3; height: 8.6; radius: 2; color: Theme.accent } // screen
       Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
@@ -136,9 +126,8 @@ Row {
         }
       }
     }
-    // END:ethernet
 
-    // ---- wifi antenna ----
+    // wifi antenna
     WifiIcon {
       anchors.fill: parent
       opacity: root.ethernet ? 0 : 1
@@ -149,9 +138,10 @@ Row {
 
   }
 
-  Item { width: 9; height: 1 } // gap before the battery
+  // gap
+  Item { width: 9; height: 1 }
 
-  // ---- battery ----
+  // battery
   BatteryIcon {
     visible: root.hasBattery
     anchors.verticalCenter: parent.verticalCenter

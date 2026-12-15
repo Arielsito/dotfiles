@@ -1,11 +1,9 @@
 import QtQuick
 import QtQuick.Shapes
 
-// Battery: solid body + tip, fill = level (red under 15% unless charging), bolt when charging.
-// Used by the bar (StatusSplit) and by the notices (NoticeContent).
 Item {
   id: root
-  property real level: 0      // 0-1
+  property real level: 0 // 0-1
   property bool charging: false
 
   width: 25
@@ -38,8 +36,6 @@ Item {
     color: Theme.dim
   }
 
-  // bolt centered on the body: a bg-colored halo drawn *behind* a solid white fill,
-  // so it reads on any fill level (reviewer: an outline on top ate the fill)
   Shape {
     visible: root.charging
     anchors.centerIn: body
