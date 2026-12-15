@@ -98,8 +98,8 @@ Item {
     height: view.height
     gradient: Gradient {
       orientation: Gradient.Horizontal
-      GradientStop { position: 0; color: Theme.bg }
-      GradientStop { position: 1; color: Qt.alpha(Theme.bg, 0) }
+      GradientStop { position: 0; color: Theme.barBg }
+      GradientStop { position: 1; color: Qt.alpha(Theme.barBg, 0) }
     }
   }
   Rectangle {
@@ -109,8 +109,8 @@ Item {
     height: view.height
     gradient: Gradient {
       orientation: Gradient.Horizontal
-      GradientStop { position: 0; color: Qt.alpha(Theme.bg, 0) }
-      GradientStop { position: 1; color: Theme.bg }
+      GradientStop { position: 0; color: Qt.alpha(Theme.barBg, 0) }
+      GradientStop { position: 1; color: Theme.barBg }
     }
   }
 

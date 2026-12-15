@@ -46,8 +46,20 @@ PanelWindow {
     }
   }
 
-  property real split: Osd.active || picking ? 1 : 0
+  readonly property bool opened: Osd.active || picking
+  property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
+
+  // bounce
+  property real pop: 1
+  readonly property real grow: opened ? pop - 1 : 0
+  onOpenedChanged: bounce.restart()
+  SequentialAnimation {
+    id: bounce
+    PauseAnimation { duration: 170 }
+    NumberAnimation { target: root; property: "pop"; to: root.opened ? 1.03 : 0.965; duration: 130; easing.type: Easing.OutQuad }
+    NumberAnimation { target: root; property: "pop"; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 2 }
+  }
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)
@@ -72,6 +84,8 @@ PanelWindow {
     y: root.top - root.pad
     height: root.osdDrop + root.osdHeight + 2 * root.pad
     width: 2 * root.side + 2 * root.gap + root.midWidth + 2 * root.pad
+    scale: root.opened ? 1 : root.pop
+    transformOrigin: Item.Top
 
     layer.enabled: true
     layer.effect: MultiEffect {
@@ -96,16 +110,17 @@ PanelWindow {
       property vector4d ceiling: Theme.attached ? Qt.vector4d(0, root.pad - root.top - 100, shape.width, 100)
                                                 : Qt.vector4d(0, -10000, 0, 0)
       property real kTop: root.kTop
-      property color color: Theme.bg
+      property color color: Theme.barBg
     }
 
     // middle
     Item {
       id: mid
-      x: root.pad + root.side + root.gap - root.overlap
+      readonly property real baseW: root.midWidth + 2 * root.overlap
+      x: root.pad + root.side + root.gap - root.overlap - baseW * root.grow / 2
       y: root.pad + root.osdDrop * root.split
-      width: root.midWidth + 2 * root.overlap
-      height: root.h + (root.osdHeight - root.h) * root.split
+      width: baseW * (1 + root.grow)
+      height: (root.h + (root.osdHeight - root.h) * root.split) * (1 + root.grow)
       clip: true
 
       HoverHandler { onHoveredChanged: Osd.hovered = hovered }

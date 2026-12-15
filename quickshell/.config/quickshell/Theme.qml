@@ -21,6 +21,7 @@ Singleton {
   }
 
   readonly property color bg: c.bg ?? "#0f1013"
+  readonly property color barBg: "#000000"
   readonly property color fg: c.fg ?? "#e6e6ea"
   readonly property color muted: c.muted ?? "#8b919c"
   readonly property color accent: c.accent ?? "#8fd6b0"
