@@ -12,7 +12,7 @@ Singleton {
   readonly property color danger: "#e06c75"
   readonly property color shadow: "#99000000"
 
-  readonly property string font: "Iosevka Nerd Font Propo"
+  readonly property string font: "Inter Variable"
   readonly property int fontSize: 13
 
   readonly property bool attached: false

@@ -117,6 +117,7 @@ Row {
     text: Math.round(root.value * 100) + "%"
     color: Theme.fg
     font.family: Theme.font
+    font.features: { "tnum": 1 }
     font.pixelSize: Theme.fontSize
     font.weight: Font.DemiBold
   }

@@ -73,6 +73,7 @@ Item {
         text: modelData.idx
         color: index === root.activeIndex ? Theme.fg : Theme.occupied
         font.family: Theme.font
+        font.features: { "tnum": 1 }
         font.pixelSize: Theme.fontSize
         font.weight: Font.DemiBold
         x: (digits.width - width) / 2

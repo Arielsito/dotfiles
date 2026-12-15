@@ -29,6 +29,7 @@ Row {
     text: Osd.noticeText
     color: Osd.noticeUrgent ? Theme.danger : Theme.fg
     font.family: Theme.font
+    font.features: { "tnum": 1 }
     font.pixelSize: Theme.fontSize
     font.weight: Font.DemiBold
   }
@@ -39,6 +40,7 @@ Row {
     text: Osd.noticeDetail
     color: Theme.occupied
     font.family: Theme.font
+    font.features: { "tnum": 1 }
     font.pixelSize: Theme.fontSize
     font.weight: Font.DemiBold
   }

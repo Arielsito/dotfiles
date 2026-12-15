@@ -96,6 +96,7 @@ PanelWindow {
         text: Qt.formatDateTime(clock.date, "hh:mm")
         color: Theme.fg
         font.family: Theme.font
+        font.features: { "tnum": 1 }
         font.pixelSize: Theme.fontSize
         font.weight: Font.DemiBold
       }
