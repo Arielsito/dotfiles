@@ -6,7 +6,7 @@ import Quickshell.Io
 Singleton {
   id: root
 
-  property bool open: false
+  readonly property bool open: Shell.mode === "launcher"
   property string mode: "apps"
   property string output: ""
   property string query: ""
@@ -27,21 +27,22 @@ Singleton {
   })
 
   function toggle() {
-    open ? close() : show();
+    Shell.toggle("launcher");
   }
 
-  function show() {
-    output = Niri.focusedOutput;
+  onOpenChanged: {
+    if (!open)
+      return;
+    output = Shell.output;
     mode = "apps";
     query = "";
     selected = 0;
     files = [];
     runResult = null;
-    open = true;
   }
 
   function close() {
-    open = false;
+    Shell.close("launcher");
   }
 
   function move(step) {
@@ -295,14 +296,6 @@ Singleton {
       } catch (err) {
         root.usage = {};
       }
-    }
-  }
-
-  Connections {
-    target: Niri
-    function onMoved() {
-      if (root.open)
-        root.close();
     }
   }
 

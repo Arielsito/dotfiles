@@ -6,7 +6,7 @@ import Quickshell.Io
 Singleton {
   id: root
 
-  property bool open: false
+  readonly property bool open: Shell.mode === "themes"
   property string output: ""
   property var images: []
   property int selected: 0
@@ -17,17 +17,18 @@ Singleton {
   readonly property string state: Quickshell.env("HOME") + "/.cache/matugen/current"
 
   function toggle() {
-    open ? close() : show();
+    Shell.toggle("themes");
   }
 
-  function show() {
-    output = Niri.focusedOutput;
+  onOpenChanged: {
+    if (!open)
+      return;
+    output = Shell.output;
     list.running = true;
-    open = true;
   }
 
   function close() {
-    open = false;
+    Shell.close("themes");
   }
 
   function move(step) {
@@ -68,14 +69,6 @@ Singleton {
       const l = text().split("\n");
       root.current = l[0] ?? "";
       root.mode = l[1] || "dark";
-    }
-  }
-
-  Connections {
-    target: Niri
-    function onMoved() {
-      if (root.open)
-        root.close();
     }
   }
 

@@ -12,6 +12,7 @@ dotfiles/
     ├── shell.qml                         # entry point, one bar per screen + launcher
     ├── Bar.qml                           # the pill: 3 pieces, split/join morph
     ├── Theme.qml                         # sizes, durations; colors from matugen (live)
+    ├── Shell.qml                         # one mode for the whole shell: none, launcher, themes
     ├── Workspaces.qml                    # workspaces drum
     ├── StatusSplit.qml                   # indicators, wifi/ethernet, battery (in use)
     ├── BatteryIcon.qml, WifiIcon.qml     # icons, shared by the bar and the notices

@@ -4,10 +4,11 @@ import Quickshell.Widgets
 
 Item {
   id: root
-  readonly property int cardW: 190
+  readonly property int cardW: 150
+  readonly property int bigW: Math.round(cardW * 1.55)
   // center + one full card + 4/5 of the next on each side
-  implicitWidth: cardW + 2 * (2 * view.spacing + 1.8 * cardW)
-  implicitHeight: 220
+  implicitWidth: bigW + 2 * (2 * view.spacing + 1.8 * cardW)
+  implicitHeight: 226
 
   readonly property string name: (Themes.images[Themes.selected] ?? "").split("/").pop()
 
@@ -43,14 +44,14 @@ Item {
     id: view
     y: 50
     width: parent.width
-    height: 130
+    height: 136
     orientation: ListView.Horizontal
-    spacing: 2
+    spacing: 10
     model: Themes.images
     currentIndex: Themes.selected
     highlightRangeMode: ListView.StrictlyEnforceRange
-    preferredHighlightBegin: (width - root.cardW) / 2
-    preferredHighlightEnd: (width + root.cardW) / 2
+    preferredHighlightBegin: (width - root.bigW) / 2
+    preferredHighlightEnd: (width + root.bigW) / 2
     highlightMoveDuration: 220
     interactive: false
 
@@ -59,26 +60,25 @@ Item {
       required property string modelData
       required property int index
       readonly property bool isCurrent: index === Themes.selected
-      width: root.cardW
+      width: isCurrent ? root.bigW : root.cardW
       height: view.height
+      Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
       ClippingRectangle {
         anchors.centerIn: parent
         width: parent.width
-        height: Math.round(root.cardW * 9 / 16)
-        radius: 14
+        height: Math.round(width * 9 / 16)
+        radius: card.isCurrent ? 14 : 11
         color: Theme.dim
-        scale: card.isCurrent ? 1 : 0.92
         opacity: card.isCurrent ? 1 : 0.55
         border.width: card.isCurrent ? 2 : 1
         border.color: card.isCurrent ? Theme.accent : Qt.alpha(Theme.fg, 0.08)
-        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
 
         Image {
           anchors.fill: parent
           source: "file://" + card.modelData
-          sourceSize.width: 420
+          sourceSize.width: 480
           fillMode: Image.PreserveAspectCrop
           asynchronous: true
         }
@@ -94,7 +94,7 @@ Item {
   // edge shade
   Rectangle {
     y: view.y
-    width: 200
+    width: 190
     height: view.height
     gradient: Gradient {
       orientation: Gradient.Horizontal
@@ -105,7 +105,7 @@ Item {
   Rectangle {
     x: parent.width - width
     y: view.y
-    width: 200
+    width: 190
     height: view.height
     gradient: Gradient {
       orientation: Gradient.Horizontal

@@ -246,8 +246,17 @@ PanelWindow {
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 120
         highlight: Rectangle {
-          radius: 14
-          color: Qt.alpha(win.mode.color, 0.1)
+          radius: 10
+          color: Qt.alpha(Theme.fg, 0.06)
+
+          Rectangle {
+            x: 3
+            width: 3
+            height: parent.height * 0.5
+            anchors.verticalCenter: parent.verticalCenter
+            radius: 1.5
+            color: win.mode.color
+          }
         }
 
         delegate: Item {
@@ -268,29 +277,31 @@ PanelWindow {
           // icon
           Item {
             id: icon
-            x: 10
+            x: 14
             width: 36
             height: 36
             anchors.verticalCenter: parent.verticalCenter
 
             readonly property string path: row.modelData.kind === "app" ? Quickshell.iconPath(row.modelData.icon, true) : ""
 
-            Image {
-              visible: icon.path !== ""
-              anchors.fill: parent
-              source: icon.path
-              sourceSize: Qt.size(64, 64)
-              smooth: true
-              mipmap: true
-            }
-
             Rectangle {
-              visible: icon.path === ""
               anchors.fill: parent
               radius: 9
               color: row.modelData.kind === "app" ? Theme.dim : Qt.alpha(row.kindColor, 0.14)
 
+              Image {
+                visible: icon.path !== ""
+                anchors.centerIn: parent
+                width: 22
+                height: 22
+                source: icon.path
+                sourceSize: Qt.size(44, 44)
+                smooth: true
+                mipmap: true
+              }
+
               ModeIcon {
+                visible: icon.path === ""
                 anchors.centerIn: parent
                 mode: row.modelData.kind === "app" ? "apps" : row.modelData.kind
                 color: row.modelData.kind === "app" ? Theme.occupied : row.kindColor
