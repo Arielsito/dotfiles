@@ -49,5 +49,5 @@ Quickshell starts from niri (`spawn-at-startup "qs"`), or run `qs` in a terminal
   ```
 - Brightness keys in `config.kdl` call `qs ipc call osd brightness` so the bar shows the OSD.
 - `Mod+D` calls `qs ipc call launcher toggle`. Math is calculated as you type; prefixes: `>` run (Shift+Enter: in foot), `/` files, `?` web.
-- `Mod+W`: `qs ipc call themes toggle` opens the wallpaper picker. `~/.config/matugen/apply.sh <image> [dark|light]` applies one by hand. Generated files (`~/.config/niri/colors.kdl`, `~/.config/foot/colors.ini`, `~/.cache/wal/`, gtk.css) are not in the repo: run `apply.sh` once after cloning, (niri and foot already include them).
+- `Mod+W`: `qs ipc call themes toggle` opens the wallpaper picker. `~/.config/matugen/apply.sh <image> [dark|light]` applies one by hand. Generated files (`~/.config/niri/colors.kdl`, `~/.config/foot/colors.ini`, `~/.cache/wal/`, gtk.css) are not in the repo: run `apply.sh` once after cloning (niri and foot already include them).
 - Hot reload doesn't pick up new `.qml` files or new `Theme` properties: restart `qs`.
