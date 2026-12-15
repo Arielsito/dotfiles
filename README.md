@@ -1,13 +1,13 @@
 # dotfiles
 
-Arch Linux rice: **niri** (compositor) + **Quickshell** (bar, OSD).
+Arch Linux rice: **niri** (compositor) + **Quickshell** (bar, OSD, launcher).
 Each top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/) package that mirrors `$HOME`.
 
 ```
 dotfiles/
 ├── niri/.config/niri/                   # compositor: config.kdl + includes (input, binds, layout…)
-└── quickshell/.config/quickshell/        # statusbar + OSD
-    ├── shell.qml                         # entry point, one bar per screen
+└── quickshell/.config/quickshell/        # statusbar + OSD + launcher
+    ├── shell.qml                         # entry point, one bar per screen + launcher
     ├── Bar.qml                           # the pill: 3 pieces, split/join morph
     ├── Theme.qml                         # colors, sizes, durations
     ├── Workspaces.qml                    # workspaces drum
@@ -17,13 +17,17 @@ dotfiles/
     ├── Osd.qml, OsdContent.qml           # volume / brightness OSD (+ notice logic)
     ├── NoticeContent.qml                 # battery / charger / wifi notices
     ├── Niri.qml                          # niri event-stream → workspaces/windows
+    ├── Launcher.qml                      # launcher: modes, search, usage counts, run/calc/files
+    ├── LauncherWindow.qml                # launcher window: input, mode chip, results, output
+    ├── ModeIcon.qml                      # launcher mode icons
     └── shaders/goo.frag(.qsb)            # metaball background
 ```
 
 ## Install
 
 ```bash
-sudo pacman -S niri stow inter-font upower brightnessctl pipewire wireplumber networkmanager qt6-shadertools
+sudo pacman -S niri stow inter-font upower brightnessctl pipewire wireplumber networkmanager qt6-shadertools \
+  fd fzf libqalculate papirus-icon-theme wl-clipboard foot
 yay -S quickshell-git
 git clone git@github.com:Arielsito/dotfiles.git ~/dotfiles && cd ~/dotfiles
 stow niri quickshell
@@ -38,4 +42,5 @@ Quickshell starts from niri (`spawn-at-startup "qs"`), or run `qs` in a terminal
   /usr/lib/qt6/bin/qsb --qt6 -o goo.frag.qsb goo.frag
   ```
 - Brightness keys in `config.kdl` call `qs ipc call osd brightness` so the bar shows the OSD.
+- `Mod+D` calls `qs ipc call launcher toggle`. Prefixes: `>` run (Shift+Enter: in foot), `=` calculator, `/` files, `?` web.
 - Hot reload doesn't pick up new `.qml` files or new `Theme` properties: restart `qs`.

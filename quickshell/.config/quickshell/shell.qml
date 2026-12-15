@@ -1,3 +1,4 @@
+//@ pragma IconTheme Papirus-Dark
 import Quickshell
 
 ShellRoot {
@@ -5,4 +6,6 @@ ShellRoot {
     model: Quickshell.screens
     Bar {}
   }
+
+  LauncherWindow {}
 }

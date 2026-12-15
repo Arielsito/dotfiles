@@ -28,7 +28,7 @@ PanelWindow {
   }
 
   property real split: Osd.active ? 1 : 0
-  Behavior on split { NumberAnimation { duration: 450; easing.type: Easing.InOutCubic } }
+  Behavior on split { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)

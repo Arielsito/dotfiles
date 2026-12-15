@@ -16,6 +16,12 @@ Row {
       level: Osd.batLevel
       charging: Osd.plugged
     }
+    ModeIcon {
+      visible: Osd.noticeIcon === "run"
+      anchors.centerIn: parent
+      mode: "run"
+      color: Osd.noticeUrgent ? Theme.danger : Theme.fg
+    }
     WifiIcon {
       visible: Osd.noticeIcon === "wifi"
       anchors.centerIn: parent
@@ -37,6 +43,8 @@ Row {
   Text {
     visible: text !== ""
     anchors.verticalCenter: parent.verticalCenter
+    width: Math.min(implicitWidth, 320)
+    elide: Text.ElideRight
     text: Osd.noticeDetail
     color: Theme.occupied
     font.family: Theme.font

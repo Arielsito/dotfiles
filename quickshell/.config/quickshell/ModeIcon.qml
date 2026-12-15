@@ -1,0 +1,94 @@
+import QtQuick
+import QtQuick.Shapes
+
+Item {
+  id: root
+  property string mode: "apps"
+  property color color: Theme.fg
+
+  width: 16
+  height: 16
+
+  // apps: magnifier
+  Shape {
+    visible: root.mode === "apps"
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeColor: root.color
+      strokeWidth: 1.8
+      fillColor: "transparent"
+      capStyle: ShapePath.RoundCap
+      PathAngleArc { centerX: 7; centerY: 7; radiusX: 5; radiusY: 5; startAngle: 0; sweepAngle: 360 }
+      PathMove { x: 10.8; y: 10.8 }
+      PathLine { x: 14.5; y: 14.5 }
+    }
+  }
+
+  // run: prompt
+  Shape {
+    visible: root.mode === "run"
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeColor: root.color
+      strokeWidth: 1.8
+      fillColor: "transparent"
+      capStyle: ShapePath.RoundCap
+      joinStyle: ShapePath.RoundJoin
+      startX: 2.5; startY: 3
+      PathLine { x: 7; y: 7 }
+      PathLine { x: 2.5; y: 11 }
+      PathMove { x: 9; y: 11.5 }
+      PathLine { x: 14; y: 11.5 }
+    }
+  }
+
+  // calc: equals in a tile
+  Item {
+    visible: root.mode === "calc"
+    anchors.fill: parent
+    Rectangle { x: 1; y: 1; width: 14; height: 14; radius: 4; color: root.color }
+    Rectangle { x: 4.5; y: 5.6; width: 7; height: 1.6; radius: 0.8; color: Theme.bg }
+    Rectangle { x: 4.5; y: 8.8; width: 7; height: 1.6; radius: 0.8; color: Theme.bg }
+  }
+
+  // files: folder
+  Item {
+    visible: root.mode === "files"
+    anchors.fill: parent
+    Rectangle { x: 1; y: 2.5; width: 6.5; height: 4; radius: 1.5; color: root.color }
+    Rectangle { x: 1; y: 4.5; width: 14; height: 9.5; radius: 2.2; color: root.color }
+  }
+
+  // file: page with a folded corner
+  Item {
+    visible: root.mode === "file"
+    anchors.fill: parent
+    Rectangle { x: 2.5; y: 1; width: 11; height: 14; radius: 2.2; color: root.color }
+    Rectangle { x: 9; y: 1; width: 4.5; height: 4.5; color: Theme.dim }
+    Rectangle { x: 8.6; y: 0.6; width: 5.3; height: 5.3; radius: 1.4; color: Theme.dim }
+    Rectangle { x: 9.2; y: 1.2; width: 3.4; height: 3.4; radius: 1; color: Qt.darker(root.color, 1.35) }
+  }
+
+  // web: globe
+  Shape {
+    visible: root.mode === "web"
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeColor: root.color
+      strokeWidth: 1.6
+      fillColor: "transparent"
+      PathAngleArc { centerX: 8; centerY: 8; radiusX: 6.5; radiusY: 6.5; startAngle: 0; sweepAngle: 360 }
+    }
+    ShapePath {
+      strokeColor: root.color
+      strokeWidth: 1.4
+      fillColor: "transparent"
+      PathAngleArc { centerX: 8; centerY: 8; radiusX: 2.8; radiusY: 6.5; startAngle: 0; sweepAngle: 360 }
+      PathMove { x: 1.5; y: 8 }
+      PathLine { x: 14.5; y: 8 }
+    }
+  }
+}
