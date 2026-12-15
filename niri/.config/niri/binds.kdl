@@ -3,7 +3,7 @@ binds {
   Mod+Shift+Slash { show-hotkey-overlay; }
   Mod+Shift+E { quit; }
   Mod+Shift+P { power-off-monitors; }
-  Ctrl+Shift+Mod+L { spawn "swaylock" "-f"; }
+  Ctrl+Shift+Mod+L hotkey-overlay-title="Lock" { spawn "swaylock" "-f"; }
 
   // windows
   Mod+Q { close-window; }
@@ -30,7 +30,7 @@ binds {
   Mod+K     { focus-window-up; }
   Mod+L     { focus-column-right; }
   Mod+Home { focus-column-first; }
-  Mod+Tab { focus-column-previous; }
+  Mod+Tab { focus-window-previous; }
   Mod+O { toggle-overview; }
 
   // move
@@ -54,14 +54,14 @@ binds {
   Mod+Shift+J     { focus-monitor-down; }
   Mod+Shift+K     { focus-monitor-up; }
   Mod+Shift+L     { focus-monitor-right; }
-  Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
-  Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
-  Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }
-  Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
-  Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }
-  Mod+Shift+Ctrl+J     { move-column-to-monitor-down; }
-  Mod+Shift+Ctrl+K     { move-column-to-monitor-up; }
-  Mod+Shift+Ctrl+L     { move-column-to-monitor-right; }
+  // Mod+Shift+Ctrl+Left  { move-column-to-monitor-left; }
+  // Mod+Shift+Ctrl+Down  { move-column-to-monitor-down; }
+  // Mod+Shift+Ctrl+Up    { move-column-to-monitor-up; }
+  // Mod+Shift+Ctrl+Right { move-column-to-monitor-right; }
+  // Mod+Shift+Ctrl+H     { move-column-to-monitor-left; }
+  // Mod+Shift+Ctrl+J     { move-column-to-monitor-down; }
+  // Mod+Shift+Ctrl+K     { move-column-to-monitor-up; }
+  // Mod+Shift+Ctrl+L     { move-column-to-monitor-right; }
 
   // workspaces
   Mod+1 { focus-workspace 1; }
@@ -107,7 +107,7 @@ binds {
 
 
   // idk
-  Mod+Enter hotkey-overlay-title="Open a Terminal: foot" { spawn "foot"; }
+  Mod+Return hotkey-overlay-title="Open a Terminal: foot" { spawn "foot"; }
   Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
   Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
