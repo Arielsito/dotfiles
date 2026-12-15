@@ -317,7 +317,7 @@ PanelWindow {
               visible: text !== ""
               width: parent.width
               text: row.modelData.detail ?? ""
-              color: "#8b919c"
+              color: Theme.muted
               elide: Text.ElideMiddle
               font.family: Theme.font
               font.pixelSize: 13

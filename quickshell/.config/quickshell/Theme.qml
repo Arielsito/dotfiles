@@ -1,15 +1,37 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Io
 
 Singleton {
-  readonly property color bg: "#0f1013"
-  readonly property color fg: "#e6e6ea"
-  readonly property color accent: "#8fd6b0"
-  readonly property color occupied: "#6b6d76"
-  readonly property color accentDim: "#3d6352"
-  readonly property color dim: "#2b2d33"
-  readonly property color danger: "#e06c75"
+  id: root
+
+  // matugen
+  property var c: ({})
+  FileView {
+    path: Quickshell.env("HOME") + "/.cache/matugen/quickshell.json"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      try {
+        root.c = JSON.parse(text());
+      } catch (e) {}
+    }
+  }
+
+  readonly property color bg: c.bg ?? "#0f1013"
+  readonly property color fg: c.fg ?? "#e6e6ea"
+  readonly property color muted: c.muted ?? "#8b919c"
+  readonly property color accent: c.accent ?? "#8fd6b0"
+  readonly property color occupied: c.occupied ?? "#6b6d76"
+  readonly property color accentDim: c.accentDim ?? "#3d6352"
+  readonly property color dim: c.dim ?? "#2b2d33"
+  readonly property color danger: c.danger ?? "#e06c75"
+  readonly property color red: c.red ?? "#f07c7c"
+  readonly property color yellow: c.yellow ?? "#ecc86a"
+  readonly property color blue: c.blue ?? "#86b8f5"
+  readonly property color cyan: c.cyan ?? "#72d0dc"
   readonly property color shadow: "#99000000"
 
   readonly property string font: "Inter Variable"

@@ -2,3 +2,4 @@
 .qmlls.ini
 # local backups
 *.bak*
+niri/.config/niri/colors.kdl

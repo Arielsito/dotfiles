@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Effects
 import Quickshell
+import Quickshell.Wayland
 
 PanelWindow {
   id: root
@@ -16,6 +17,7 @@ PanelWindow {
   implicitHeight: Theme.barMargin + root.osdDrop + root.osdHeight + 12
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
+  WlrLayershell.keyboardFocus: picking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -27,17 +29,36 @@ PanelWindow {
     precision: SystemClock.Minutes
   }
 
-  property real split: Osd.active ? 1 : 0
+  // themes
+  readonly property bool picking: Themes.open && Themes.output === screen.name
+  property bool viaThemes: false
+  onPickingChanged: {
+    if (picking) {
+      viaThemes = true;
+      picker.forceActiveFocus();
+    }
+  }
+  Connections {
+    target: Osd
+    function onActiveChanged() {
+      if (Osd.active && !root.picking)
+        root.viaThemes = false;
+    }
+  }
+
+  property real split: Osd.active || picking ? 1 : 0
   Behavior on split { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)
-  readonly property real osdHeight: 44
+  readonly property real osdHeight: viaThemes ? picker.implicitHeight : 44
   readonly property real osdDrop: 5
-  readonly property real gap: 8 * split
+  readonly property real hide: viaThemes ? split : 0
+  readonly property real side: sideWidth * (1 - hide)
+  readonly property real gap: 8 * split * (1 - hide)
   readonly property real overlap: (h / 2) * (1 - split)
   readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing
-  property real osdWidth: (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
+  property real osdWidth: viaThemes ? picker.implicitWidth : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
   Behavior on osdWidth { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
   readonly property real midWidth: idleWidth + (osdWidth - idleWidth) * split
   readonly property real goo: 14 * Math.sin(Math.PI * split)
@@ -50,7 +71,7 @@ PanelWindow {
     anchors.horizontalCenter: parent.horizontalCenter
     y: root.top - root.pad
     height: root.osdDrop + root.osdHeight + 2 * root.pad
-    width: 2 * root.sideWidth + 2 * root.gap + root.midWidth + 2 * root.pad
+    width: 2 * root.side + 2 * root.gap + root.midWidth + 2 * root.pad
 
     layer.enabled: true
     layer.effect: MultiEffect {
@@ -69,7 +90,7 @@ PanelWindow {
       property vector4d boxB: Qt.vector4d(mid.x, mid.y, mid.width, mid.height)
       property vector4d boxC: Qt.vector4d(rightCircle.x, rightCircle.y, rightCircle.width, rightCircle.height)
       property real radA: root.h / 2
-      property real radB: (mid.height / 2) * root.split
+      property real radB: Math.min(mid.height / 2, 28) * root.split
       property real radC: root.h / 2
       property real k: root.goo
       property vector4d ceiling: Theme.attached ? Qt.vector4d(0, root.pad - root.top - 100, shape.width, 100)
@@ -81,7 +102,7 @@ PanelWindow {
     // middle
     Item {
       id: mid
-      x: root.pad + root.sideWidth + root.gap - root.overlap
+      x: root.pad + root.side + root.gap - root.overlap
       y: root.pad + root.osdDrop * root.split
       width: root.midWidth + 2 * root.overlap
       height: root.h + (root.osdHeight - root.h) * root.split
@@ -104,14 +125,21 @@ PanelWindow {
       OsdContent {
         id: osd
         anchors.centerIn: parent
-        opacity: Osd.kind === "notice" ? 0 : Math.max(0, 2 * root.split - 1)
+        opacity: Osd.kind === "notice" || root.viaThemes ? 0 : Math.max(0, 2 * root.split - 1)
+        visible: opacity > 0
+      }
+
+      ThemePicker {
+        id: picker
+        anchors.fill: parent
+        opacity: root.viaThemes ? Math.max(0, (root.split - 0.7) / 0.3) : 0
         visible: opacity > 0
       }
 
       NoticeContent {
         id: notice
         anchors.centerIn: parent
-        opacity: Osd.kind === "notice" ? Math.max(0, 2 * root.split - 1) : 0
+        opacity: Osd.kind === "notice" && !root.viaThemes ? Math.max(0, 2 * root.split - 1) : 0
         visible: opacity > 0
       }
     }
@@ -120,12 +148,13 @@ PanelWindow {
     Item {
       id: leftCircle
       x: root.pad
-      y: root.pad
-      width: root.sideWidth
-      height: root.h
+      y: root.pad + root.h / 2 * root.hide
+      width: root.side
+      height: root.h * (1 - root.hide)
 
       Workspaces {
         output: root.screen.name
+        opacity: Math.max(0, 1 - 3 * root.hide)
         anchors.centerIn: parent
       }
 
@@ -150,12 +179,13 @@ PanelWindow {
     Item {
       id: rightCircle
       x: shape.width - root.pad - width
-      y: root.pad
-      width: root.sideWidth
-      height: root.h
+      y: root.pad + root.h / 2 * root.hide
+      width: root.side
+      height: root.h * (1 - root.hide)
 
       StatusSplit {
         id: statusArea
+        opacity: Math.max(0, 1 - 3 * root.hide)
         anchors.centerIn: parent
       }
     }

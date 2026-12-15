@@ -17,13 +17,13 @@ Singleton {
   property var runResult: null
 
   readonly property string home: Quickshell.env("HOME")
-  readonly property color calcColor: "#86b8f5"
+  readonly property color calcColor: Theme.blue
 
   readonly property var modes: ({
     apps: { prefix: "", name: "Apps", color: Theme.accent, hint: "Search apps" },
-    run: { prefix: ">", name: "Run", color: "#f07c7c", hint: "Run a command" },
-    files: { prefix: "/", name: "Files", color: "#ecc86a", hint: "Search files" },
-    web: { prefix: "?", name: "Web", color: "#72d0dc", hint: "Search the web" }
+    run: { prefix: ">", name: "Run", color: Theme.red, hint: "Run a command" },
+    files: { prefix: "/", name: "Files", color: Theme.yellow, hint: "Search files" },
+    web: { prefix: "?", name: "Web", color: Theme.cyan, hint: "Search the web" }
   })
 
   function toggle() {
