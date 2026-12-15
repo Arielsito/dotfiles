@@ -154,8 +154,12 @@ PanelWindow {
           while (Math.abs(acc) >= 120) {
             const dir = acc > 0 ? "up" : "down";
             acc -= acc > 0 ? 120 : -120;
-            // focus this bar's monitor first: each screen turns its own workspaces
-            Quickshell.execDetached(["sh", "-c", `niri msg action focus-monitor '${root.screen.name}' && niri msg action focus-workspace-${dir}`]);
+            // each screen turns its own workspaces. focus-monitor warps the pointer to the
+            // screen's center, so only use it when this bar's screen isn't focused already
+            if (Niri.focusedOutput === root.screen.name)
+              Quickshell.execDetached(["niri", "msg", "action", `focus-workspace-${dir}`]);
+            else
+              Quickshell.execDetached(["sh", "-c", `niri msg action focus-monitor '${root.screen.name}' && niri msg action focus-workspace-${dir}`]);
           }
         }
       }

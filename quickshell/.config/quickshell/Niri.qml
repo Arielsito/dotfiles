@@ -8,6 +8,7 @@ Singleton {
 
   property var workspaces: []
   property var windows: ({})
+  readonly property string focusedOutput: workspaces.find(w => w.is_focused)?.output ?? ""
   property int casts: 0 // active screencasts (screen sharing)
 
   function workspacesOn(output) {
