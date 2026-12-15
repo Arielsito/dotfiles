@@ -11,6 +11,8 @@ Singleton {
   readonly property string focusedOutput: workspaces.find(w => w.is_focused)?.output ?? ""
   property int casts: 0
 
+  signal moved()
+
   function workspacesOn(output) {
     return workspaces.filter(w => w.output === output).sort((a, b) => a.idx - b.idx);
   }
@@ -35,6 +37,10 @@ Singleton {
         is_active: w.output === target.output ? w.id === id : w.is_active,
         is_focused: focused ? w.id === id : w.is_focused
       }));
+      moved();
+    } else if (ev.WindowFocusChanged) {
+      if (ev.WindowFocusChanged.id !== null)
+        moved();
     } else if (ev.WindowsChanged) {
       const m = {};
       for (const w of ev.WindowsChanged.windows)

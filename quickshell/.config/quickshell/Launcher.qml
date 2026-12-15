@@ -17,11 +17,11 @@ Singleton {
   property var runResult: null
 
   readonly property string home: Quickshell.env("HOME")
+  readonly property color calcColor: "#86b8f5"
 
   readonly property var modes: ({
     apps: { prefix: "", name: "Apps", color: Theme.accent, hint: "Search apps" },
     run: { prefix: ">", name: "Run", color: "#f07c7c", hint: "Run a command" },
-    calc: { prefix: "=", name: "Calculator", color: "#86b8f5", hint: "Calculate" },
     files: { prefix: "/", name: "Files", color: "#ecc86a", hint: "Search files" },
     web: { prefix: "?", name: "Web", color: "#72d0dc", hint: "Search the web" }
   })
@@ -54,14 +54,13 @@ Singleton {
     if (!q)
       return [];
     switch (mode) {
-    case "apps":
-      return searchApps(q.toLowerCase());
+    case "apps": {
+      const v = isMath(q) ? (calc(q) ?? (qalcResult || null)) : null;
+      const apps = searchApps(q.toLowerCase());
+      return v === null ? apps : [{ kind: "calc", name: String(v), detail: "Copy result", action: () => Quickshell.execDetached(["wl-copy", String(v)]) }, ...apps];
+    }
     case "run":
       return [{ kind: "run", name: q, detail: "Enter: run   Shift+Enter: terminal", action: () => run(q) }];
-    case "calc": {
-      const v = calc(q) ?? (qalcResult || null);
-      return v === null ? [] : [{ kind: "calc", name: String(v), detail: "Copy result", action: () => Quickshell.execDetached(["wl-copy", String(v)]) }];
-    }
     case "files":
       return files.map(p => ({
         kind: "file",
@@ -171,6 +170,10 @@ Singleton {
   }
 
   // calculator
+  function isMath(q) {
+    return /\d/.test(q) && !/^\d+(\.\d+)?$/.test(q) && /^([\d(.\-]|(sqrt|sin|cos|tan|log|ln|abs|pi)\b)/i.test(q);
+  }
+
   function calc(q) {
     const fns = ["sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "log2", "log10", "abs", "floor", "ceil", "round", "pow", "min", "max", "exp"];
     let e = q.replace(/\^/g, "**").replace(/×/g, "*").replace(/,/g, ".");
@@ -207,7 +210,7 @@ Singleton {
     qalcResult = "";
     if (mode === "files" && !query.trim())
       files = [];
-    if ((mode === "files" && query.trim()) || (mode === "calc" && /\d/.test(query) && calc(query.trim()) === null))
+    if ((mode === "files" && query.trim()) || (mode === "apps" && isMath(query.trim()) && calc(query.trim()) === null))
       delay.restart();
   }
 
@@ -220,7 +223,7 @@ Singleton {
         fd.running = false;
         fd.command = ["sh", "-c", "cd ~ && fd --type f --hidden --exclude .git --exclude node_modules . | fzf --filter \"$1\" --scheme=path | head -40", "_", q];
         fd.running = true;
-      } else if (root.mode === "calc") {
+      } else if (root.mode === "apps") {
         qalc.running = false;
         qalc.command = ["qalc", "-t", "--", q.replace(/ to (?!-)/, " to -")];
         qalc.running = true;
@@ -292,6 +295,14 @@ Singleton {
       } catch (err) {
         root.usage = {};
       }
+    }
+  }
+
+  Connections {
+    target: Niri
+    function onMoved() {
+      if (root.open)
+        root.close();
     }
   }
 

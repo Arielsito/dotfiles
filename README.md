@@ -42,5 +42,5 @@ Quickshell starts from niri (`spawn-at-startup "qs"`), or run `qs` in a terminal
   /usr/lib/qt6/bin/qsb --qt6 -o goo.frag.qsb goo.frag
   ```
 - Brightness keys in `config.kdl` call `qs ipc call osd brightness` so the bar shows the OSD.
-- `Mod+D` calls `qs ipc call launcher toggle`. Prefixes: `>` run (Shift+Enter: in foot), `=` calculator, `/` files, `?` web.
+- `Mod+D` calls `qs ipc call launcher toggle`. Math is calculated as you type; prefixes: `>` run (Shift+Enter: in foot), `/` files, `?` web.
 - Hot reload doesn't pick up new `.qml` files or new `Theme` properties: restart `qs`.

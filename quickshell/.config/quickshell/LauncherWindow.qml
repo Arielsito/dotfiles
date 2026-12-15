@@ -88,7 +88,7 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
 
         property real t: Launcher.mode !== "apps" ? 1 : 0
-        Behavior on t { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Behavior on t { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
 
         property string chipMode: "run"
         readonly property var chipInfo: Launcher.modes[chipMode]
@@ -120,33 +120,18 @@ PanelWindow {
         Rectangle {
           id: chip
           x: mag.width
-          width: (chipRow.width + 24) * lead.t
+          width: 34 * lead.t
           height: parent.height
-          radius: height / 2
+          radius: 9
           color: Qt.alpha(lead.chipInfo.color, 0.16)
           opacity: lead.t
           visible: lead.t > 0
-          clip: true
 
-          Row {
-            id: chipRow
-            x: 12
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 7
-            scale: 0.8 + 0.2 * lead.t
-            ModeIcon {
-              anchors.verticalCenter: parent.verticalCenter
-              mode: lead.chipMode
-              color: lead.chipInfo.color
-            }
-            Text {
-              anchors.verticalCenter: parent.verticalCenter
-              text: lead.chipInfo.name
-              color: lead.chipInfo.color
-              font.family: Theme.font
-              font.pixelSize: 15
-              font.weight: Font.DemiBold
-            }
+          ModeIcon {
+            anchors.centerIn: parent
+            scale: 1.1 * (0.8 + 0.2 * lead.t)
+            mode: lead.chipMode
+            color: lead.chipInfo.color
           }
         }
       }
@@ -269,6 +254,7 @@ PanelWindow {
           id: row
           required property var modelData
           required property int index
+          readonly property color kindColor: modelData.kind === "calc" ? Launcher.calcColor : win.mode.color
           width: view.width
           height: win.rowHeight
 
@@ -302,12 +288,12 @@ PanelWindow {
               visible: icon.path === ""
               anchors.fill: parent
               radius: 9
-              color: row.modelData.kind === "app" ? Theme.dim : Qt.alpha(win.mode.color, 0.14)
+              color: row.modelData.kind === "app" ? Theme.dim : Qt.alpha(row.kindColor, 0.14)
 
               ModeIcon {
                 anchors.centerIn: parent
-                mode: row.modelData.kind === "file" ? "file" : row.modelData.kind === "app" ? "apps" : Launcher.mode
-                color: row.modelData.kind === "app" ? Theme.occupied : win.mode.color
+                mode: row.modelData.kind === "app" ? "apps" : row.modelData.kind
+                color: row.modelData.kind === "app" ? Theme.occupied : row.kindColor
               }
             }
           }
