@@ -23,7 +23,8 @@ dotfiles/
 ## Install
 
 ```bash
-sudo pacman -S niri quickshell stow inter-font upower brightnessctl pipewire wireplumber networkmanager qt6-shadertools
+sudo pacman -S niri stow inter-font upower brightnessctl pipewire wireplumber networkmanager qt6-shadertools
+yay -S quickshell-git
 git clone git@github.com:Arielsito/dotfiles.git ~/dotfiles && cd ~/dotfiles
 stow niri quickshell
 ```
