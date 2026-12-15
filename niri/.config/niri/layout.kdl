@@ -1,26 +1,41 @@
+overview {
+  workspace-shadow {
+    off
+  }
+}
+
 layout {
-    gaps 20
-    center-focused-column "never"
+  background-color "transparent"
+  gaps 20
+  center-focused-column "never"
 
-    preset-column-widths {
-        proportion 0.33333
-        proportion 0.5
-        proportion 0.66667
+  preset-column-widths {
+      proportion 0.33333
+      proportion 0.5
+      proportion 0.66667
 
-        // Fixed sets the width in logical pixels exactly.
-        // fixed 1920
-    }
+      // Fixed sets the width in logical pixels exactly.
+      // fixed 1920
+  }
 
-    default-column-width { proportion 0.5; }
+  default-column-width { proportion 0.5; }
 
-    focus-ring {
-        off
-        // width 2
-        // active-color "#7fc8ff"
-        // inactive-color "#505050"
-    }
+  focus-ring {
+      off
+      // width 2
+      // active-color "#7fc8ff"
+      // inactive-color "#505050"
+  }
 
-    border { off; }
+  border { off; }
+
+  shadow {
+    on
+    softness 20
+    spread 3
+    offset x=0 y=5
+    color "#0007"
+  }
 }
 
 prefer-no-csd

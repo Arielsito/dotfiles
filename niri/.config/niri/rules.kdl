@@ -1,5 +1,5 @@
 layer-rule {
-  match namespace="^awww-daemonbackdrop"
+  match namespace="^awww-daemon$"
   place-within-backdrop true
 }
 
@@ -19,6 +19,6 @@ window-rule {
 }
 
 window-rule {
-    geometry-corner-radius 5
+    geometry-corner-radius 10
     clip-to-geometry true
 }
