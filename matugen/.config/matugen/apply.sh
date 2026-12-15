@@ -11,7 +11,43 @@ printf '%s\n%s\n' "$img" "$mode" > "$state"
 
 awww img "$img" --transition-type grow --transition-pos top \
   --transition-duration 0.8 --transition-bezier .33,1,.68,1 --transition-fps 60
-matugen image "$img" -m "$mode" --source-color-index 0 -q
+# small copy to read colors from, cached per image
+thumbs="${state%/*}/thumbs"
+src="$thumbs/$(printf '%s' "$img" | md5sum | cut -c1-16).png"
+if [ ! "$src" -nt "$img" ]; then
+  mkdir -p "$thumbs"
+  ffmpeg -v error -y -i "$img" -vf scale=256:-1 -frames:v 1 "$src"
+fi
+
+# dominant colors of the image, cached too
+if [ "$src.dom" -nt "$src" ]; then
+  dom=$(cat "$src.dom")
+else
+  tmp=$(mktemp -d)
+  for i in 0 1 2 3; do
+    matugen image "$src" -m "$mode" --source-color-index "$i" --dry-run -j hex > "$tmp/$i" 2>/dev/null &
+  done
+  wait
+  dom=$(python3 - "$tmp" <<'PY'
+import json, sys
+found = []
+for i in range(4):
+    try:
+        found.append(json.load(open(f"{sys.argv[1]}/{i}"))["colors"]["source_color"]["default"]["color"])
+    except Exception:
+        pass
+found = found or ["#888888"]
+for i in range(4):
+    print(f'd{i} = {{ color = "{found[i % len(found)]}", blend = false }}')
+PY
+  )
+  rm -rf "$tmp"
+  printf '%s\n' "$dom" > "$src.dom"
+fi
+
+conf="${state%/*}/config.toml"
+awk -v dom="$dom" '{ print } /^\[config.custom_colors\]/ { print dom }' ~/.config/matugen/config.toml > "$conf"
+matugen -c "$conf" image "$src" -m "$mode" --source-color-index 0 -q
 
 # open foot terminals
 alpha=$(sed -n 's/^alpha *= *//p' ~/.config/foot/foot.ini | head -1)
@@ -28,3 +64,6 @@ for p in $(pgrep -x foot); do
     printf '%s' "$seq" > "/dev/$t"
   done
 done
+
+# firefox (pywalfox)
+if command -v pywalfox >/dev/null; then pywalfox update; fi

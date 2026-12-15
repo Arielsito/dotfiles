@@ -7,6 +7,7 @@ Each top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/) packag
 dotfiles/
 ├── niri/.config/niri/                   # compositor: config.kdl + includes (input, binds, layout…)
 ├── matugen/.config/matugen/             # config.toml, templates/, apply.sh (wallpaper + colors)
+├── fastfetch/.config/fastfetch/         # config.jsonc + ascii/ logos (colors follow the terminal)
 └── quickshell/.config/quickshell/        # statusbar + OSD + launcher
     ├── shell.qml                         # entry point, one bar per screen + launcher
     ├── Bar.qml                           # the pill: 3 pieces, split/join morph
@@ -30,10 +31,10 @@ dotfiles/
 ```bash
 sudo pacman -S niri stow inter-font upower brightnessctl pipewire wireplumber networkmanager qt6-shadertools \
   fd fzf libqalculate papirus-icon-theme wl-clipboard foot \
-  awww matugen adw-gtk-theme
-yay -S quickshell-git
+  awww matugen adw-gtk-theme ffmpeg fastfetch
+yay -S quickshell-git python-pywalfox
 git clone git@github.com:Arielsito/dotfiles.git ~/dotfiles && cd ~/dotfiles
-stow niri quickshell matugen
+stow niri quickshell matugen fastfetch
 ```
 
 Quickshell starts from niri (`spawn-at-startup "qs"`), or run `qs` in a terminal to see logs.
@@ -46,5 +47,5 @@ Quickshell starts from niri (`spawn-at-startup "qs"`), or run `qs` in a terminal
   ```
 - Brightness keys in `config.kdl` call `qs ipc call osd brightness` so the bar shows the OSD.
 - `Mod+D` calls `qs ipc call launcher toggle`. Math is calculated as you type; prefixes: `>` run (Shift+Enter: in foot), `/` files, `?` web.
-- `Mod+T`-style bind: `qs ipc call themes toggle` opens the wallpaper picker. `~/.config/matugen/apply.sh <image> [dark|light]` applies one by hand. Generated files (`~/.config/niri/colors.kdl`, `~/.config/foot/colors.ini`, `~/.cache/wal/`, gtk.css) are not in the repo: run `apply.sh` once after cloning, and add `include "colors.kdl"` to niri and `include=~/.config/foot/colors.ini` to foot.ini.
+- `Mod+W`: `qs ipc call themes toggle` opens the wallpaper picker. `~/.config/matugen/apply.sh <image> [dark|light]` applies one by hand. Generated files (`~/.config/niri/colors.kdl`, `~/.config/foot/colors.ini`, `~/.cache/wal/`, gtk.css) are not in the repo: run `apply.sh` once after cloning, and add `include "colors.kdl"` to niri and `include=~/.config/foot/colors.ini` to foot.ini.
 - Hot reload doesn't pick up new `.qml` files or new `Theme` properties: restart `qs`.

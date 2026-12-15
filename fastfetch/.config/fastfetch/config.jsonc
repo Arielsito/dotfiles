@@ -1,0 +1,96 @@
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "auto",
+    // "source": "~/.config/fastfetch/icons/*.jpg",
+    "source": "~/.config/fastfetch/ascii/*.txt",
+    "height": 12,
+    "padding": {
+      "top": 1,
+      "left": 3,
+      "right": 2
+    }
+  },
+  "display": {
+    "separator": " "
+  },
+  "modules": [
+    {
+      "type": "colors",
+      "symbol": "circle",
+      "keycolor": "38"
+    },
+    {
+      "type": "custom",
+      "format": "╭────────────╮",
+      "keycolor": "38"
+    },
+    {
+      "type": "title",
+      "key": "│ {#31} User{#}     │",
+      "format": "{user-name}",
+      "keyColor": "38"
+    },
+    {
+      "type": "host",
+      "key": "│ {#32}󰇅 Host{#}     │",
+      "keycolor": "38"
+    },
+    {
+      "type": "uptime",
+      "key": "│ {#33} Uptime{#}   │",
+      "keycolor": "38"
+    },
+    {
+      "type": "os",
+      "key": "│ {#34} Distro{#}   │",
+      "format": "{name}",
+      "keycolor": "38"
+    },
+    {
+      "type": "kernel",
+      "key": "│ {#35} Kernel{#}   │",
+      "keycolor": "38"
+    },
+    {
+      "type": "terminal",
+      "key": "│ {#36} Terminal{#} │",
+      "keycolor": "38"
+    },
+    {
+      "type": "shell",
+      "key": "│ {#31} Shell{#}    │",
+      "keycolor": "38"
+    },
+    {
+      "type": "cpu",
+      "key": "│ {#32} CPU{#}      │",
+      "keycolor": "38"
+    },
+    {
+      "type": "disk",
+      "key": "│ {#33}󰆓 Disk{#}     │",
+      "keycolor": "38"
+    },
+    {
+      "type": "memory",
+      "key": "│ {#34} Memory{#}   │",
+      "keycolor": "38"
+    },
+    {
+      "type": "localip",
+      "key": "│ {#35}󰩟 Network{#}  │",
+      "keycolor": "38"
+    },
+    {
+      "type": "custom",
+      "format": "╰────────────╯",
+      "keycolor": "38"
+    },
+    {
+      "type": "colors",
+      "symbol": "circle",
+      "keycolor": "38"
+    }
+  ]
+}
