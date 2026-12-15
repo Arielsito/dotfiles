@@ -1,1 +1,2 @@
 spawn-at-startup "qs"
+spawn-at-startup "awww-daemon"

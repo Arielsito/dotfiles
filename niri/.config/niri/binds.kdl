@@ -22,7 +22,7 @@ binds {
 
   // focus
   Mod+Left  { focus-column-left; }
-  Mod+Down  { focus-window-down; }
+  Mod+Down  { focus-window-down; } 
   Mod+Up    { focus-window-up; }
   Mod+Right { focus-column-right; }
   Mod+H     { focus-column-left; }
@@ -102,6 +102,7 @@ binds {
   Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "foot"; }
   Mod+D hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
   Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+  Mod+W hotkey-overlay-title="Wallpaper" { spawn "qs" "ipc" "call" "themes" "toggle"; }
 
   Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
