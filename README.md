@@ -5,7 +5,7 @@ Each top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/) packag
 
 ```
 dotfiles/
-├── niri/.config/niri/config.kdl          # compositor, keybinds
+├── niri/.config/niri/                   # compositor: config.kdl + includes (input, binds, layout…)
 └── quickshell/.config/quickshell/        # statusbar + OSD
     ├── shell.qml                         # entry point, one bar per screen
     ├── Bar.qml                           # the pill: 3 pieces, split/join morph

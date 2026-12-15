@@ -1,0 +1,11 @@
+window-rule {
+  match app-id=r#"^float$"#
+  open-floating true
+  default-column-width { fixed 1000; }
+  default-window-height { fixed 650; }
+}
+
+window-rule {
+    geometry-corner-radius 5
+    clip-to-geometry true
+}
