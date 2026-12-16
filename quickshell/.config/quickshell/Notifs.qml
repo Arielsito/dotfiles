@@ -108,7 +108,9 @@ Singleton {
 
   function activate() {
     const n = current;
-    const a = n?.actions.find(a => a.identifier === "default");
+    if (!n)
+      return;
+    const a = n.actions.find(a => a.identifier === "default");
     if (a)
       a.invoke();
     n.resident ? drop(n) : n.dismiss();

@@ -55,6 +55,7 @@ Item {
 
   MouseArea {
     anchors.fill: parent
+    enabled: Notifs.active
     acceptedButtons: Qt.LeftButton | Qt.MiddleButton
     onClicked: e => e.button === Qt.MiddleButton ? Notifs.dismiss() : Notifs.activate()
   }
