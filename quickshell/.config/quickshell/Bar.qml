@@ -14,7 +14,20 @@ PanelWindow {
     right: true
   }
 
-  implicitHeight: Theme.barMargin + root.osdDrop + root.osdHeight + 12
+  // the window never follows the animated height: it jumps to the target once and shrinks back when closed
+  implicitHeight: winHeight
+  readonly property real idleHeight: Theme.barMargin + osdDrop + 44 + 12
+  property real winHeight: idleHeight
+  function fitWindow() {
+    const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + 12;
+    if (need > winHeight)
+      winHeight = need;
+  }
+  onOsdTargetChanged: fitWindow()
+  onSplitChanged: {
+    if (split === 0 && !opened)
+      winHeight = idleHeight;
+  }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
   WlrLayershell.keyboardFocus: picking || reading ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -84,7 +97,10 @@ PanelWindow {
   // bounce
   property real pop: 1
   readonly property real grow: opened ? pop - 1 : 0
-  onOpenedChanged: bounce.restart()
+  onOpenedChanged: {
+    fitWindow();
+    bounce.restart();
+  }
   SequentialAnimation {
     id: bounce
     PauseAnimation { duration: 170 }
@@ -94,9 +110,10 @@ PanelWindow {
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)
-  property real osdHeight: content === "themes" ? picker.implicitHeight
-                         : content === "history" ? history.implicitHeight
-                         : content === "app" ? notif.implicitHeight : 44
+  readonly property real osdTarget: content === "themes" ? picker.implicitHeight
+                                  : content === "history" ? history.implicitHeight
+                                  : content === "app" ? notif.implicitHeight : 44
+  property real osdHeight: osdTarget
   Behavior on osdHeight { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
   readonly property real osdDrop: 5
   readonly property real hide: whole * split
