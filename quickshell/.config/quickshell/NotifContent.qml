@@ -11,6 +11,9 @@ Item {
     function onCurrentChanged() {
       if (!Notifs.current)
         return;
+      // still fading out: the swap will pick the newest anyway
+      if (swap.running && !swap.swapped)
+        return;
       if (root.n && root.opacity > 0.3)
         swap.restart();
       else
@@ -22,8 +25,15 @@ Item {
   property real fade: 1
   SequentialAnimation {
     id: swap
+    property bool swapped: false
+    onStarted: swapped = false
     NumberAnimation { target: root; property: "fade"; to: 0; duration: Theme.fast; easing.type: Easing.InCubic }
-    ScriptAction { script: root.n = Notifs.current ?? root.n }
+    ScriptAction {
+      script: {
+        root.n = Notifs.current ?? root.n;
+        swap.swapped = true;
+      }
+    }
     NumberAnimation { target: root; property: "fade"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
   }
 
