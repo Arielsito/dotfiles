@@ -9,6 +9,8 @@ Item {
   width: 25
   height: 12
 
+  readonly property color fill: level < 0.15 && !charging ? Theme.danger : Theme.accent
+
   Rectangle {
     id: body
     width: parent.width - 3
@@ -21,7 +23,7 @@ Item {
       width: Math.max(body.radius * 2, body.width * root.level)
       height: parent.height
       radius: parent.radius
-      color: root.level < 0.15 && !root.charging ? Theme.danger : Theme.accent
+      color: root.fill
       Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       Behavior on color { ColorAnimation { duration: Theme.base } }
     }
@@ -33,7 +35,14 @@ Item {
     width: 2
     height: 5
     radius: 1
-    color: Theme.dim
+    // the last bit to fill, once the body is full
+    color: root.level >= 0.99 ? root.fill : Theme.dim
+    Behavior on color {
+      SequentialAnimation {
+        PauseAnimation { duration: Theme.fast }
+        ColorAnimation { duration: Theme.fast }
+      }
+    }
   }
 
   Shape {
