@@ -98,18 +98,29 @@ PanelWindow {
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
 
-  // bounce
-  property real pop: 1
-  readonly property real grow: opened ? pop - 1 : 0
+  // bounce: opening bounces the middle, closing the whole bar; the other one settles instead of jumping
+  property real popIn: 1
+  property real popOut: 1
+  readonly property real grow: popIn - 1
   onOpenedChanged: {
     fitWindow();
+    bounce.active = opened ? "popIn" : "popOut";
+    bounce.idle = opened ? "popOut" : "popIn";
+    bounce.peak = opened ? 1.03 : 0.965;
     bounce.restart();
   }
   SequentialAnimation {
     id: bounce
-    PauseAnimation { duration: 170 }
-    NumberAnimation { target: root; property: "pop"; to: root.opened ? 1.03 : 0.965; duration: 130; easing.type: Easing.OutQuad }
-    NumberAnimation { target: root; property: "pop"; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 2 }
+    property string active: "popIn"
+    property string idle: "popOut"
+    property real peak: 1
+    ParallelAnimation {
+      PauseAnimation { duration: 170 }
+      NumberAnimation { target: root; property: bounce.idle; to: 1; duration: 150; easing.type: Easing.OutCubic }
+      NumberAnimation { target: root; property: bounce.active; to: 1; duration: 150; easing.type: Easing.OutCubic }
+    }
+    NumberAnimation { target: root; property: bounce.active; to: bounce.peak; duration: 130; easing.type: Easing.OutQuad }
+    NumberAnimation { target: root; property: bounce.active; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 2 }
   }
 
   readonly property real h: Theme.barHeight
@@ -159,7 +170,7 @@ PanelWindow {
     y: root.top - root.pad
     height: root.osdDrop + root.osdHeight + 2 * root.pad
     width: root.span + 2 * root.pad
-    scale: root.opened ? 1 : root.pop
+    scale: root.popOut
     transformOrigin: Item.Top
 
     layer.enabled: true
