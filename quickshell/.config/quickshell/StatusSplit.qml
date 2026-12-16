@@ -96,6 +96,21 @@ Row {
     }
   }
 
+  // focus
+  Reveal {
+    anchors.verticalCenter: parent.verticalCenter
+    shown: Notifs.focusMode
+    full: 13
+    Item {
+      anchors.verticalCenter: parent.verticalCenter
+      width: 13
+      height: 13
+      // crescent: a disc with an offset disc of the bar color cut out of it
+      Rectangle { x: 0.5; y: 0.5; width: 12; height: 12; radius: 6; color: Theme.occupied }
+      Rectangle { x: 4.6; y: -2.2; width: 11; height: 11; radius: 5.5; color: Theme.barBg }
+    }
+  }
+
   // network
   Item {
     anchors.verticalCenter: parent.verticalCenter

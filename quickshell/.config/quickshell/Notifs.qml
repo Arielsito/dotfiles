@@ -21,6 +21,15 @@ Singleton {
   property var times: ({})
   readonly property bool open: Shell.mode === "history"
 
+  // focus: only critical ones show, the rest go straight to the history
+  readonly property bool focusMode: saved.focus
+  onFocusModeChanged: if (focusMode) hold()
+  PersistentProperties {
+    id: saved
+    reloadableId: "notifs"
+    property bool focus: false
+  }
+
   // a mode owns the island: normal ones wait (shown as a dot), critical ones drip below it
   readonly property bool held: Shell.mode === "themes" || Shell.mode === "history"
   property var waiting: []
@@ -86,6 +95,8 @@ Singleton {
   function arrive(n) {
     times[n.id] = Date.now();
     n.closed.connect(() => drop(n));
+    if (focusMode && !isCritical(n))
+      return;
     if (held && !isCritical(n)) {
       waiting = waiting.concat([n]);
       return;
@@ -162,6 +173,7 @@ Singleton {
   IpcHandler {
     target: "notifications"
     function toggle(): void { Shell.toggle("history"); }
+    function focus(): void { saved.focus = !saved.focus; }
   }
 
   Timer {
