@@ -51,8 +51,9 @@ Item {
   Rectangle {
     visible: Notifs.history.length > 0
     anchors.right: parent.right
-    // leaves the top-right corner to the badge
-    anchors.rightMargin: 42
+    // makes room for the badge only while it shows
+    anchors.rightMargin: Notifs.unseen ? 42 : 22
+    Behavior on anchors.rightMargin { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     y: 14
     width: clearText.implicitWidth + 20
     height: 26
