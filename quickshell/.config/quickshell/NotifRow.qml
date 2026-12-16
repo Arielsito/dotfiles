@@ -16,18 +16,21 @@ Item {
   readonly property string iconSource: n ? Notifs.iconFor(n) : ""
   implicitHeight: Math.max(tile.height, lines.height) + 16
 
-  HoverHandler { id: hover }
-
+  // one area for hover and click, so both cover exactly the same row
+  // the x sits on top of the row's area: being over either counts as hovering the row
+  readonly property bool hovered: hover.containsMouse || xArea.containsMouse
   MouseArea {
+    id: hover
     anchors.fill: parent
-    cursorShape: root.count > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
     onClicked: root.clicked()
   }
 
   Rectangle {
     anchors.fill: parent
     radius: 12
-    color: Qt.alpha(Theme.fg, hover.hovered ? 0.06 : 0)
+    color: Qt.alpha(Theme.fg, root.hovered ? 0.06 : 0)
     Behavior on color { ColorAnimation { duration: Theme.quick } }
   }
 
@@ -128,11 +131,12 @@ Item {
 
   // time, or x on hover
   Text {
+    id: time
     anchors.right: parent.right
     anchors.rightMargin: 14
     anchors.baseline: lines.top
     anchors.baselineOffset: summary.baselineOffset
-    opacity: hover.hovered && root.closable ? 0 : 1
+    opacity: root.hovered && root.closable ? 0 : 1
     Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
     text: root.n ? Notifs.time(root.n) : ""
     color: Theme.occupied
@@ -142,13 +146,14 @@ Item {
   }
 
   Rectangle {
+    // takes the time's place: same right edge, same visual center
     anchors.right: parent.right
-    anchors.rightMargin: 12
-    y: lines.y + summary.height / 2 - height / 2
+    anchors.rightMargin: 10
+    y: time.y + time.height / 2 - height / 2
     width: 20
     height: 20
     radius: 10
-    opacity: hover.hovered && root.closable ? 1 : 0
+    opacity: root.hovered && root.closable ? 1 : 0
     visible: opacity > 0
     color: xArea.containsMouse ? Qt.alpha(Theme.fg, 0.16) : Qt.alpha(Theme.fg, 0.08)
     Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }

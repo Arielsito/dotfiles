@@ -298,7 +298,7 @@ Item {
               count: slot.index === 0 && !row.open ? row.items.length : 0
               // a collapsed group can only be opened; dismiss lives in the open group
               closable: count <= 1
-              onClicked: if (count > 1) root.toggle(row.modelData)
+              onClicked: count > 1 ? root.toggle(row.modelData) : Notifs.open(n)
               opacity: slot.t
               transform: [
                 Translate { y: -10 * (1 - slot.t) },

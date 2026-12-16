@@ -176,6 +176,16 @@ Singleton {
       n.dismiss();
   }
 
+  // from the history: open the app, then let the history go
+  function open(n) {
+    const a = n.actions.find(a => a.identifier === "default");
+    if (a)
+      a.invoke();
+    if (!n.resident)
+      n.dismiss();
+    Shell.close("history");
+  }
+
   function activate() {
     const n = current;
     if (!n)
