@@ -87,8 +87,12 @@ PanelWindow {
   }
 
   // one shape, no side pills
+  // shape Behaviors only run while the island is out: a morph always starts from what is on screen
   property real whole: content === "osd" ? 0 : 1
-  Behavior on whole { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
+  Behavior on whole {
+    enabled: root.split > 0
+    NumberAnimation { duration: 300; easing.type: Easing.InOutCubic }
+  }
 
   readonly property bool opened: Osd.active || picking || reading || notifying
   property real split: opened ? 1 : 0
@@ -114,7 +118,10 @@ PanelWindow {
                                   : content === "history" ? history.implicitHeight
                                   : content === "app" ? notif.implicitHeight : 44
   property real osdHeight: osdTarget
-  Behavior on osdHeight { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+  Behavior on osdHeight {
+    enabled: root.split > 0
+    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+  }
   readonly property real osdDrop: 5
   readonly property real hide: whole * split
   readonly property real tuck: Math.min(1, hide * 2.5)
@@ -124,7 +131,10 @@ PanelWindow {
                         : content === "history" ? history.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * 16
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
-  Behavior on osdWidth { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
+  Behavior on osdWidth {
+    enabled: root.split > 0
+    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+  }
   readonly property real midWidth: idleWidth + (osdWidth - idleWidth) * split
 
   // split morph: the pills detach from the middle
