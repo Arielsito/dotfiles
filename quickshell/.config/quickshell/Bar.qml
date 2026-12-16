@@ -17,7 +17,7 @@ PanelWindow {
   implicitHeight: Theme.barMargin + root.osdDrop + root.osdHeight + 12
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -29,24 +29,55 @@ PanelWindow {
     precision: SystemClock.Minutes
   }
 
-  // themes
+  // what the island shows: osd, app or themes; kept while it closes
   readonly property bool picking: Themes.open && Themes.output === screen.name
-  property bool viaThemes: false
-  onPickingChanged: {
-    if (picking) {
-      viaThemes = true;
-      picker.forceActiveFocus();
-    }
+  readonly property bool reading: Notifs.open && Shell.output === screen.name
+  readonly property bool notifying: Notifs.active && !picking && !reading
+  property string content: "osd"
+  property string latest: "osd"
+  function pick() {
+    if (picking)
+      content = "themes";
+    else if (reading)
+      content = "history";
+    else if (notifying && (latest === "app" || !Osd.active))
+      content = "app";
+    else if (Osd.active)
+      content = "osd";
   }
+  onPickingChanged: {
+    pick();
+    if (picking)
+      picker.forceActiveFocus();
+  }
+  onReadingChanged: {
+    pick();
+    if (reading)
+      history.forceActiveFocus();
+  }
+  onNotifyingChanged: pick()
   Connections {
     target: Osd
     function onActiveChanged() {
-      if (Osd.active && !root.picking)
-        root.viaThemes = false;
+      if (Osd.active)
+        root.latest = "osd";
+      root.pick();
+    }
+  }
+  Connections {
+    target: Notifs
+    function onCurrentChanged() {
+      if (Notifs.current)
+        root.latest = "app";
+      root.pick();
     }
   }
 
-  readonly property bool opened: Osd.active || picking
+  // one shape, no side pills
+  property real whole: content === "osd" ? 0 : 1
+  Behavior on whole { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
+
+  readonly property bool opened: Osd.active || picking || reading || notifying
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
 
@@ -63,16 +94,31 @@ PanelWindow {
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)
-  readonly property real osdHeight: viaThemes ? picker.implicitHeight : 44
+  property real osdHeight: content === "themes" ? picker.implicitHeight
+                         : content === "history" ? history.implicitHeight
+                         : content === "app" ? notif.implicitHeight : 44
+  Behavior on osdHeight { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
   readonly property real osdDrop: 5
-  readonly property real hide: viaThemes ? split : 0
-  readonly property real side: sideWidth * (1 - hide)
-  readonly property real gap: 8 * split * (1 - hide)
+  readonly property real hide: whole * split
+  readonly property real tuck: Math.min(1, hide * 2.5)
   readonly property real overlap: (h / 2) * (1 - split)
   readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing
-  property real osdWidth: viaThemes ? picker.implicitWidth : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
+  property real osdWidth: content === "themes" ? picker.implicitWidth
+                        : content === "history" ? history.implicitWidth
+                        : content === "app" ? notif.implicitWidth + 2 * 16
+                        : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
   Behavior on osdWidth { NumberAnimation { duration: 250; easing.type: Easing.OutCubic } }
   readonly property real midWidth: idleWidth + (osdWidth - idleWidth) * split
+
+  // split morph: the pills detach from the middle
+  readonly property real splitSpan: 2 * sideWidth + 16 * split + midWidth
+  readonly property real splitMidX: sideWidth + 8 * split - overlap
+  // whole morph: the whole bar becomes the shape
+  readonly property real idleSpan: 2 * sideWidth + idleWidth
+  readonly property real wholeSpan: idleSpan + (osdWidth - idleSpan) * split
+  readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
+  readonly property real midX: splitMidX * (1 - whole)
+  readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: 14 * Math.sin(Math.PI * split)
   readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
@@ -83,7 +129,7 @@ PanelWindow {
     anchors.horizontalCenter: parent.horizontalCenter
     y: root.top - root.pad
     height: root.osdDrop + root.osdHeight + 2 * root.pad
-    width: 2 * root.side + 2 * root.gap + root.midWidth + 2 * root.pad
+    width: root.span + 2 * root.pad
     scale: root.opened ? 1 : root.pop
     transformOrigin: Item.Top
 
@@ -104,7 +150,7 @@ PanelWindow {
       property vector4d boxB: Qt.vector4d(mid.x, mid.y, mid.width, mid.height)
       property vector4d boxC: Qt.vector4d(rightCircle.x, rightCircle.y, rightCircle.width, rightCircle.height)
       property real radA: root.h / 2
-      property real radB: Math.min(mid.height / 2, 28) * root.split
+      property real radB: Math.min(mid.height / 2, 28) * (root.split + (1 - root.split) * root.whole)
       property real radC: root.h / 2
       property real k: root.goo
       property vector4d ceiling: Theme.attached ? Qt.vector4d(0, root.pad - root.top - 100, shape.width, 100)
@@ -116,14 +162,19 @@ PanelWindow {
     // middle
     Item {
       id: mid
-      readonly property real baseW: root.midWidth + 2 * root.overlap
-      x: root.pad + root.side + root.gap - root.overlap - baseW * root.grow / 2
+      readonly property real baseW: root.midW
+      x: root.pad + root.midX - baseW * root.grow / 2
       y: root.pad + root.osdDrop * root.split
       width: baseW * (1 + root.grow)
       height: (root.h + (root.osdHeight - root.h) * root.split) * (1 + root.grow)
       clip: true
 
-      HoverHandler { onHoveredChanged: Osd.hovered = hovered }
+      HoverHandler {
+        onHoveredChanged: {
+          Osd.hovered = hovered;
+          Notifs.hovered = hovered;
+        }
+      }
 
       Text {
         id: clockText
@@ -140,21 +191,41 @@ PanelWindow {
       OsdContent {
         id: osd
         anchors.centerIn: parent
-        opacity: Osd.kind === "notice" || root.viaThemes ? 0 : Math.max(0, 2 * root.split - 1)
+        opacity: root.content === "osd" && Osd.kind !== "notice" ? Math.max(0, 2 * root.split - 1) : 0
         visible: opacity > 0
       }
 
       ThemePicker {
         id: picker
-        anchors.fill: parent
-        opacity: root.viaThemes ? Math.max(0, (root.split - 0.7) / 0.3) : 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: implicitWidth
+        height: implicitHeight
+        opacity: root.content === "themes" ? Math.max(0, (root.split - 0.7) / 0.3) : 0
         visible: opacity > 0
       }
 
       NoticeContent {
         id: notice
         anchors.centerIn: parent
-        opacity: Osd.kind === "notice" && !root.viaThemes ? Math.max(0, 2 * root.split - 1) : 0
+        opacity: root.content === "osd" && Osd.kind === "notice" ? Math.max(0, 2 * root.split - 1) : 0
+        visible: opacity > 0
+      }
+
+      HistoryPanel {
+        id: history
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: implicitWidth
+        height: implicitHeight
+        opacity: root.content === "history" ? Math.max(0, (root.split - 0.7) / 0.3) : 0
+        visible: opacity > 0
+      }
+
+      NotifContent {
+        id: notif
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: implicitWidth
+        height: parent.height
+        opacity: root.content === "app" ? Math.max(0, (root.split - 0.6) / 0.4) : 0
         visible: opacity > 0
       }
     }
@@ -162,10 +233,10 @@ PanelWindow {
     // left circle
     Item {
       id: leftCircle
-      x: root.pad
-      y: root.pad + root.h / 2 * root.hide
-      width: root.side
-      height: root.h * (1 - root.hide)
+      x: root.pad + 12 * root.tuck
+      y: root.pad + root.h / 2 * root.tuck
+      width: root.sideWidth * Math.pow(1 - root.tuck, 2)
+      height: root.h * (1 - root.tuck)
 
       Workspaces {
         output: root.screen.name
@@ -193,10 +264,10 @@ PanelWindow {
     // right piece
     Item {
       id: rightCircle
-      x: shape.width - root.pad - width
-      y: root.pad + root.h / 2 * root.hide
-      width: root.side
-      height: root.h * (1 - root.hide)
+      x: shape.width - root.pad - width - 12 * root.tuck
+      y: root.pad + root.h / 2 * root.tuck
+      width: root.sideWidth * Math.pow(1 - root.tuck, 2)
+      height: root.h * (1 - root.tuck)
 
       StatusSplit {
         id: statusArea
