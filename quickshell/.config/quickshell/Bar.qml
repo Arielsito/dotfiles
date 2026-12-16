@@ -20,8 +20,9 @@ PanelWindow {
   property real winHeight: idleHeight
   function fitWindow() {
     const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + (dropKind ? dropGap + dropTargetH : 0) + 12;
+    // in 100 px steps, so a height that grows frame by frame (a group opening) resizes it only a few times
     if (need > winHeight)
-      winHeight = need;
+      winHeight = Math.ceil(need / 100) * 100;
   }
   onOsdTargetChanged: fitWindow()
   onDropTargetHChanged: fitWindow()
@@ -132,7 +133,7 @@ PanelWindow {
                                   : content === "app" ? notif.implicitHeight : 44
   property real osdHeight: osdTarget
   Behavior on osdHeight {
-    enabled: root.split > 0
+    enabled: root.split > 0 && !history.resizing
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
   readonly property real osdDrop: 5
