@@ -25,7 +25,7 @@ Item {
     if (lastRow < 0)
       lastRow = list.count - 1;
     clearing = true;
-    done.interval = (lastRow - firstRow) * stagger + 260;
+    done.interval = (lastRow - firstRow) * stagger + Theme.base + 20;
     done.restart();
   }
 
@@ -57,7 +57,7 @@ Item {
     height: 26
     radius: 13
     color: Qt.alpha(Theme.fg, clearArea.containsMouse ? 0.14 : 0.07)
-    Behavior on color { ColorAnimation { duration: 120 } }
+    Behavior on color { ColorAnimation { duration: Theme.quick } }
 
     Text {
       id: clearText
@@ -92,7 +92,7 @@ Item {
   SequentialAnimation {
     id: kickAnim
     property real dir: 1
-    NumberAnimation { target: root; property: "kick"; to: kickAnim.dir; duration: 120; easing.type: Easing.OutQuad }
+    NumberAnimation { target: root; property: "kick"; to: kickAnim.dir; duration: Theme.quick; easing.type: Easing.OutQuad }
     NumberAnimation { target: root; property: "kick"; to: 0; duration: 450; easing.type: Easing.OutCubic }
   }
   function bump(dir) {
@@ -150,7 +150,7 @@ Item {
       SequentialAnimation {
         running: root.clearing
         PauseAnimation { duration: Math.max(0, root.lastRow - row.index) * root.stagger }
-        NumberAnimation { target: row; property: "out"; to: 1; duration: 240; easing.type: Easing.InCubic }
+        NumberAnimation { target: row; property: "out"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
       }
 
       HoverHandler { id: hover }
@@ -159,7 +159,7 @@ Item {
         anchors.fill: parent
         radius: 12
         color: Qt.alpha(Theme.fg, hover.hovered ? 0.06 : 0)
-        Behavior on color { ColorAnimation { duration: 120 } }
+        Behavior on color { ColorAnimation { duration: Theme.quick } }
       }
 
       // icon
@@ -231,7 +231,7 @@ Item {
         anchors.baseline: lines.top
         anchors.baselineOffset: summary.baselineOffset
         opacity: hover.hovered ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: 150 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
         text: Notifs.time(row.n)
         color: Theme.occupied
         font.family: Theme.font
@@ -249,7 +249,7 @@ Item {
         opacity: hover.hovered ? 1 : 0
         visible: opacity > 0
         color: xArea.containsMouse ? Qt.alpha(Theme.fg, 0.16) : Qt.alpha(Theme.fg, 0.08)
-        Behavior on opacity { NumberAnimation { duration: 150 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
 
         XMark { anchors.centerIn: parent }
 

@@ -106,7 +106,7 @@ Row {
     Item {
       anchors.fill: parent
       opacity: root.ethernet ? 1 : 0
-      Behavior on opacity { NumberAnimation { duration: 260 } }
+      Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       Rectangle { x: 0.8; y: 0.5; width: 3.4; height: 4; radius: 0.6; color: Theme.accent } // plug
       Rectangle { x: 6.2; y: 1; width: 11.3; height: 8.6; radius: 2; color: Theme.accent } // screen
       Shape {
@@ -131,7 +131,7 @@ Row {
     WifiIcon {
       anchors.fill: parent
       opacity: root.ethernet ? 0 : 1
-      Behavior on opacity { NumberAnimation { duration: 260 } }
+      Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       signal: root.signal
       wifiOff: root.wifiOff
     }

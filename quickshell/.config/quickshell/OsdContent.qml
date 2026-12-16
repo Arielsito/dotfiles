@@ -100,7 +100,7 @@ Row {
           x: 9 - width / 2
           y: 0.5
           transform: Rotation { origin.x: 0.9; origin.y: 8.5; angle: index * 45 }
-          Behavior on color { ColorAnimation { duration: 120 } }
+          Behavior on color { ColorAnimation { duration: Theme.quick } }
         }
       }
     }
@@ -133,7 +133,7 @@ Row {
       height: parent.height
       radius: parent.radius
       color: Theme.accent
-      Behavior on width { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+      Behavior on width { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
     }
   }
 

@@ -8,7 +8,7 @@ Item {
   default property alias content: holder.data
 
   property real t: shown ? 1 : 0
-  Behavior on t { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+  Behavior on t { NumberAnimation { duration: Theme.drum; easing.type: Easing.OutCubic } }
 
   width: (full + gap) * t
   height: 15

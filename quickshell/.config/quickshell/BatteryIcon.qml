@@ -22,8 +22,8 @@ Item {
       height: parent.height
       radius: parent.radius
       color: root.level < 0.15 && !root.charging ? Theme.danger : Theme.accent
-      Behavior on width { NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic } }
-      Behavior on color { ColorAnimation { duration: Theme.anim } }
+      Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      Behavior on color { ColorAnimation { duration: Theme.base } }
     }
   }
 

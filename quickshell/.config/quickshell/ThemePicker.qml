@@ -52,7 +52,7 @@ Item {
     highlightRangeMode: ListView.StrictlyEnforceRange
     preferredHighlightBegin: (width - root.bigW) / 2
     preferredHighlightEnd: (width + root.bigW) / 2
-    highlightMoveDuration: 220
+    highlightMoveDuration: Theme.base
     interactive: false
 
     delegate: Item {
@@ -62,7 +62,7 @@ Item {
       readonly property bool isCurrent: index === Themes.selected
       width: isCurrent ? root.bigW : root.cardW
       height: view.height
-      Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+      Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
       ClippingRectangle {
         anchors.centerIn: parent
@@ -73,7 +73,7 @@ Item {
         opacity: card.isCurrent ? 1 : 0.55
         border.width: card.isCurrent ? 2 : 1
         border.color: card.isCurrent ? Theme.accent : Qt.alpha(Theme.fg, 0.08)
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
         Image {
           anchors.fill: parent

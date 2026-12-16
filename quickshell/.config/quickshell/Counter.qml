@@ -7,7 +7,7 @@ Item {
   property color color: Theme.occupied
 
   property real pos: value
-  Behavior on pos { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+  Behavior on pos { NumberAnimation { duration: Theme.drum; easing.type: Easing.OutCubic } }
 
   readonly property real radius: height / 2 - 1
   readonly property real step: 90 * Math.PI / 180

@@ -44,5 +44,10 @@ Singleton {
   readonly property int padding: 14
   readonly property int spacing: 12
 
-  readonly property int anim: 200
+  // motion: every animation picks one of these
+  readonly property int quick: 120
+  readonly property int fast: 150
+  readonly property int base: 250
+  readonly property int morph: 300
+  readonly property int drum: 320
 }

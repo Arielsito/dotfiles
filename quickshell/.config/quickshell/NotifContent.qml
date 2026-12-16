@@ -22,9 +22,9 @@ Item {
   property real fade: 1
   SequentialAnimation {
     id: swap
-    NumberAnimation { target: root; property: "fade"; to: 0; duration: 150; easing.type: Easing.InCubic }
+    NumberAnimation { target: root; property: "fade"; to: 0; duration: Theme.fast; easing.type: Easing.InCubic }
     ScriptAction { script: root.n = Notifs.current ?? root.n }
-    NumberAnimation { target: root; property: "fade"; to: 1; duration: 150; easing.type: Easing.OutCubic }
+    NumberAnimation { target: root; property: "fade"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
   }
 
   // copy of the shown one, so it survives being dismissed mid fade
@@ -139,7 +139,7 @@ Item {
     opacity: Notifs.hovered ? 1 : 0
     visible: opacity > 0
     color: closeArea.containsMouse ? Qt.alpha(Theme.fg, 0.16) : Qt.alpha(Theme.fg, 0.08)
-    Behavior on opacity { NumberAnimation { duration: 150 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
 
     XMark { anchors.centerIn: parent }
 
@@ -157,6 +157,6 @@ Item {
     value: Notifs.others
     opacity: Notifs.others > 0 && !Notifs.hovered ? 1 : 0
     visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: 150 } }
+    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
   }
 }

@@ -12,7 +12,7 @@ Item {
   readonly property real digitStep: 90 * Math.PI / 180
 
   property real pos: activeIndex
-  Behavior on pos { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+  Behavior on pos { NumberAnimation { duration: Theme.drum; easing.type: Easing.OutCubic } }
 
   implicitWidth: lines.width + 7 + digits.width
   implicitHeight: Theme.barHeight - 8
@@ -36,7 +36,7 @@ Item {
         readonly property bool active: index === root.activeIndex
 
         property real grow: active ? 1 : 0
-        Behavior on grow { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
         visible: Math.abs(angle) < Math.PI / 2
         opacity: depth
@@ -47,7 +47,7 @@ Item {
         y: lines.height / 2 + root.radius * Math.sin(angle) - height / 2
         color: active ? Theme.accent : Niri.hasWindows(ws.id) ? Theme.accentDim : Theme.dim
 
-        Behavior on color { ColorAnimation { duration: 260 } }
+        Behavior on color { ColorAnimation { duration: Theme.base } }
       }
     }
   }

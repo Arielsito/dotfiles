@@ -91,12 +91,12 @@ PanelWindow {
   property real whole: content === "osd" ? 0 : 1
   Behavior on whole {
     enabled: root.split > 0
-    NumberAnimation { duration: 300; easing.type: Easing.InOutCubic }
+    NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
   readonly property bool opened: Osd.active || picking || reading || notifying
   property real split: opened ? 1 : 0
-  Behavior on split { NumberAnimation { duration: 300; easing.type: Easing.InOutCubic } }
+  Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
   // bounce: opening bounces the middle, closing the whole bar; the other one settles instead of jumping
   property real popIn: 1
@@ -116,8 +116,8 @@ PanelWindow {
     property real peak: 1
     ParallelAnimation {
       PauseAnimation { duration: 170 }
-      NumberAnimation { target: root; property: bounce.idle; to: 1; duration: 150; easing.type: Easing.OutCubic }
-      NumberAnimation { target: root; property: bounce.active; to: 1; duration: 150; easing.type: Easing.OutCubic }
+      NumberAnimation { target: root; property: bounce.idle; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
+      NumberAnimation { target: root; property: bounce.active; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
     }
     NumberAnimation { target: root; property: bounce.active; to: bounce.peak; duration: 130; easing.type: Easing.OutQuad }
     NumberAnimation { target: root; property: bounce.active; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 2 }
@@ -131,7 +131,7 @@ PanelWindow {
   property real osdHeight: osdTarget
   Behavior on osdHeight {
     enabled: root.split > 0
-    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+    NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
   readonly property real osdDrop: 5
   readonly property real hide: whole * split
@@ -146,7 +146,7 @@ PanelWindow {
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
   Behavior on osdWidth {
     enabled: root.split > 0
-    NumberAnimation { duration: 250; easing.type: Easing.OutCubic }
+    NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
   readonly property real midWidth: idleWidth + (osdWidth - idleWidth) * split
 
@@ -242,7 +242,7 @@ PanelWindow {
         property real shown: root.content === "osd" && Osd.kind !== "notice" ? 1 : 0
         Behavior on shown {
           enabled: root.split > 0
-          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
         opacity: shown * root.contentIn
         visible: opacity > 0
@@ -257,7 +257,7 @@ PanelWindow {
         property real shown: root.content === "themes" ? 1 : 0
         Behavior on shown {
           enabled: root.split > 0
-          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
         opacity: shown * root.contentIn
         visible: opacity > 0
@@ -269,7 +269,7 @@ PanelWindow {
         property real shown: root.content === "osd" && Osd.kind === "notice" ? 1 : 0
         Behavior on shown {
           enabled: root.split > 0
-          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
         opacity: shown * root.contentIn
         visible: opacity > 0
@@ -283,7 +283,7 @@ PanelWindow {
         property real shown: root.content === "history" ? 1 : 0
         Behavior on shown {
           enabled: root.split > 0
-          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
         opacity: shown * root.contentIn
         visible: opacity > 0
@@ -297,7 +297,7 @@ PanelWindow {
         property real shown: root.content === "app" ? 1 : 0
         Behavior on shown {
           enabled: root.split > 0
-          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
         opacity: shown * root.contentIn
         visible: opacity > 0
