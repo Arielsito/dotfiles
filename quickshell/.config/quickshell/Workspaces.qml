@@ -24,10 +24,11 @@ Item {
     height: parent.height
 
     Repeater {
-      model: root.list
+      // by count, so delegates survive a switch and their Behaviors run
+      model: root.list.length
 
       Rectangle {
-        required property var modelData
+        readonly property var ws: root.list[index] ?? {}
         required property int index
 
         readonly property real angle: (index - root.pos) * root.lineStep
@@ -44,7 +45,7 @@ Item {
         radius: height / 2
         x: (lines.width - width) / 2
         y: lines.height / 2 + root.radius * Math.sin(angle) - height / 2
-        color: active ? Theme.accent : Niri.hasWindows(modelData.id) ? Theme.accentDim : Theme.dim
+        color: active ? Theme.accent : Niri.hasWindows(ws.id) ? Theme.accentDim : Theme.dim
 
         Behavior on color { ColorAnimation { duration: 260 } }
       }
@@ -59,10 +60,10 @@ Item {
     height: parent.height
 
     Repeater {
-      model: root.list
+      model: root.list.length
 
       Text {
-        required property var modelData
+        readonly property var ws: root.list[index] ?? {}
         required property int index
 
         readonly property real angle: (index - root.pos) * root.digitStep
@@ -70,7 +71,7 @@ Item {
 
         visible: Math.abs(angle) < Math.PI / 2
         opacity: depth
-        text: modelData.idx
+        text: ws.idx ?? ""
         color: index === root.activeIndex ? Theme.fg : Theme.occupied
         font.family: Theme.font
         font.features: { "tnum": 1 }
