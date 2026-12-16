@@ -51,4 +51,7 @@ Singleton {
   readonly property int morph: 300
   readonly property int drum: 320
   readonly property int pulse: 1600
+
+  // history: a notification joins its app's last group if that group got one less than this ago
+  readonly property int groupWindow: 3600000
 }

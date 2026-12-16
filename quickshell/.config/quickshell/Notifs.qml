@@ -19,6 +19,35 @@ Singleton {
   // history: newest first
   readonly property var history: server.trackedNotifications.values.slice().reverse()
   property var times: ({})
+
+  // groups for the history: newest first, items newest first
+  property var groupOf: ({})
+  property var lastGroup: ({})
+  property int groupCount: 0
+  readonly property var groups: {
+    const m = new Map();
+    for (const n of history) {
+      const key = groupOf[n.id] ?? "n" + n.id;
+      if (!m.has(key))
+        m.set(key, { key: key, app: n.appName || n.desktopEntry || "", items: [] });
+      m.get(key).items.push(n);
+    }
+    return [...m.values()];
+  }
+  function group(key) {
+    return groups.find(g => g.key === key) ?? null;
+  }
+
+  // before tracking, so the history sees the group right away
+  function assign(n) {
+    const now = Date.now();
+    times[n.id] = now;
+    const app = n.appName || n.desktopEntry || "";
+    const last = lastGroup[app];
+    const key = last && now - last.time < Theme.groupWindow ? last.key : "g" + (++groupCount);
+    groupOf[n.id] = key;
+    lastGroup[app] = { key: key, time: now };
+  }
   readonly property bool open: Shell.mode === "history"
 
   // focus: only critical ones show, the rest go straight to the history
@@ -93,7 +122,6 @@ Singleton {
   }
 
   function arrive(n) {
-    times[n.id] = Date.now();
     n.closed.connect(() => drop(n));
     if (focusMode && !isCritical(n))
       return;
@@ -165,6 +193,7 @@ Singleton {
     imageSupported: true
     persistenceSupported: true
     onNotification: n => {
+      root.assign(n);
       n.tracked = true;
       root.arrive(n);
     }
