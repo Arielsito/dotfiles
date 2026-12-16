@@ -215,7 +215,8 @@ PanelWindow {
       ThemePicker {
         id: picker
         anchors.horizontalCenter: parent.horizontalCenter
-        width: implicitWidth
+        // follows the island so the edge shade moves with the bounce
+        width: parent.width
         height: implicitHeight
         opacity: root.content === "themes" ? Math.max(0, (root.split - 0.7) / 0.3) : 0
         visible: opacity > 0
