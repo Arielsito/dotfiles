@@ -32,7 +32,8 @@ Item {
     height: parent.height
 
     Repeater {
-      model: 100
+      // only the digits that can be on screen
+      model: Math.min(100, Math.max(root.value, Math.ceil(root.pos)) + 2)
 
       Text {
         required property int index
