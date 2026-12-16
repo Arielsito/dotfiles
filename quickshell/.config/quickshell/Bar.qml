@@ -311,10 +311,11 @@ PanelWindow {
       y: root.pad + root.h / 2 * root.tuck
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
+      clip: true
 
       Workspaces {
         output: root.screen.name
-        opacity: Math.max(0, 1 - 3 * root.hide)
+        opacity: Math.pow(1 - root.tuck, 3)
         anchors.centerIn: parent
       }
 
@@ -342,10 +343,11 @@ PanelWindow {
       y: root.pad + root.h / 2 * root.tuck
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
+      clip: true
 
       StatusSplit {
         id: statusArea
-        opacity: Math.max(0, 1 - 3 * root.hide)
+        opacity: Math.pow(1 - root.tuck, 3)
         anchors.centerIn: parent
       }
     }
