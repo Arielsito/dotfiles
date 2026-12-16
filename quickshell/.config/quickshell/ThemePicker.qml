@@ -31,7 +31,7 @@ Item {
   // header
   Text {
     x: 22
-    y: 16
+    y: 18
     text: "Wallpaper"
     color: Theme.fg
     font.family: Theme.font
