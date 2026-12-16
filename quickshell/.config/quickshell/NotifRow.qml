@@ -4,11 +4,20 @@ import QtQuick
 Item {
   id: root
   property var n
+  // size of the collapsed group it heads (0 = not a group)
+  property int count: 0
+  signal clicked()
   readonly property bool critical: Notifs.isCritical(n)
-  readonly property string iconSource: Notifs.iconFor(n)
+  readonly property string iconSource: n ? Notifs.iconFor(n) : ""
   implicitHeight: Math.max(tile.height, lines.height) + 16
 
   HoverHandler { id: hover }
+
+  MouseArea {
+    anchors.fill: parent
+    cursorShape: root.count > 1 ? Qt.PointingHandCursor : Qt.ArrowCursor
+    onClicked: root.clicked()
+  }
 
   Rectangle {
     anchors.fill: parent
@@ -41,11 +50,33 @@ Item {
     Text {
       visible: root.iconSource === ""
       anchors.centerIn: parent
-      text: (root.n.appName || "").charAt(0).toUpperCase()
+      text: (root.n?.appName || "").charAt(0).toUpperCase()
       color: root.critical ? Theme.danger : Theme.occupied
       font.family: Theme.font
       font.pixelSize: 15
       font.weight: Font.DemiBold
+    }
+
+    // group count, in the panel color
+    Rectangle {
+      visible: root.count > 1
+      x: parent.width - width / 2 - 6
+      y: -height / 2 + 3
+      width: Math.max(height, countText.implicitWidth + 8)
+      height: 18
+      radius: 9
+      color: Theme.barBg
+
+      Text {
+        id: countText
+        anchors.centerIn: parent
+        text: root.count
+        color: Theme.fg
+        font.family: Theme.font
+        font.features: { "tnum": 1 }
+        font.pixelSize: 10
+        font.weight: Font.Bold
+      }
     }
   }
 
@@ -59,7 +90,7 @@ Item {
     Text {
       id: summary
       width: parent.width
-      text: root.n.summary ?? ""
+      text: root.n?.summary ?? ""
       textFormat: Text.PlainText
       color: root.critical ? Theme.danger : Theme.fg
       elide: Text.ElideRight
@@ -70,7 +101,7 @@ Item {
     Text {
       visible: text !== ""
       width: parent.width
-      text: root.n.body ?? ""
+      text: root.n?.body ?? ""
       textFormat: Text.PlainText
       color: Theme.muted
       wrapMode: Text.Wrap
@@ -87,7 +118,7 @@ Item {
     anchors.baselineOffset: summary.baselineOffset
     opacity: hover.hovered ? 0 : 1
     Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
-    text: Notifs.time(root.n)
+    text: root.n ? Notifs.time(root.n) : ""
     color: Theme.occupied
     font.family: Theme.font
     font.features: { "tnum": 1 }
@@ -112,7 +143,7 @@ Item {
       id: xArea
       anchors.fill: parent
       hoverEnabled: true
-      onClicked: root.n.dismiss()
+      onClicked: root.n?.dismiss()
     }
   }
 }

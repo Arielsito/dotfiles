@@ -88,6 +88,24 @@ Item {
     font.pixelSize: 13
   }
 
+  // expanded groups, by key
+  property var expanded: ({})
+  function toggle(key) {
+    const e = Object.assign({}, expanded);
+    e[key] = !e[key];
+    expanded = e;
+    resizing = true;
+    settle.restart();
+  }
+
+  // a group opening or closing animates the list itself: the island follows it as is
+  property bool resizing: false
+  Timer {
+    id: settle
+    interval: Theme.base + 50
+    onTriggered: root.resizing = false
+  }
+
   // spring at the edges: the rows slide past the end and settle back
   property real kick: 0
   SequentialAnimation {
@@ -115,7 +133,10 @@ Item {
     rebound: Transition {
       NumberAnimation { properties: "x,y"; duration: 450; easing.type: Easing.OutCubic }
     }
-    model: Notifs.history
+    // by key, so a group keeps its delegate (and its expanded state) as it changes
+    model: ScriptModel {
+      values: Notifs.groups.map(g => g.key)
+    }
 
     Translate {
       id: shift
@@ -138,8 +159,10 @@ Item {
       id: row
       required property var modelData
       required property int index
+      readonly property var items: Notifs.group(modelData)?.items ?? []
+      readonly property bool open: items.length > 1 && root.expanded[modelData] === true
       width: ListView.view.width
-      height: card.implicitHeight
+      height: col.height
 
       property real out: 0
       opacity: 1 - out
@@ -151,10 +174,115 @@ Item {
         NumberAnimation { target: row; property: "out"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
       }
 
-      NotifRow {
-        id: card
+      Column {
+        id: col
         width: parent.width
-        n: row.modelData
+
+        // group header, only when expanded
+        Item {
+          width: parent.width
+          height: row.open ? 32 : 0
+          opacity: row.open ? 1 : 0
+          clip: true
+          Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+          Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
+
+          Text {
+            x: 14
+            anchors.verticalCenter: parent.verticalCenter
+            text: row.items[0]?.appName ?? ""
+            color: Theme.muted
+            font.family: Theme.font
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+          }
+
+          Rectangle {
+            anchors.right: groupClose.left
+            anchors.rightMargin: 6
+            anchors.verticalCenter: parent.verticalCenter
+            width: lessText.implicitWidth + 18
+            height: 22
+            radius: 11
+            color: Qt.alpha(Theme.fg, lessArea.containsMouse ? 0.14 : 0.07)
+            Behavior on color { ColorAnimation { duration: Theme.quick } }
+
+            Text {
+              id: lessText
+              anchors.centerIn: parent
+              text: "Show less"
+              color: lessArea.containsMouse ? Theme.fg : Theme.muted
+              font.family: Theme.font
+              font.pixelSize: 11
+              font.weight: Font.DemiBold
+            }
+
+            MouseArea {
+              id: lessArea
+              anchors.fill: parent
+              hoverEnabled: true
+              onClicked: root.toggle(row.modelData)
+            }
+          }
+
+          // clears the whole group
+          Rectangle {
+            id: groupClose
+            anchors.right: parent.right
+            anchors.rightMargin: 12
+            anchors.verticalCenter: parent.verticalCenter
+            width: 22
+            height: 22
+            radius: 11
+            color: Qt.alpha(Theme.fg, groupX.containsMouse ? 0.14 : 0.07)
+            Behavior on color { ColorAnimation { duration: Theme.quick } }
+
+            XMark { anchors.centerIn: parent }
+
+            MouseArea {
+              id: groupX
+              anchors.fill: parent
+              hoverEnabled: true
+              onClicked: {
+                for (const n of row.items.slice())
+                  n.dismiss();
+              }
+            }
+          }
+        }
+
+        // newest first; only the newest while collapsed
+        Repeater {
+          model: row.items.length
+
+          Item {
+            id: slot
+            required property int index
+            readonly property bool shown: index === 0 || row.open
+            width: col.width
+            height: shown ? card.implicitHeight : 0
+            opacity: shown ? 1 : 0
+            visible: height > 0
+            clip: true
+            Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
+
+            NotifRow {
+              id: card
+              width: parent.width
+              n: row.items[slot.index] ?? null
+              count: slot.index === 0 && !row.open ? row.items.length : 0
+              onClicked: if (count > 1) root.toggle(row.modelData)
+            }
+          }
+        }
+
+        // space that marks where an expanded group ends
+        Item {
+          width: parent.width
+          height: row.open ? 10 : 0
+          Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        }
       }
     }
   }
