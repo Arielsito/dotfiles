@@ -167,9 +167,11 @@ PanelWindow {
   readonly property real pad: 24
 
   // droplet: critical notifications and the OSD while a mode owns the island
+  // the history already lists the critical one, so only the picker drips it
+  readonly property bool critDrop: Notifs.critical && picking
   readonly property string dropKind: !(picking || reading) ? ""
-                                   : Osd.active && (latest === "osd" || !Notifs.critical) ? "osd"
-                                   : Notifs.critical ? "app" : ""
+                                   : Osd.active && (latest === "osd" || !critDrop) ? "osd"
+                                   : critDrop ? "app" : ""
   readonly property bool dropping: dropKind !== ""
   property string dropShown: "osd"
   onDropKindChanged: {
