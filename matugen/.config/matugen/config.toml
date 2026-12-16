@@ -33,3 +33,7 @@ output_path = "~/.cache/wal/colors.json"
 [templates.nvim-vim]
 input_path = "~/.config/matugen/templates/wal.vim"
 output_path = "~/.cache/wal/colors-wal.vim"
+
+[templates.zed]
+input_path = "~/.config/matugen/templates/zed-colors.json"
+output_path = "~/.config/zed/themes/matugen.json"
