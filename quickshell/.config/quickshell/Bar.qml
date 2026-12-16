@@ -124,6 +124,8 @@ PanelWindow {
   }
   readonly property real osdDrop: 5
   readonly property real hide: whole * split
+  // all content fades in over the last 40% of the morph
+  readonly property real contentIn: Math.max(0, (split - 0.6) / 0.4)
   readonly property real tuck: Math.min(1, hide * 2.5)
   readonly property real overlap: (h / 2) * (1 - split)
   readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing
@@ -218,7 +220,12 @@ PanelWindow {
       OsdContent {
         id: osd
         anchors.centerIn: parent
-        opacity: root.content === "osd" && Osd.kind !== "notice" ? Math.max(0, 2 * root.split - 1) : 0
+        property real shown: root.content === "osd" && Osd.kind !== "notice" ? 1 : 0
+        Behavior on shown {
+          enabled: root.split > 0
+          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+        }
+        opacity: shown * root.contentIn
         visible: opacity > 0
       }
 
@@ -228,14 +235,24 @@ PanelWindow {
         // follows the island so the edge shade moves with the bounce
         width: parent.width
         height: implicitHeight
-        opacity: root.content === "themes" ? Math.max(0, (root.split - 0.7) / 0.3) : 0
+        property real shown: root.content === "themes" ? 1 : 0
+        Behavior on shown {
+          enabled: root.split > 0
+          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+        }
+        opacity: shown * root.contentIn
         visible: opacity > 0
       }
 
       NoticeContent {
         id: notice
         anchors.centerIn: parent
-        opacity: root.content === "osd" && Osd.kind === "notice" ? Math.max(0, 2 * root.split - 1) : 0
+        property real shown: root.content === "osd" && Osd.kind === "notice" ? 1 : 0
+        Behavior on shown {
+          enabled: root.split > 0
+          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+        }
+        opacity: shown * root.contentIn
         visible: opacity > 0
       }
 
@@ -244,7 +261,12 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: implicitWidth
         height: implicitHeight
-        opacity: root.content === "history" ? Math.max(0, (root.split - 0.7) / 0.3) : 0
+        property real shown: root.content === "history" ? 1 : 0
+        Behavior on shown {
+          enabled: root.split > 0
+          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+        }
+        opacity: shown * root.contentIn
         visible: opacity > 0
       }
 
@@ -253,7 +275,12 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         width: implicitWidth
         height: parent.height
-        opacity: root.content === "app" ? Math.max(0, (root.split - 0.6) / 0.4) : 0
+        property real shown: root.content === "app" ? 1 : 0
+        Behavior on shown {
+          enabled: root.split > 0
+          NumberAnimation { duration: 150; easing.type: Easing.OutCubic }
+        }
+        opacity: shown * root.contentIn
         visible: opacity > 0
       }
     }
