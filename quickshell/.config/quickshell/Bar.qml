@@ -209,11 +209,19 @@ PanelWindow {
       height: (root.h + (root.osdHeight - root.h) * root.split) * (1 + root.grow)
       clip: true
 
+      // only the content under the pointer holds its timer
       HoverHandler {
-        onHoveredChanged: {
-          Osd.hovered = hovered;
-          Notifs.hovered = hovered;
-        }
+        id: midHover
+      }
+      Binding {
+        target: Osd
+        property: "hovered"
+        value: midHover.hovered && root.content === "osd"
+      }
+      Binding {
+        target: Notifs
+        property: "hovered"
+        value: midHover.hovered && root.content === "app"
       }
 
       Text {
