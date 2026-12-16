@@ -138,11 +138,8 @@ Item {
       id: row
       required property var modelData
       required property int index
-      readonly property var n: modelData
-      readonly property bool critical: Notifs.isCritical(n)
-      readonly property string iconSource: Notifs.iconFor(n)
       width: ListView.view.width
-      height: Math.max(tile.height, lines.height) + 16
+      height: card.implicitHeight
 
       property real out: 0
       opacity: 1 - out
@@ -154,112 +151,10 @@ Item {
         NumberAnimation { target: row; property: "out"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
       }
 
-      HoverHandler { id: hover }
-
-      Rectangle {
-        anchors.fill: parent
-        radius: 12
-        color: Qt.alpha(Theme.fg, hover.hovered ? 0.06 : 0)
-        Behavior on color { ColorAnimation { duration: Theme.quick } }
-      }
-
-      // icon
-      Rectangle {
-        id: tile
-        x: 12
-        y: 8
-        width: 36
-        height: 36
-        radius: 9
-        color: row.critical ? Qt.alpha(Theme.danger, 0.18) : Theme.dim
-
-        Image {
-          visible: row.iconSource !== ""
-          anchors.centerIn: parent
-          width: 22
-          height: 22
-          source: row.iconSource
-          sourceSize: Qt.size(44, 44)
-          smooth: true
-          mipmap: true
-        }
-
-        Text {
-          visible: row.iconSource === ""
-          anchors.centerIn: parent
-          text: (row.n.appName || "").charAt(0).toUpperCase()
-          color: row.critical ? Theme.danger : Theme.occupied
-          font.family: Theme.font
-          font.pixelSize: 15
-          font.weight: Font.DemiBold
-        }
-      }
-
-      Column {
-        id: lines
-        x: tile.x + tile.width + 12
-        y: 8 + Math.max(0, (tile.height - height) / 2)
-        width: row.width - x - 52
-        spacing: 2
-
-        Text {
-          id: summary
-          width: parent.width
-          text: row.n.summary ?? ""
-          textFormat: Text.PlainText
-          color: row.critical ? Theme.danger : Theme.fg
-          elide: Text.ElideRight
-          font.family: Theme.font
-          font.pixelSize: 14
-          font.weight: Font.DemiBold
-        }
-        Text {
-          visible: text !== ""
-          width: parent.width
-          text: row.n.body ?? ""
-          textFormat: Text.PlainText
-          color: Theme.muted
-          wrapMode: Text.Wrap
-          font.family: Theme.font
-          font.pixelSize: 13
-        }
-      }
-
-      // time, or x on hover
-      Text {
-        anchors.right: parent.right
-        anchors.rightMargin: 14
-        anchors.baseline: lines.top
-        anchors.baselineOffset: summary.baselineOffset
-        opacity: hover.hovered ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
-        text: Notifs.time(row.n)
-        color: Theme.occupied
-        font.family: Theme.font
-        font.features: { "tnum": 1 }
-        font.pixelSize: 11
-      }
-
-      Rectangle {
-        anchors.right: parent.right
-        anchors.rightMargin: 12
-        y: lines.y + summary.height / 2 - height / 2
-        width: 20
-        height: 20
-        radius: 10
-        opacity: hover.hovered ? 1 : 0
-        visible: opacity > 0
-        color: xArea.containsMouse ? Qt.alpha(Theme.fg, 0.16) : Qt.alpha(Theme.fg, 0.08)
-        Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
-
-        XMark { anchors.centerIn: parent }
-
-        MouseArea {
-          id: xArea
-          anchors.fill: parent
-          hoverEnabled: true
-          onClicked: row.n.dismiss()
-        }
+      NotifRow {
+        id: card
+        width: parent.width
+        n: row.modelData
       }
     }
   }
