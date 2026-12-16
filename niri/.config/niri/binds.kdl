@@ -103,6 +103,7 @@ binds {
   Mod+D hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
   Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
   Mod+W hotkey-overlay-title="Wallpaper" { spawn "qs" "ipc" "call" "themes" "toggle"; }
+  Mod+N hotkey-overlay-title="Notification center" { spawn "qs" "ipc" "call" "notifications" "toggle"; }
 
   Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 

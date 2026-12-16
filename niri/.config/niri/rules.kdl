@@ -14,7 +14,7 @@ window-rule {
   match app-id=r#"^foot(client)?$"#
   match app-id=r#"^float$"#
   background-effect {
-    blur true
+    blur false
   }
 }
 
