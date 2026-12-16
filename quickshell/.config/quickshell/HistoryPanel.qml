@@ -91,6 +91,18 @@ Item {
 
   // expanded groups, by key
   property var expanded: ({})
+  // a group that drops under 2 forgets it was open, so refilling it starts collapsed
+  Connections {
+    target: Notifs
+    function onGroupsChanged() {
+      const keep = {};
+      for (const g of Notifs.groups)
+        if (g.items.length > 1 && root.expanded[g.key])
+          keep[g.key] = true;
+      if (Object.keys(keep).length !== Object.keys(root.expanded).filter(k => root.expanded[k]).length)
+        root.expanded = keep;
+    }
+  }
   function toggle(key) {
     const e = Object.assign({}, expanded);
     e[key] = !e[key];
