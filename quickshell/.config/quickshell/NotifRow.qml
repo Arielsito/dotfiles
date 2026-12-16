@@ -7,6 +7,10 @@ Item {
   // size of the collapsed group it heads (0 = not a group)
   property int count: 0
   property bool closable: true
+  // last real count, so the bubble never shows 0 while it fades out
+  property int shownCount: 0
+  onCountChanged: if (count > 1) shownCount = count
+  Component.onCompleted: if (count > 1) shownCount = count
   signal clicked()
   readonly property bool critical: Notifs.isCritical(n)
   readonly property string iconSource: n ? Notifs.iconFor(n) : ""
@@ -82,7 +86,7 @@ Item {
       Text {
         id: countText
         anchors.centerIn: parent
-        text: root.count
+        text: root.shownCount
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
