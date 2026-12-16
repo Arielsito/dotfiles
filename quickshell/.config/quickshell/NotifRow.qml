@@ -6,6 +6,7 @@ Item {
   property var n
   // size of the collapsed group it heads (0 = not a group)
   property int count: 0
+  property bool closable: true
   signal clicked()
   readonly property bool critical: Notifs.isCritical(n)
   readonly property string iconSource: n ? Notifs.iconFor(n) : ""
@@ -59,9 +60,20 @@ Item {
 
     // group count, in the panel color
     Rectangle {
-      visible: root.count > 1
-      x: parent.width - width / 2 - 6
-      y: -height / 2 + 3
+      // shows once the group's other rows have folded away, leaves at once
+      opacity: root.count > 1 ? 1 : 0
+      scale: 0.6 + 0.4 * opacity
+      visible: opacity > 0
+      Behavior on opacity {
+        SequentialAnimation {
+          PauseAnimation { duration: root.count > 1 ? Theme.base : 0 }
+          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+        }
+      }
+      // centered on the icon's top-right corner
+      x: parent.width - width / 2
+      // the row clips at its top edge, 1 px above the tile's corner
+      y: -height / 2 + 1
       width: Math.max(height, countText.implicitWidth + 8)
       height: 18
       radius: 9
@@ -116,7 +128,7 @@ Item {
     anchors.rightMargin: 14
     anchors.baseline: lines.top
     anchors.baselineOffset: summary.baselineOffset
-    opacity: hover.hovered ? 0 : 1
+    opacity: hover.hovered && root.closable ? 0 : 1
     Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
     text: root.n ? Notifs.time(root.n) : ""
     color: Theme.occupied
@@ -132,7 +144,7 @@ Item {
     width: 20
     height: 20
     radius: 10
-    opacity: hover.hovered ? 1 : 0
+    opacity: hover.hovered && root.closable ? 1 : 0
     visible: opacity > 0
     color: xArea.containsMouse ? Qt.alpha(Theme.fg, 0.16) : Qt.alpha(Theme.fg, 0.08)
     Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }

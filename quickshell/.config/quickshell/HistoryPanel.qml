@@ -96,14 +96,15 @@ Item {
     e[key] = !e[key];
     expanded = e;
     resizing = true;
+    settle.interval = Theme.base + 50 + (Notifs.group(key)?.items.length ?? 1) * cascade;
     settle.restart();
   }
 
   // a group opening or closing animates the list itself: the island follows it as is
   property bool resizing: false
+  readonly property int cascade: 40
   Timer {
     id: settle
-    interval: Theme.base + 50
     onTriggered: root.resizing = false
   }
 
@@ -135,6 +136,16 @@ Item {
       NumberAnimation { properties: "x,y"; duration: 450; easing.type: Easing.OutCubic }
     }
     // by key, so a group keeps its delegate (and its expanded state) as it changes
+    add: Transition {
+      NumberAnimation { property: "enter"; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+    }
+    displaced: Transition {
+      NumberAnimation { properties: "y"; duration: Theme.base; easing.type: Easing.OutCubic }
+    }
+    move: Transition {
+      NumberAnimation { properties: "y"; duration: Theme.base; easing.type: Easing.OutCubic }
+    }
+
     model: ScriptModel {
       values: Notifs.groups.map(g => g.key)
     }
@@ -166,8 +177,13 @@ Item {
       height: col.height
 
       property real out: 0
-      opacity: 1 - out
-      transform: Translate { x: row.out * 80 }
+      // a new group fades and drops in (ListView add transition)
+      property real enter: 1
+      opacity: (1 - out) * enter
+      transform: [
+        Translate { x: row.out * 80 },
+        Translate { y: -12 * (1 - row.enter) }
+      ]
 
       SequentialAnimation {
         running: root.clearing
@@ -182,11 +198,13 @@ Item {
         // group header, only when expanded
         Item {
           width: parent.width
-          height: row.open ? 32 : 0
-          opacity: row.open ? 1 : 0
+          id: head
+          property real t: row.open ? 1 : 0
+          Behavior on t { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+          height: 32 * t
+          opacity: t
           clip: true
-          Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-          Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
+          transform: Translate { y: -8 * (1 - head.t) }
 
           Text {
             x: 14
@@ -260,20 +278,32 @@ Item {
             id: slot
             required property int index
             readonly property bool shown: index === 0 || row.open
+            // one value drives height, fade, slide and scale; rows cascade in, and out in reverse
+            property real t: shown ? 1 : 0
+            Behavior on t {
+              SequentialAnimation {
+                PauseAnimation { duration: Math.max(0, row.open ? slot.index - 1 : row.items.length - 1 - slot.index) * root.cascade }
+                NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
+              }
+            }
             width: col.width
-            height: shown ? card.implicitHeight : 0
-            opacity: shown ? 1 : 0
-            visible: height > 0
+            height: card.implicitHeight * t
+            visible: t > 0
             clip: true
-            Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-            Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
 
             NotifRow {
               id: card
               width: parent.width
               n: row.items[slot.index] ?? null
               count: slot.index === 0 && !row.open ? row.items.length : 0
+              // a collapsed group can only be opened; dismiss lives in the open group
+              closable: count <= 1
               onClicked: if (count > 1) root.toggle(row.modelData)
+              opacity: slot.t
+              transform: [
+                Translate { y: -10 * (1 - slot.t) },
+                Scale { origin.x: card.width / 2; xScale: 0.96 + 0.04 * slot.t; yScale: xScale }
+              ]
             }
           }
         }
