@@ -19,11 +19,12 @@ PanelWindow {
   readonly property real idleHeight: Theme.barMargin + osdDrop + 44 + 12
   property real winHeight: idleHeight
   function fitWindow() {
-    const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + 12;
+    const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + (dropKind ? dropGap + dropTargetH : 0) + 12;
     if (need > winHeight)
       winHeight = need;
   }
   onOsdTargetChanged: fitWindow()
+  onDropTargetHChanged: fitWindow()
   onSplitChanged: {
     if (split === 0 && !opened)
       winHeight = idleHeight;
@@ -35,6 +36,7 @@ PanelWindow {
     item: mid
     Region { item: leftCircle }
     Region { item: rightCircle }
+    Region { item: drop }
   }
 
   SystemClock {
@@ -164,11 +166,40 @@ PanelWindow {
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
 
+  // droplet: critical notifications and the OSD while a mode owns the island
+  readonly property string dropKind: !(picking || reading) ? ""
+                                   : Osd.active && (latest === "osd" || !Notifs.critical) ? "osd"
+                                   : Notifs.critical ? "app" : ""
+  readonly property bool dropping: dropKind !== ""
+  property string dropShown: "osd"
+  onDropKindChanged: {
+    if (dropKind)
+      dropShown = dropKind;
+    fitWindow();
+  }
+  property real drip: dropping ? 1 : 0
+  Behavior on drip { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
+  readonly property real dropIn: Math.max(0, (drip - 0.6) / 0.4)
+  readonly property real dropGap: 8
+  readonly property real dropTargetW: dropShown === "app" ? dropNotif.implicitWidth + 2 * 16
+                                    : (Osd.kind === "notice" ? dropNotice.implicitWidth : dropOsd.implicitWidth) + 2 * 20
+  readonly property real dropTargetH: dropShown === "app" ? dropNotif.implicitHeight : 44
+  property real dropW: dropTargetW
+  property real dropH: dropTargetH
+  Behavior on dropW {
+    enabled: root.drip > 0
+    NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
+  }
+  Behavior on dropH {
+    enabled: root.drip > 0
+    NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
+  }
+
   Item {
     id: shape
     anchors.horizontalCenter: parent.horizontalCenter
     y: root.top - root.pad
-    height: root.osdDrop + root.osdHeight + 2 * root.pad
+    height: root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0)
     width: root.span + 2 * root.pad
     scale: root.popOut
     transformOrigin: Item.Top
@@ -196,6 +227,10 @@ PanelWindow {
       property vector4d ceiling: Theme.attached ? Qt.vector4d(0, root.pad - root.top - 100, shape.width, 100)
                                                 : Qt.vector4d(0, -10000, 0, 0)
       property real kTop: root.kTop
+      // tucked inside the panel's bottom at drip 0, hanging below it at 1
+      property vector4d boxD: root.drip > 0 ? Qt.vector4d(drop.x, drop.y, drop.width, drop.height) : Qt.vector4d(0, -10000, 0, 0)
+      property real radD: Math.min(drop.height / 2, 28)
+      property real kD: 14 * Math.sin(Math.PI * root.drip)
       property color color: Theme.barBg
     }
 
@@ -216,12 +251,12 @@ PanelWindow {
       Binding {
         target: Osd
         property: "hovered"
-        value: midHover.hovered && root.content === "osd"
+        value: (midHover.hovered && root.content === "osd") || (dropHover.hovered && root.dropShown === "osd")
       }
       Binding {
         target: Notifs
         property: "hovered"
-        value: midHover.hovered && root.content === "app"
+        value: (midHover.hovered && root.content === "app") || (dropHover.hovered && root.dropShown === "app")
       }
 
       Text {
@@ -289,6 +324,17 @@ PanelWindow {
         visible: opacity > 0
       }
 
+      // new notifications while a mode is open: on the center of the top-right corner's curve
+      Badge {
+        readonly property real r: Math.min(parent.height / 2, 28)
+        // a pill's curve center is mid-side: use a fixed inset there
+        readonly property real inset: r < parent.height / 2 ? r : 13
+        lit: Notifs.unseen && (root.picking || root.reading)
+        count: Notifs.waiting.length
+        x: parent.width - inset - width / 2
+        y: inset - height / 2
+      }
+
       NotifContent {
         id: notif
         anchors.horizontalCenter: parent.horizontalCenter
@@ -300,6 +346,44 @@ PanelWindow {
           NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
         opacity: shown * root.contentIn
+        visible: opacity > 0
+      }
+    }
+
+    // droplet
+    Item {
+      id: drop
+      readonly property real midBottom: mid.y + mid.height
+      width: Math.min(root.dropW, mid.width * 0.6) + (root.dropW - Math.min(root.dropW, mid.width * 0.6)) * root.drip
+      height: Math.min(root.dropH, mid.height * 0.6) + (root.dropH - Math.min(root.dropH, mid.height * 0.6)) * root.drip
+      x: (shape.width - width) / 2
+      y: midBottom - height + (height + root.dropGap) * root.drip
+      clip: true
+
+      HoverHandler {
+        id: dropHover
+      }
+
+      NotifContent {
+        id: dropNotif
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: implicitWidth
+        height: parent.height
+        opacity: root.dropShown === "app" ? root.dropIn : 0
+        visible: opacity > 0
+      }
+
+      OsdContent {
+        id: dropOsd
+        anchors.centerIn: parent
+        opacity: root.dropShown === "osd" && Osd.kind !== "notice" ? root.dropIn : 0
+        visible: opacity > 0
+      }
+
+      NoticeContent {
+        id: dropNotice
+        anchors.centerIn: parent
+        opacity: root.dropShown === "osd" && Osd.kind === "notice" ? root.dropIn : 0
         visible: opacity > 0
       }
     }

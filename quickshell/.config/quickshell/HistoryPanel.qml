@@ -51,7 +51,8 @@ Item {
   Rectangle {
     visible: Notifs.history.length > 0
     anchors.right: parent.right
-    anchors.rightMargin: 16
+    // leaves the top-right corner to the badge
+    anchors.rightMargin: 42
     y: 14
     width: clearText.implicitWidth + 20
     height: 26

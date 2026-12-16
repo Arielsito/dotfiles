@@ -21,6 +21,32 @@ Singleton {
   property var times: ({})
   readonly property bool open: Shell.mode === "history"
 
+  // a mode owns the island: normal ones wait (shown as a dot), critical ones drip below it
+  readonly property bool held: Shell.mode === "themes" || Shell.mode === "history"
+  property var waiting: []
+  readonly property bool unseen: held && waiting.length > 0
+  onHeldChanged: held ? hold() : release()
+
+  function hold() {
+    const crit = burst.filter(isCritical);
+    if (crit.length === burst.length)
+      return;
+    burst = crit;
+    crit.length ? show(next()) : end();
+  }
+
+  // still recent when the mode closes: toast it
+  function release() {
+    const now = Date.now();
+    const recent = waiting.filter(n => now - times[n.id] < duration(n));
+    waiting = [];
+    if (!recent.length)
+      return;
+    burst = burst.concat(recent);
+    if (!critical)
+      show(next());
+  }
+
   function time(n) {
     return Qt.formatTime(new Date(times[n.id] ?? Date.now()), "hh:mm");
   }
@@ -59,8 +85,12 @@ Singleton {
 
   function arrive(n) {
     times[n.id] = Date.now();
-    burst = burst.concat([n]);
     n.closed.connect(() => drop(n));
+    if (held && !isCritical(n)) {
+      waiting = waiting.concat([n]);
+      return;
+    }
+    burst = burst.concat([n]);
     if (!current || Date.now() - shownAt < 300)
       show(next());
     else if (!critical || isCritical(n)) {
@@ -81,6 +111,7 @@ Singleton {
   }
 
   function drop(n) {
+    waiting = waiting.filter(x => x !== n);
     if (!burst.includes(n))
       return;
     burst = burst.filter(x => x !== n);

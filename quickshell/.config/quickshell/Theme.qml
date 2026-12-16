@@ -50,4 +50,5 @@ Singleton {
   readonly property int base: 250
   readonly property int morph: 300
   readonly property int drum: 320
+  readonly property int pulse: 1600
 }
