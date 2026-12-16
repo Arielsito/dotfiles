@@ -10,11 +10,27 @@ Item {
   // last real count, so the bubble never shows 0 while it fades out
   property int shownCount: 0
   onCountChanged: if (count > 1) shownCount = count
-  Component.onCompleted: if (count > 1) shownCount = count
+  Component.onCompleted: {
+    if (count > 1)
+      shownCount = count;
+    shown = n;
+  }
   signal clicked()
-  readonly property bool critical: Notifs.isCritical(n)
-  readonly property string iconSource: n ? Notifs.iconFor(n) : ""
+  // what's on screen; a new n swaps in two halves (old out, new in)
+  property var shown: null
+  property real fade: 1
+  onNChanged: shown && n && n !== shown ? swap.restart() : shown = n
+  SequentialAnimation {
+    id: swap
+    NumberAnimation { target: root; property: "fade"; to: 0; duration: Theme.fast; easing.type: Easing.InCubic }
+    ScriptAction { script: root.shown = root.n }
+    NumberAnimation { target: root; property: "fade"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
+  }
+
+  readonly property bool critical: Notifs.isCritical(shown)
+  readonly property string iconSource: shown ? Notifs.iconFor(shown) : ""
   implicitHeight: Math.max(tile.height, lines.height) + 16
+  Behavior on implicitHeight { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
   // one area for hover and click, so both cover exactly the same row
   // the x sits on top of the row's area: being over either counts as hovering the row
@@ -58,7 +74,7 @@ Item {
     Text {
       visible: root.iconSource === ""
       anchors.centerIn: parent
-      text: (root.n?.appName || "").charAt(0).toUpperCase()
+      text: (root.shown?.appName || "").charAt(0).toUpperCase()
       color: root.critical ? Theme.danger : Theme.occupied
       font.family: Theme.font
       font.pixelSize: 15
@@ -99,50 +115,57 @@ Item {
     }
   }
 
-  Column {
-    id: lines
-    x: tile.x + tile.width + 12
-    y: 8 + Math.max(0, (tile.height - height) / 2)
-    width: root.width - x - 52
-    spacing: 2
+  // text and time swap together when the group's newest changes
+  Item {
+    anchors.fill: parent
+    opacity: root.fade
+    transform: Translate { y: -4 * (1 - root.fade) }
 
-    Text {
-      id: summary
-      width: parent.width
-      text: root.n?.summary ?? ""
-      textFormat: Text.PlainText
-      color: root.critical ? Theme.danger : Theme.fg
-      elide: Text.ElideRight
-      font.family: Theme.font
-      font.pixelSize: 14
-      font.weight: Font.DemiBold
-    }
-    Text {
-      visible: text !== ""
-      width: parent.width
-      text: root.n?.body ?? ""
-      textFormat: Text.PlainText
-      color: Theme.muted
-      wrapMode: Text.Wrap
-      font.family: Theme.font
-      font.pixelSize: 13
-    }
-  }
+    Column {
+      id: lines
+      x: tile.x + tile.width + 12
+      y: 8 + Math.max(0, (tile.height - height) / 2)
+      width: root.width - x - 52
+      spacing: 2
 
-  // time, or x on hover
-  Text {
-    id: time
-    anchors.right: parent.right
-    anchors.rightMargin: 14
-    anchors.baseline: lines.top
-    anchors.baselineOffset: summary.baselineOffset
-    opacity: root.hovered && root.closable ? 0 : 1
-    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
-    text: root.n ? Notifs.time(root.n) : ""
-    color: Theme.occupied
-    font.family: Theme.font
-    font.features: { "tnum": 1 }
-    font.pixelSize: 11
+      Text {
+        id: summary
+        width: parent.width
+        text: root.shown?.summary ?? ""
+        textFormat: Text.PlainText
+        color: root.critical ? Theme.danger : Theme.fg
+        elide: Text.ElideRight
+        font.family: Theme.font
+        font.pixelSize: 14
+        font.weight: Font.DemiBold
+      }
+      Text {
+        visible: text !== ""
+        width: parent.width
+        text: root.shown?.body ?? ""
+        textFormat: Text.PlainText
+        color: Theme.muted
+        wrapMode: Text.Wrap
+        font.family: Theme.font
+        font.pixelSize: 13
+      }
+    }
+
+    // time, or x on hover
+    Text {
+      id: time
+      anchors.right: parent.right
+      anchors.rightMargin: 14
+      anchors.baseline: lines.top
+      anchors.baselineOffset: summary.baselineOffset
+      opacity: root.hovered && root.closable ? 0 : 1
+      Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
+      text: root.shown ? Notifs.time(root.shown) : ""
+      color: Theme.occupied
+      font.family: Theme.font
+      font.features: { "tnum": 1 }
+      font.pixelSize: 11
+    }
   }
 
   Rectangle {

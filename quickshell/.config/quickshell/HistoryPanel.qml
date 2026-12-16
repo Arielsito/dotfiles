@@ -154,8 +154,9 @@ Item {
     displaced: Transition {
       NumberAnimation { properties: "y"; duration: Theme.base; easing.type: Easing.OutCubic }
     }
+    // a group jumping to the top fades in there instead of sliding over the others
     move: Transition {
-      NumberAnimation { properties: "y"; duration: Theme.base; easing.type: Easing.OutCubic }
+      NumberAnimation { property: "enter"; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
     }
 
     model: ScriptModel {
@@ -284,7 +285,8 @@ Item {
 
         // newest first; only the newest while collapsed
         Repeater {
-          model: row.items.length
+          // indices, not a count: existing rows survive a new arrival, so the head can cross-fade
+          model: ScriptModel { values: row.items.map((_, i) => i) }
 
           Item {
             id: slot
