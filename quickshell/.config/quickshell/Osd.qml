@@ -110,7 +110,11 @@ Singleton {
     Quickshell.execDetached(["brightnessctl", "-q", "-c", "backlight", "set", Math.round(brightness * 100) + "%"]);
   }
 
-  function readBrightness() { bctl.running = true; }
+  // keys announce
+  function readBrightness(announce) {
+    bctl.announce = !!announce;
+    bctl.running = true;
+  }
 
   function toggleMute() {
     if (sink?.audio)
@@ -143,20 +147,23 @@ Singleton {
 
   Process {
     id: bctl
+    property bool announce: false
     command: ["brightnessctl", "-m", "-c", "backlight"]
     stdout: StdioCollector {
       onStreamFinished: {
         const f = text.trim().split(",");
-        if (f.length >= 5) {
-          root.brightness = parseInt(f[2]) / parseInt(f[4]);
+        const cur = parseInt(f[2]), max = parseInt(f[4]);
+        if (!(max > 0) || isNaN(cur))
+          return;
+        root.brightness = Math.max(0, Math.min(1, cur / max));
+        if (bctl.announce)
           root.show("brightness");
-        }
       }
     }
   }
 
   IpcHandler {
     target: "osd"
-    function brightness(): void { bctl.running = true; }
+    function brightness(): void { root.readBrightness(true); }
   }
 }
