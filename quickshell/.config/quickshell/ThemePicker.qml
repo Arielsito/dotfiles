@@ -55,7 +55,7 @@ Item {
     preferredHighlightBegin: (width - root.bigW) / 2
     preferredHighlightEnd: (width + root.bigW) / 2
     // snaps while hidden, glides while you browse
-    highlightMoveDuration: root.visible ? Theme.base : 0
+    highlightMoveDuration: root.opacity === 1 ? Theme.base : 0
     interactive: false
 
     delegate: Item {
