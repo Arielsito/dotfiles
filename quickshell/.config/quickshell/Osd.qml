@@ -12,6 +12,8 @@ Singleton {
   property bool active: false
   property string kind: "volume" // "volume" | "brightness" | "notice"
   property real brightness: 0 // 0-1
+  property bool hasBacklight: false
+  Component.onCompleted: readBrightness(false)
   property bool hovered: false
 
   readonly property PwNode sink: Pipewire.defaultAudioSink
@@ -98,9 +100,7 @@ Singleton {
       sink.audio.muted = false;
       sink.audio.volume = v;
     } else {
-      v = Math.max(0.01, v);
-      brightness = v;
-      Quickshell.execDetached(["brightnessctl", "-q", "-c", "backlight", "set", Math.round(v * 100) + "%"]);
+      setBrightness(v);
       show("brightness");
     }
   }
@@ -156,6 +156,7 @@ Singleton {
         if (!(max > 0) || isNaN(cur))
           return;
         root.brightness = Math.max(0, Math.min(1, cur / max));
+        root.hasBacklight = true;
         if (bctl.announce)
           root.show("brightness");
       }

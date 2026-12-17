@@ -424,6 +424,7 @@ Item {
     SliderRow {
       icon: "sun"
       title: "Brightness"
+      visible: Osd.hasBacklight
       value: Osd.brightness
       onMoved: v => Osd.setBrightness(v)
     }
