@@ -76,7 +76,7 @@ PanelWindow {
       width: win.inputW
       height: win.inputH
       radius: height / 2
-      color: Theme.bg
+      color: Theme.barBg
 
       MouseArea { anchors.fill: parent }
 
@@ -205,7 +205,7 @@ PanelWindow {
       height: Launcher.runResult ? Math.min(outText.implicitHeight, win.maxRows * win.rowHeight) + 32
             : Launcher.results.length ? Math.min(Launcher.results.length, win.maxRows) * win.rowHeight + 16 : 0
       radius: 22
-      color: Theme.bg
+      color: Theme.barBg
       visible: height > 0
       clip: true
 
