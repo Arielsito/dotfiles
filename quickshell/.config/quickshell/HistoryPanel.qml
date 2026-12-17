@@ -13,6 +13,7 @@ Item {
 
   // clear all: visible rows slide out, bottom first
   property bool clearing: false
+  property var cleared: []
   property int firstRow: 0
   property int lastRow: 0
   readonly property int stagger: 50
@@ -24,6 +25,7 @@ Item {
     lastRow = list.indexAt(10, list.contentY + list.height - 1);
     if (lastRow < 0)
       lastRow = list.count - 1;
+    cleared = Notifs.history.slice();
     clearing = true;
     done.interval = (lastRow - firstRow) * stagger + Theme.base + 20;
     done.restart();
@@ -32,7 +34,8 @@ Item {
   Timer {
     id: done
     onTriggered: {
-      Notifs.clear();
+      Notifs.clear(root.cleared);
+      root.cleared = [];
       root.clearing = false;
     }
   }
@@ -79,6 +82,7 @@ Item {
       id: clearArea
       anchors.fill: parent
       hoverEnabled: true
+      enabled: Notifs.history.length > 0 && !root.clearing
       onClicked: root.clearAll()
     }
   }
@@ -204,11 +208,24 @@ Item {
         Translate { y: -12 * (1 - row.enter) }
       ]
 
+      // clear slide
+      Connections {
+        target: root
+        function onClearingChanged() {
+          clearAnim.stop();
+          backAnim.stop();
+          if (root.clearing)
+            clearAnim.start();
+          else if (row.out > 0)
+            backAnim.start();
+        }
+      }
       SequentialAnimation {
-        running: root.clearing
+        id: clearAnim
         PauseAnimation { duration: Math.max(0, root.lastRow - row.index) * root.stagger }
         NumberAnimation { target: row; property: "out"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
       }
+      NumberAnimation { id: backAnim; target: row; property: "out"; to: 0; duration: Theme.base; easing.type: Easing.OutCubic }
 
       Column {
         id: col

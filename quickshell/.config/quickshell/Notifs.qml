@@ -89,10 +89,11 @@ Singleton {
     return Qt.formatTime(new Date(times[n.id] ?? Date.now()), "hh:mm");
   }
 
-  function clear() {
-    end();
-    for (const n of server.trackedNotifications.values.slice())
-      n.dismiss();
+  function clear(list) {
+    if (!list)
+      end();
+    for (const n of list ?? server.trackedNotifications.values.slice())
+      n?.dismiss();
   }
 
   function iconFor(n) {
