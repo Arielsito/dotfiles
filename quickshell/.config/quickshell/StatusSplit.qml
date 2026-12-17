@@ -2,29 +2,25 @@ import QtQuick
 import QtQuick.Shapes
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
-import Quickshell.Services.UPower
 
 Row {
   id: root
   spacing: 0
 
   // wifi
-  readonly property var wifiDevice: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-  readonly property var wifiNetwork: wifiDevice ? (wifiDevice.networks.values.find(n => n.connected) ?? null) : null
-  readonly property int signal: Networking.wifiEnabled && wifiNetwork ? Math.round(wifiNetwork.signalStrength * 100) : -1
-  readonly property bool wifiOff: !Networking.wifiEnabled
-  readonly property var wiredDevice: Networking.devices.values.find(d => d.type === DeviceType.Wired) ?? null
-  readonly property bool ethernet: wiredDevice ? wiredDevice.connected : false
+  readonly property int signal: Osd.wifiSignal
+  readonly property bool wifiOff: Osd.wifiOff
+  readonly property var wiredDevice: (Networking.devices?.values ?? []).find(d => d?.type === DeviceType.Wired) ?? null
+  readonly property bool ethernet: wiredDevice?.connected ?? false
 
   readonly property PwNode mic: Pipewire.defaultAudioSource
   readonly property bool micMuted: mic?.audio?.muted ?? false
   readonly property bool sharing: Niri.casts > 0
   PwObjectTracker { objects: [root.mic] }
 
-  readonly property var dev: UPower.displayDevice
-  readonly property bool hasBattery: dev.ready && dev.isLaptopBattery
-  readonly property real level: dev.energyCapacity > 0 ? dev.energy / dev.energyCapacity : 0
-  readonly property bool charging: !UPower.onBattery
+  readonly property bool hasBattery: Osd.hasBattery
+  readonly property real level: Osd.batLevel
+  readonly property bool charging: Osd.plugged
 
   // screen sharing
   Reveal {

@@ -31,7 +31,7 @@ Singleton {
   // bluetooth
   readonly property var adapter: Bluetooth.defaultAdapter
   readonly property bool btOn: adapter?.enabled ?? false
-  readonly property var btDevice: Bluetooth.devices.values.find(d => d.connected) ?? null
+  readonly property var btDevice: (Bluetooth.devices?.values ?? []).find(d => d?.connected) ?? null
   function toggleBt() { if (adapter) adapter.enabled = !adapter.enabled; }
 
   // power profile
@@ -102,10 +102,7 @@ Singleton {
   function nodeName(n) { return n ? (n.nickname || n.description || n.name) : "None"; }
 
   // battery
-  readonly property var bat: UPower.displayDevice
-  readonly property bool hasBattery: bat.ready && bat.isLaptopBattery
-  readonly property int batPercent: Math.round(Osd.batLevel * 100)
-  readonly property real batSeconds: UPower.onBattery ? bat.timeToEmpty : bat.timeToFull
+  readonly property real batSeconds: (UPower.onBattery ? Osd.bat?.timeToEmpty : Osd.bat?.timeToFull) ?? 0
   readonly property string batTime: {
     if (batSeconds <= 0)
       return UPower.onBattery ? "" : "Plugged in";

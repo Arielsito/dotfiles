@@ -277,14 +277,14 @@ Item {
       Row {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
-        visible: Control.hasBattery
+        visible: Osd.hasBattery
         BatteryIcon {
           anchors.verticalCenter: parent.verticalCenter
           level: Osd.batLevel
           charging: Osd.plugged
         }
         Label {
-          text: Control.batPercent + "%"
+          text: Osd.batPercent
           font.pixelSize: 17
           font.features: { "tnum": 1 }
         }

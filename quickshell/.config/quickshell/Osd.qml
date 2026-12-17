@@ -50,8 +50,8 @@ Singleton {
 
   // battery / charger
   readonly property var bat: UPower.displayDevice
-  readonly property bool hasBattery: bat.ready && bat.isLaptopBattery
-  readonly property real batLevel: bat.energyCapacity > 0 ? bat.energy / bat.energyCapacity : 0
+  readonly property bool hasBattery: !!bat?.ready && bat.isLaptopBattery
+  readonly property real batLevel: bat?.energyCapacity > 0 ? bat.energy / bat.energyCapacity : 0
   readonly property bool plugged: !UPower.onBattery
   readonly property string batPercent: Math.round(batLevel * 100) + "%"
   property int lowStage: 0
@@ -77,8 +77,8 @@ Singleton {
   }
 
   // wifi
-  readonly property var wifiDev: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
-  readonly property var wifiNet: wifiDev ? (wifiDev.networks.values.find(n => n.connected) ?? null) : null
+  readonly property var wifiDev: (Networking.devices?.values ?? []).find(d => d?.type === DeviceType.Wifi) ?? null
+  readonly property var wifiNet: (wifiDev?.networks?.values ?? []).find(n => n?.connected) ?? null
   readonly property string ssid: wifiNet ? wifiNet.name : ""
   readonly property int wifiSignal: Networking.wifiEnabled && wifiNet ? Math.round(wifiNet.signalStrength * 100) : -1
   readonly property bool wifiOff: !Networking.wifiEnabled
