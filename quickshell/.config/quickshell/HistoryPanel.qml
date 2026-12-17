@@ -49,7 +49,11 @@ Item {
   }
 
   Rectangle {
-    visible: Notifs.history.length > 0
+    // leaves with the last notification instead of vanishing
+    opacity: Notifs.history.length > 0 ? 1 : 0
+    scale: 0.9 + 0.1 * opacity
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
     anchors.right: parent.right
     // makes room for the badge only while it shows
     anchors.rightMargin: Notifs.unseen ? 42 : 22
@@ -80,7 +84,9 @@ Item {
   }
 
   Text {
-    visible: Notifs.history.length === 0
+    opacity: Notifs.history.length === 0 ? 1 : 0
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
     anchors.horizontalCenter: parent.horizontalCenter
     y: root.headerH + 14
     text: "No notifications"
@@ -126,7 +132,7 @@ Item {
     id: kickAnim
     property real dir: 1
     NumberAnimation { target: root; property: "kick"; to: kickAnim.dir; duration: Theme.quick; easing.type: Easing.OutQuad }
-    NumberAnimation { target: root; property: "kick"; to: 0; duration: 450; easing.type: Easing.OutCubic }
+    NumberAnimation { target: root; property: "kick"; to: 0; duration: Theme.rebound; easing.type: Easing.OutCubic }
   }
   function bump(dir) {
     if (kickAnim.running)
@@ -145,7 +151,7 @@ Item {
     spacing: 2
     boundsBehavior: Flickable.DragAndOvershootBounds
     rebound: Transition {
-      NumberAnimation { properties: "x,y"; duration: 450; easing.type: Easing.OutCubic }
+      NumberAnimation { properties: "x,y"; duration: Theme.rebound; easing.type: Easing.OutCubic }
     }
     // by key, so a group keeps its delegate (and its expanded state) as it changes
     add: Transition {
@@ -216,6 +222,8 @@ Item {
           Behavior on t { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
           height: 32 * t
           opacity: t
+          // an invisible header would still catch the pointer over the row's title
+          visible: t > 0
           clip: true
           transform: Translate { y: -8 * (1 - head.t) }
 
@@ -312,9 +320,19 @@ Item {
               count: slot.index === 0 && !row.open ? row.items.length : 0
               // a collapsed group can only be opened; dismiss lives in the open group
               closable: count <= 1
-              onClicked: count > 1 ? root.toggle(row.modelData) : Notifs.open(n)
-              opacity: slot.t
+              onClicked: count > 1 ? root.toggle(row.modelData) : Notifs.invoke(n)
+              // x: slides out to the right like clear all, then dismisses
+              property real gone: 0
+              onNChanged: gone = 0
+              onClosing: goneAnim.start()
+              SequentialAnimation {
+                id: goneAnim
+                NumberAnimation { target: card; property: "gone"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
+                ScriptAction { script: card.n?.dismiss() }
+              }
+              opacity: slot.t * (1 - gone)
               transform: [
+                Translate { x: card.gone * 80 },
                 Translate { y: -10 * (1 - slot.t) },
                 Scale { origin.x: card.width / 2; xScale: 0.96 + 0.04 * slot.t; yScale: xScale }
               ]

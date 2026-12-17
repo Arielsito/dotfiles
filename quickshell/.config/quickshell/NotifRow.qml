@@ -16,6 +16,7 @@ Item {
     shown = n;
   }
   signal clicked()
+  signal closing()
   // what's on screen; a new n swaps in two halves (old out, new in)
   property var shown: null
   property real fade: 1
@@ -187,7 +188,7 @@ Item {
       id: xArea
       anchors.fill: parent
       hoverEnabled: true
-      onClicked: root.n?.dismiss()
+      onClicked: root.closing()
     }
   }
 }

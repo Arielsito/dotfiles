@@ -177,7 +177,7 @@ Singleton {
   }
 
   // from the history: open the app, then let the history go
-  function open(n) {
+  function invoke(n) {
     const a = n.actions.find(a => a.identifier === "default");
     if (a)
       a.invoke();
