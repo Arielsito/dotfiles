@@ -1,0 +1,69 @@
+import QtQuick
+
+Item {
+  id: root
+
+  property real value: 0
+  property bool muted: false
+  property bool interactive: true
+  signal moved(real value)
+
+  implicitWidth: 150
+  implicitHeight: 20
+
+  readonly property int count: Math.max(2, Math.floor((width - 2) / 4) + 1)
+  readonly property real step: (width - 2) / (count - 1)
+
+  // needle
+  property real pos: Math.max(0, Math.min(1, value))
+  Behavior on pos {
+    enabled: !area.dragging
+    NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
+  }
+
+  function bump(d, k) { return Math.exp(-d / k); }
+  function send(v) { root.moved(Math.max(0, Math.min(1, v))); }
+
+  Repeater {
+    model: root.count
+
+    Rectangle {
+      required property int index
+      readonly property real d: Math.abs(index - root.pos * (root.count - 1))
+      readonly property real hill: root.bump(d, 4)
+      readonly property bool filled: index <= root.pos * (root.count - 1) + 0.5
+
+      x: index * root.step
+      width: 2
+      height: 6 + 12 * hill
+      y: (root.height - height) / 2
+      radius: 1
+      color: root.muted ? (d < 0.5 ? Theme.muted : Theme.dim) : filled ? Theme.accent : Theme.dim
+      opacity: filled && !root.muted ? 0.7 + 0.3 * hill : 1
+    }
+  }
+
+  MouseArea {
+    id: area
+    anchors.fill: parent
+    anchors.leftMargin: -4
+    anchors.rightMargin: -4
+    enabled: root.interactive
+    cursorShape: Qt.PointingHandCursor
+    property bool dragging: false
+    onPressed: m => root.send((m.x - 4) / root.width)
+    onPositionChanged: m => {
+      if (!pressed) return;
+      dragging = true;
+      root.send((m.x - 4) / root.width);
+    }
+    onReleased: dragging = false
+    onCanceled: dragging = false
+  }
+
+  WheelHandler {
+    enabled: root.interactive
+    acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+    onWheel: e => root.send(root.value + (e.angleDelta.y > 0 ? 0.05 : -0.05))
+  }
+}

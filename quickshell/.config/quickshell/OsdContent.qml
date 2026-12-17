@@ -112,35 +112,18 @@ Row {
   }
 
   // slider
-  Rectangle {
+  TickSlider {
     anchors.verticalCenter: parent.verticalCenter
     width: 150
-    height: 5
-    radius: 2.5
-    color: Theme.dim
-
-    MouseArea {
-      anchors.fill: parent
-      anchors.margins: -10
-      cursorShape: Qt.PointingHandCursor
-      function apply(mx) { Osd.set((mx - 10) / parent.width); }
-      onPressed: m => apply(m.x)
-      onPositionChanged: m => { if (pressed) apply(m.x); }
-    }
-
-    Rectangle {
-      width: Math.max(parent.height, parent.width * Math.min(1, root.value))
-      height: parent.height
-      radius: parent.radius
-      color: Theme.accent
-      Behavior on width { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
-    }
+    value: root.value
+    muted: Osd.muted
+    onMoved: v => Osd.set(v)
   }
 
   // percent
   Text {
     anchors.verticalCenter: parent.verticalCenter
-    width: 32
+    width: 36
     horizontalAlignment: Text.AlignRight
     text: Math.round(root.value * 100) + "%"
     color: Theme.fg
