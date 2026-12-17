@@ -77,6 +77,7 @@ PanelWindow {
   }
   onControllingChanged: {
     pick();
+    syncSide();
     if (controlling)
       control.forceActiveFocus();
   }
@@ -185,7 +186,7 @@ PanelWindow {
   }
 
   function syncSide() {
-    if (!Control.panel || Control.panel === sideShown)
+    if (!controlling || !Control.panel || Control.panel === sideShown)
       return;
     // same side: fade out, swap, fade in; the other side waits until this one is back in
     if (sideT > 0 && (Control.panel === "wifi") === sideLeft)
@@ -570,7 +571,7 @@ PanelWindow {
             if (Niri.focusedOutput === root.screen.name)
               Quickshell.execDetached(["niri", "msg", "action", `focus-workspace-${dir}`]);
             else
-              Quickshell.execDetached(["sh", "-c", `niri msg action focus-monitor '${root.screen.name}' && niri msg action focus-workspace-${dir}`]);
+              Quickshell.execDetached(["sh", "-c", 'niri msg action focus-monitor "$1" && niri msg action "focus-workspace-$2"', "sh", root.screen.name, dir]);
           }
         }
       }
