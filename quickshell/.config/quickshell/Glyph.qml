@@ -32,327 +32,358 @@ Item {
   }
 
   // bluetooth, struck through when off
-  Shape {
-    visible: root.name === "bluetooth"
-    anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
-    Stroke {
-      startX: 5; startY: 6
-      PathLine { x: 13; y: 12.5 }
-      PathLine { x: 9; y: 16 }
-      PathLine { x: 9; y: 2 }
-      PathLine { x: 13; y: 5.5 }
-      PathLine { x: 5; y: 12 }
-    }
-    Stroke {
-      strokeColor: root.t < 0.98 ? root.color : "transparent"
-      startX: 2.5; startY: 2.5
-      PathLine { x: 2.5 + 13 * (1 - root.t); y: 2.5 + 13 * (1 - root.t) }
+  Component {
+    id: bluetoothIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        startX: 5; startY: 6
+        PathLine { x: 13; y: 12.5 }
+        PathLine { x: 9; y: 16 }
+        PathLine { x: 9; y: 2 }
+        PathLine { x: 13; y: 5.5 }
+        PathLine { x: 5; y: 12 }
+      }
+      Stroke {
+        strokeColor: root.t < 0.98 ? root.color : "transparent"
+        startX: 2.5; startY: 2.5
+        PathLine { x: 2.5 + 13 * (1 - root.t); y: 2.5 + 13 * (1 - root.t) }
+      }
     }
   }
 
   // power profile: gauge
-  Item {
-    id: gauge
-    visible: root.name === "gauge"
-    anchors.fill: parent
-    readonly property real a: (-135 + 45 * root.level) * Math.PI / 180
-    Shape {
+  Component {
+    id: gaugeIcon
+    Item {
+      id: gauge
       anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-      Stroke {
-        PathAngleArc { centerX: 9; centerY: 10; radiusX: 7; radiusY: 7; startAngle: 135; sweepAngle: 270 }
+      readonly property real a: (-135 + 45 * root.level) * Math.PI / 180
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          PathAngleArc { centerX: 9; centerY: 10; radiusX: 7; radiusY: 7; startAngle: 135; sweepAngle: 270 }
+        }
+        Stroke {
+          startX: 9; startY: 10
+          PathLine { x: 9 + 4.6 * Math.cos(gauge.a); y: 10 + 4.6 * Math.sin(gauge.a) }
+        }
       }
-      Stroke {
-        startX: 9; startY: 10
-        PathLine { x: 9 + 4.6 * Math.cos(gauge.a); y: 10 + 4.6 * Math.sin(gauge.a) }
-      }
+      Rectangle { x: 7.2; y: 8.2; width: 3.6; height: 3.6; radius: 1.8; color: root.color }
     }
-    Rectangle { x: 7.2; y: 8.2; width: 3.6; height: 3.6; radius: 1.8; color: root.color }
   }
 
   // focus: crescent, sets and rises again on toggle
-  Shape {
-    id: moon
-    visible: root.name === "moon"
-    anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
-    Solid {
-      startX: 9; startY: 1.5
-      PathArc { x: 9; y: 16.5; radiusX: 7.5; radiusY: 7.5; direction: PathArc.Counterclockwise }
-      PathArc { x: 16.4; y: 10; radiusX: 7.5; radiusY: 7.5; direction: PathArc.Counterclockwise }
-      PathArc { x: 9; y: 1.5; radiusX: 6.3; radiusY: 6.3 }
-    }
-  }
-  SequentialAnimation {
-    id: moonFlip
-    ParallelAnimation {
-      NumberAnimation { target: moon; property: "scale"; to: 0.3; duration: Theme.quick; easing.type: Easing.InCubic }
-      NumberAnimation { target: moon; property: "opacity"; to: 0; duration: Theme.quick }
-      NumberAnimation { target: moon; property: "rotation"; to: 40; duration: Theme.quick; easing.type: Easing.InCubic }
-    }
-    PropertyAction { target: moon; property: "rotation"; value: -40 }
-    ParallelAnimation {
-      NumberAnimation { target: moon; property: "scale"; to: 1; duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
-      NumberAnimation { target: moon; property: "opacity"; to: 1; duration: Theme.fast }
-      NumberAnimation { target: moon; property: "rotation"; to: 0; duration: Theme.base; easing.type: Easing.OutBack }
+  Component {
+    id: moonIcon
+    Shape {
+      id: moon
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Solid {
+        startX: 9; startY: 1.5
+        PathArc { x: 9; y: 16.5; radiusX: 7.5; radiusY: 7.5; direction: PathArc.Counterclockwise }
+        PathArc { x: 16.4; y: 10; radiusX: 7.5; radiusY: 7.5; direction: PathArc.Counterclockwise }
+        PathArc { x: 9; y: 1.5; radiusX: 6.3; radiusY: 6.3 }
+      }
+      SequentialAnimation {
+        id: moonFlip
+        ParallelAnimation {
+          NumberAnimation { target: moon; property: "scale"; to: 0.3; duration: Theme.quick; easing.type: Easing.InCubic }
+          NumberAnimation { target: moon; property: "opacity"; to: 0; duration: Theme.quick }
+          NumberAnimation { target: moon; property: "rotation"; to: 40; duration: Theme.quick; easing.type: Easing.InCubic }
+        }
+        PropertyAction { target: moon; property: "rotation"; value: -40 }
+        ParallelAnimation {
+          NumberAnimation { target: moon; property: "scale"; to: 1; duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2.2 }
+          NumberAnimation { target: moon; property: "opacity"; to: 1; duration: Theme.fast }
+          NumberAnimation { target: moon; property: "rotation"; to: 0; duration: Theme.base; easing.type: Easing.OutBack }
+        }
+      }
+      Connections {
+        target: root
+        function onOnChanged() { if (root.visible) moonFlip.restart(); }
+      }
     }
   }
 
   // awake: cup, steam while on
-  Item {
-    visible: root.name === "cup"
-    anchors.fill: parent
-    Rectangle { x: 2; y: 6.5; width: 10.5; height: 9.5; radius: 2.8; color: root.color }
-    Shape {
+  Component {
+    id: cupIcon
+    Item {
       anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-      Stroke {
-        PathAngleArc { centerX: 12.6; centerY: 10.6; radiusX: 2.7; radiusY: 2.7; startAngle: -90; sweepAngle: 180 }
+      Rectangle { x: 2; y: 6.5; width: 10.5; height: 9.5; radius: 2.8; color: root.color }
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          PathAngleArc { centerX: 12.6; centerY: 10.6; radiusX: 2.7; radiusY: 2.7; startAngle: -90; sweepAngle: 180 }
+        }
       }
-    }
-    Repeater {
-      model: 2
-      Rectangle {
-        required property int index
-        x: 4.5 + index * 3.8
-        y: 1.6 + (1 - root.t)
-        width: 1.8
-        height: 2.6
-        radius: 0.9
-        color: root.color
-        opacity: root.t
+      Repeater {
+        model: 2
+        Rectangle {
+          required property int index
+          x: 4.5 + index * 3.8
+          y: 1.6 + (1 - root.t)
+          width: 1.8
+          height: 2.6
+          radius: 0.9
+          color: root.color
+          opacity: root.t
+        }
       }
     }
   }
 
   // night light: the sun rises over the horizon while on
-  Item {
-    visible: root.name === "sunset"
-    anchors.fill: parent
+  Component {
+    id: sunsetIcon
     Item {
-      width: 18
-      height: 14.9
-      clip: true
-      Shape {
-        y: 2.6 * (1 - root.t)
+      anchors.fill: parent
+      Item {
         width: 18
-        height: 18
-        preferredRendererType: Shape.CurveRenderer
-        Solid {
-          startX: 3.8; startY: 13.5
-          PathArc { x: 14.2; y: 13.5; radiusX: 5.2; radiusY: 5.2 }
-          PathLine { x: 3.8; y: 13.5 }
+        height: 14.9
+        clip: true
+        Shape {
+          y: 2.6 * (1 - root.t)
+          width: 18
+          height: 18
+          preferredRendererType: Shape.CurveRenderer
+          Solid {
+            startX: 3.8; startY: 13.5
+            PathArc { x: 14.2; y: 13.5; radiusX: 5.2; radiusY: 5.2 }
+            PathLine { x: 3.8; y: 13.5 }
+          }
         }
       }
-    }
-    Shape {
-      anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-      Stroke {
-        startX: 1.5; startY: 15.8
-        PathLine { x: 16.5; y: 15.8 }
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          startX: 1.5; startY: 15.8
+          PathLine { x: 16.5; y: 15.8 }
+        }
       }
-    }
-    Repeater {
-      model: 3
-      Rectangle {
-        required property int index
-        width: 1.8; height: 2.4; radius: 0.9
-        color: root.color
-        x: 9 - width / 2
-        y: 2.6
-        opacity: Math.max(0, Math.min(1, root.t * 3 - index))
-        transform: Rotation { origin.x: 0.9; origin.y: 10.9; angle: -50 + index * 50 }
+      Repeater {
+        model: 3
+        Rectangle {
+          required property int index
+          width: 1.8; height: 2.4; radius: 0.9
+          color: root.color
+          x: 9 - width / 2
+          y: 2.6
+          opacity: Math.max(0, Math.min(1, root.t * 3 - index))
+          transform: Rotation { origin.x: 0.9; origin.y: 10.9; angle: -50 + index * 50 }
+        }
       }
     }
   }
 
   // screenshot: camera with a ring lens
-  Shape {
-    visible: root.name === "camera"
-    anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
-    Solid {
-      // body
-      startX: 4.2; startY: 4.8
-      PathLine { x: 5.8; y: 2.8 }
-      PathLine { x: 12.2; y: 2.8 }
-      PathLine { x: 13.8; y: 4.8 }
-      PathLine { x: 14; y: 4.8 }
-      PathArc { x: 17; y: 7.8; radiusX: 3; radiusY: 3 }
-      PathLine { x: 17; y: 13 }
-      PathArc { x: 14; y: 16; radiusX: 3; radiusY: 3 }
-      PathLine { x: 4; y: 16 }
-      PathArc { x: 1; y: 13; radiusX: 3; radiusY: 3 }
-      PathLine { x: 1; y: 7.8 }
-      PathArc { x: 4; y: 4.8; radiusX: 3; radiusY: 3 }
-      // lens hole
-      PathMove { x: 12.6; y: 10.4 }
-      PathArc { x: 5.4; y: 10.4; radiusX: 3.6; radiusY: 3.6 }
-      PathArc { x: 12.6; y: 10.4; radiusX: 3.6; radiusY: 3.6 }
-      // lens
-      PathMove { x: 10.8; y: 10.4 }
-      PathArc { x: 7.2; y: 10.4; radiusX: 1.8; radiusY: 1.8 }
-      PathArc { x: 10.8; y: 10.4; radiusX: 1.8; radiusY: 1.8 }
+  Component {
+    id: cameraIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Solid {
+        // body
+        startX: 4.2; startY: 4.8
+        PathLine { x: 5.8; y: 2.8 }
+        PathLine { x: 12.2; y: 2.8 }
+        PathLine { x: 13.8; y: 4.8 }
+        PathLine { x: 14; y: 4.8 }
+        PathArc { x: 17; y: 7.8; radiusX: 3; radiusY: 3 }
+        PathLine { x: 17; y: 13 }
+        PathArc { x: 14; y: 16; radiusX: 3; radiusY: 3 }
+        PathLine { x: 4; y: 16 }
+        PathArc { x: 1; y: 13; radiusX: 3; radiusY: 3 }
+        PathLine { x: 1; y: 7.8 }
+        PathArc { x: 4; y: 4.8; radiusX: 3; radiusY: 3 }
+        // lens hole
+        PathMove { x: 12.6; y: 10.4 }
+        PathArc { x: 5.4; y: 10.4; radiusX: 3.6; radiusY: 3.6 }
+        PathArc { x: 12.6; y: 10.4; radiusX: 3.6; radiusY: 3.6 }
+        // lens
+        PathMove { x: 10.8; y: 10.4 }
+        PathArc { x: 7.2; y: 10.4; radiusX: 1.8; radiusY: 1.8 }
+        PathArc { x: 10.8; y: 10.4; radiusX: 1.8; radiusY: 1.8 }
+      }
     }
   }
 
   // record: ring and dot; the dot becomes a stop square while on
-  Item {
-    visible: root.name === "record"
-    anchors.fill: parent
-    Shape {
+  Component {
+    id: recordIcon
+    Item {
       anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-      Stroke {
-        strokeWidth: 1.3
-        PathAngleArc { centerX: 9; centerY: 9; radiusX: 7.6; radiusY: 7.6; startAngle: 0; sweepAngle: 360 }
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          strokeWidth: 1.3
+          PathAngleArc { centerX: 9; centerY: 9; radiusX: 7.6; radiusY: 7.6; startAngle: 0; sweepAngle: 360 }
+        }
       }
-    }
-    Rectangle {
-      anchors.centerIn: parent
-      anchors.alignWhenCentered: false
-      width: 7.6 + 0.6 * root.t
-      height: width
-      radius: width / 2 * (1 - root.t) + 1.8 * root.t
-      color: root.color
+      Rectangle {
+        anchors.centerIn: parent
+        anchors.alignWhenCentered: false
+        width: 7.6 + 0.6 * root.t
+        height: width
+        radius: width / 2 * (1 - root.t) + 1.8 * root.t
+        color: root.color
+      }
     }
   }
 
   // lock
-  Shape {
-    visible: root.name === "lock"
-    anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
-    Stroke {
-      startX: 5.6; startY: 9.5
-      PathLine { x: 5.6; y: 6.4 }
-      PathArc { x: 12.4; y: 6.4; radiusX: 3.4; radiusY: 3.4 }
-      PathLine { x: 12.4; y: 9.5 }
-    }
-    Solid {
-      startX: 5.6; startY: 8.2
-      PathLine { x: 12.4; y: 8.2 }
-      PathArc { x: 15; y: 10.8; radiusX: 2.6; radiusY: 2.6 }
-      PathLine { x: 15; y: 14.4 }
-      PathArc { x: 12.4; y: 17; radiusX: 2.6; radiusY: 2.6 }
-      PathLine { x: 5.6; y: 17 }
-      PathArc { x: 3; y: 14.4; radiusX: 2.6; radiusY: 2.6 }
-      PathLine { x: 3; y: 10.8 }
-      PathArc { x: 5.6; y: 8.2; radiusX: 2.6; radiusY: 2.6 }
-      // keyhole
-      PathMove { x: 8.1; y: 11.9 }
-      PathArc { x: 9.9; y: 11.9; radiusX: 0.9; radiusY: 0.9 }
-      PathLine { x: 9.9; y: 13.3 }
-      PathArc { x: 8.1; y: 13.3; radiusX: 0.9; radiusY: 0.9 }
-      PathLine { x: 8.1; y: 11.9 }
-    }
-  }
-
-  // microphone, struck through when muted
-  Item {
-    visible: root.name === "mic"
-    anchors.fill: parent
-    Rectangle { x: 6; y: 1.5; width: 6; height: 9.5; radius: 3; color: root.color }
+  Component {
+    id: lockIcon
     Shape {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
       Stroke {
-        PathAngleArc { centerX: 9; centerY: 8; radiusX: 5; radiusY: 5; startAngle: 0; sweepAngle: 180 }
+        startX: 5.6; startY: 9.5
+        PathLine { x: 5.6; y: 6.4 }
+        PathArc { x: 12.4; y: 6.4; radiusX: 3.4; radiusY: 3.4 }
+        PathLine { x: 12.4; y: 9.5 }
       }
-      Stroke {
-        startX: 9; startY: 13
-        PathLine { x: 9; y: 16 }
+      Solid {
+        startX: 5.6; startY: 8.2
+        PathLine { x: 12.4; y: 8.2 }
+        PathArc { x: 15; y: 10.8; radiusX: 2.6; radiusY: 2.6 }
+        PathLine { x: 15; y: 14.4 }
+        PathArc { x: 12.4; y: 17; radiusX: 2.6; radiusY: 2.6 }
+        PathLine { x: 5.6; y: 17 }
+        PathArc { x: 3; y: 14.4; radiusX: 2.6; radiusY: 2.6 }
+        PathLine { x: 3; y: 10.8 }
+        PathArc { x: 5.6; y: 8.2; radiusX: 2.6; radiusY: 2.6 }
+        // keyhole
+        PathMove { x: 8.1; y: 11.9 }
+        PathArc { x: 9.9; y: 11.9; radiusX: 0.9; radiusY: 0.9 }
+        PathLine { x: 9.9; y: 13.3 }
+        PathArc { x: 8.1; y: 13.3; radiusX: 0.9; radiusY: 0.9 }
+        PathLine { x: 8.1; y: 11.9 }
       }
-      Stroke {
-        strokeColor: root.t > 0.02 ? root.color : "transparent"
-        startX: 2.5; startY: 2.5
-        PathLine { x: 2.5 + 13 * root.t; y: 2.5 + 13 * root.t }
+    }
+  }
+
+  // microphone, struck through when muted
+  Component {
+    id: micIcon
+    Item {
+      anchors.fill: parent
+      Rectangle { x: 6; y: 1.5; width: 6; height: 9.5; radius: 3; color: root.color }
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          PathAngleArc { centerX: 9; centerY: 8; radiusX: 5; radiusY: 5; startAngle: 0; sweepAngle: 180 }
+        }
+        Stroke {
+          startX: 9; startY: 13
+          PathLine { x: 9; y: 16 }
+        }
+        Stroke {
+          strokeColor: root.t > 0.02 ? root.color : "transparent"
+          startX: 2.5; startY: 2.5
+          PathLine { x: 2.5 + 13 * root.t; y: 2.5 + 13 * root.t }
+        }
       }
     }
   }
 
   // speaker, as in the osd; on = muted
-  Item {
-    visible: root.name === "speaker"
-    anchors.fill: parent
-    Shape {
+  Component {
+    id: speakerIcon
+    Item {
       anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-      Solid {
-        startX: 2; startY: 7
-        PathLine { x: 5; y: 7 }
-        PathLine { x: 9; y: 3.5 }
-        PathLine { x: 9; y: 14.5 }
-        PathLine { x: 5; y: 11 }
-        PathLine { x: 2; y: 11 }
-        PathLine { x: 2; y: 7 }
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Solid {
+          startX: 2; startY: 7
+          PathLine { x: 5; y: 7 }
+          PathLine { x: 9; y: 3.5 }
+          PathLine { x: 9; y: 14.5 }
+          PathLine { x: 5; y: 11 }
+          PathLine { x: 2; y: 11 }
+          PathLine { x: 2; y: 7 }
+        }
       }
-    }
-    Shape {
-      anchors.fill: parent
-      opacity: 1 - root.t
-      preferredRendererType: Shape.CurveRenderer
-      Stroke {
-        PathAngleArc { centerX: 9; centerY: 9; radiusX: 3.5; radiusY: 3.5; startAngle: -45; sweepAngle: 90 }
+      Shape {
+        anchors.fill: parent
+        opacity: 1 - root.t
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          PathAngleArc { centerX: 9; centerY: 9; radiusX: 3.5; radiusY: 3.5; startAngle: -45; sweepAngle: 90 }
+        }
+        Stroke {
+          PathAngleArc { centerX: 9; centerY: 9; radiusX: 6.8; radiusY: 6.8; startAngle: -45; sweepAngle: 90 }
+        }
       }
-      Stroke {
-        PathAngleArc { centerX: 9; centerY: 9; radiusX: 6.8; radiusY: 6.8; startAngle: -45; sweepAngle: 90 }
-      }
-    }
-    Shape {
-      anchors.fill: parent
-      opacity: root.t
-      preferredRendererType: Shape.CurveRenderer
-      Stroke {
-        startX: 11.6; startY: 6.6
-        PathLine { x: 16.4; y: 11.4 }
-        PathMove { x: 16.4; y: 6.6 }
-        PathLine { x: 11.6; y: 11.4 }
+      Shape {
+        anchors.fill: parent
+        opacity: root.t
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          startX: 11.6; startY: 6.6
+          PathLine { x: 16.4; y: 11.4 }
+          PathMove { x: 16.4; y: 6.6 }
+          PathLine { x: 11.6; y: 11.4 }
+        }
       }
     }
   }
 
   // brightness: sun, as in the osd
-  Item {
-    visible: root.name === "sun"
-    anchors.fill: parent
-    Rectangle {
-      anchors.centerIn: parent
-      anchors.alignWhenCentered: false
-      width: 7; height: 7; radius: 3.5
-      color: root.color
-    }
-    Repeater {
-      model: 8
+  Component {
+    id: sunIcon
+    Item {
+      anchors.fill: parent
       Rectangle {
-        required property int index
-        width: 1.8; height: 3; radius: 0.9
+        anchors.centerIn: parent
+        anchors.alignWhenCentered: false
+        width: 7; height: 7; radius: 3.5
         color: root.color
-        x: 9 - width / 2
-        y: 0.5
-        transform: Rotation { origin.x: 0.9; origin.y: 8.5; angle: index * 45 }
+      }
+      Repeater {
+        model: 8
+        Rectangle {
+          required property int index
+          width: 1.8; height: 3; radius: 0.9
+          color: root.color
+          x: 9 - width / 2
+          y: 0.5
+          transform: Rotation { origin.x: 0.9; origin.y: 8.5; angle: index * 45 }
+        }
       }
     }
   }
 
   // chevron
-  Shape {
-    visible: root.name === "chevron"
-    anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
-    ShapePath {
-      strokeColor: root.color
-      strokeWidth: 1.6
-      fillColor: "transparent"
-      capStyle: ShapePath.RoundCap
-      joinStyle: ShapePath.RoundJoin
-      startX: 7.5; startY: 5
-      PathLine { x: 11.5; y: 9 }
-      PathLine { x: 7.5; y: 13 }
+  Component {
+    id: chevronIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      ShapePath {
+        strokeColor: root.color
+        strokeWidth: 1.6
+        fillColor: "transparent"
+        capStyle: ShapePath.RoundCap
+        joinStyle: ShapePath.RoundJoin
+        startX: 7.5; startY: 5
+        PathLine { x: 11.5; y: 9 }
+        PathLine { x: 7.5; y: 13 }
+      }
     }
   }
 
-  onOnChanged: if (name === "moon") moonFlip.restart()
+  Loader {
+    anchors.fill: parent
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
+  }
 }
