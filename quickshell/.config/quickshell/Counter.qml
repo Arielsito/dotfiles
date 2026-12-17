@@ -44,17 +44,18 @@ Item {
     height: parent.height
 
     Repeater {
-      // only the digits that can be on screen
-      model: Math.min(100, Math.max(root.value, Math.ceil(root.pos)) + 2)
+      // current and next digit
+      model: 2
 
       Text {
         required property int index
-        readonly property real angle: (index - root.pos) * root.step
+        readonly property int digit: Math.floor(root.pos) + index
+        readonly property real angle: (digit - root.pos) * root.step
         readonly property real depth: Math.max(0, Math.cos(angle))
 
-        visible: Math.abs(angle) < Math.PI / 2
+        visible: digit >= 0 && Math.abs(angle) < Math.PI / 2
         opacity: depth
-        text: index
+        text: digit
         x: digits.width - implicitWidth
         color: root.color
         font.family: Theme.font
