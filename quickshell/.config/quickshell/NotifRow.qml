@@ -88,7 +88,7 @@ Item {
       text: (root.shown?.appName || "").charAt(0).toUpperCase()
       color: root.critical ? Theme.danger : Theme.occupied
       font.family: Theme.font
-      font.pixelSize: 15
+      font.pixelSize: Theme.fontLarge
       font.weight: Font.DemiBold
     }
 
@@ -120,7 +120,7 @@ Item {
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
-        font.pixelSize: 10
+        font.pixelSize: Theme.fontTiny
         font.weight: Font.Bold
       }
     }
@@ -147,7 +147,7 @@ Item {
         color: root.critical ? Theme.danger : Theme.fg
         elide: Text.ElideRight
         font.family: Theme.font
-        font.pixelSize: 14
+        font.pixelSize: Theme.fontMedium
         font.weight: Font.DemiBold
       }
       Text {
@@ -158,7 +158,7 @@ Item {
         color: Theme.muted
         wrapMode: Text.Wrap
         font.family: Theme.font
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontSize
       }
     }
 
@@ -175,7 +175,7 @@ Item {
       color: Theme.occupied
       font.family: Theme.font
       font.features: { "tnum": 1 }
-      font.pixelSize: 11
+      font.pixelSize: Theme.fontSmall
     }
   }
 

@@ -232,7 +232,7 @@ PanelWindow {
           color: Launcher.runResult?.code ? Theme.danger : Theme.fg
           wrapMode: Text.WrapAnywhere
           font.family: "monospace"
-          font.pixelSize: 13
+          font.pixelSize: Theme.fontSize
         }
       }
 
@@ -321,7 +321,7 @@ PanelWindow {
               color: Theme.fg
               elide: Text.ElideRight
               font.family: Theme.font
-              font.pixelSize: 14
+              font.pixelSize: Theme.fontMedium
               font.weight: Font.DemiBold
             }
             Text {
@@ -331,7 +331,7 @@ PanelWindow {
               color: Theme.muted
               elide: Text.ElideMiddle
               font.family: Theme.font
-              font.pixelSize: 13
+              font.pixelSize: Theme.fontSize
             }
           }
         }

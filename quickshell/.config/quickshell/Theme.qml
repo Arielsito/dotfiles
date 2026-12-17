@@ -36,7 +36,14 @@ Singleton {
   readonly property color shadow: "#99000000"
 
   readonly property string font: "Inter Variable"
+  // text sizes
+  readonly property int fontTiny: 10
+  readonly property int fontSmall: 11
+  readonly property int fontLabel: 12
   readonly property int fontSize: 13
+  readonly property int fontMedium: 14
+  readonly property int fontLarge: 15
+  readonly property int fontTitle: 16
 
   readonly property bool attached: false
   readonly property int barHeight: 32

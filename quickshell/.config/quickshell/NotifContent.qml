@@ -100,7 +100,7 @@ Item {
         text: root.d.app.charAt(0).toUpperCase()
         color: root.critical ? Theme.danger : Theme.occupied
         font.family: Theme.font
-        font.pixelSize: 15
+        font.pixelSize: Theme.fontLarge
         font.weight: Font.DemiBold
       }
     }
@@ -120,7 +120,7 @@ Item {
         color: root.critical ? Theme.danger : Theme.fg
         elide: Text.ElideRight
         font.family: Theme.font
-        font.pixelSize: 14
+        font.pixelSize: Theme.fontMedium
         font.weight: Font.DemiBold
       }
       Text {
@@ -134,7 +134,7 @@ Item {
         maximumLineCount: Notifs.hovered ? 5 : 2
         elide: Text.ElideRight
         font.family: Theme.font
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontSize
       }
     }
   }

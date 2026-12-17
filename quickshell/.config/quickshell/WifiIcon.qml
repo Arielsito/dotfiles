@@ -15,30 +15,20 @@ Item {
   readonly property real ox: 9
   readonly property real oy: 13
 
-  Shape {
-    anchors.fill: parent
-    preferredRendererType: Shape.CurveRenderer
-
-    ShapePath {
-      strokeColor: root.signal > 0 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
-      strokeWidth: 2
-      fillColor: "transparent"
-      capStyle: ShapePath.RoundCap
-      PathAngleArc { centerX: 9; centerY: 13; radiusX: 3.4; radiusY: 3.4; startAngle: -140; sweepAngle: 100 }
-    }
-    ShapePath {
-      strokeColor: root.signal > 33 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
-      strokeWidth: 2
-      fillColor: "transparent"
-      capStyle: ShapePath.RoundCap
-      PathAngleArc { centerX: 9; centerY: 13; radiusX: 6.4; radiusY: 6.4; startAngle: -140; sweepAngle: 100 }
-    }
-    ShapePath {
-      strokeColor: root.signal > 66 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
-      strokeWidth: 2
-      fillColor: "transparent"
-      capStyle: ShapePath.RoundCap
-      PathAngleArc { centerX: 9; centerY: 13; radiusX: 9.4; radiusY: 9.4; startAngle: -140; sweepAngle: 100 }
+  // arcs: radius, signal needed
+  Repeater {
+    model: [[3.4, 0], [6.4, 33], [9.4, 66]]
+    Shape {
+      required property var modelData
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      ShapePath {
+        strokeColor: root.signal > modelData[1] ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
+        strokeWidth: 2
+        fillColor: "transparent"
+        capStyle: ShapePath.RoundCap
+        PathAngleArc { centerX: root.ox; centerY: root.oy; radiusX: modelData[0]; radiusY: modelData[0]; startAngle: -140; sweepAngle: 100 }
+      }
     }
   }
 

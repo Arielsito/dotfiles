@@ -14,9 +14,26 @@ PanelWindow {
     right: true
   }
 
+  // content cross-fade
+  component Fader: QtObject {
+    property bool on
+    property real v: on ? 1 : 0
+    Behavior on v {
+      enabled: root.split > 0
+      NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+    }
+  }
+
   // window height: jumps once, shrinks when closed
   implicitHeight: winHeight
-  readonly property real idleHeight: Theme.barMargin + osdDrop + 44 + 12
+  // island sizes
+  readonly property real osdH: 44
+  readonly property real corner: 28
+  readonly property real gooK: 14
+  readonly property real appPad: 16
+  readonly property real osdPad: 20
+
+  readonly property real idleHeight: Theme.barMargin + osdDrop + osdH + 12
   property real winHeight: idleHeight
   function fitWindow() {
     const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + pad + (dropKind ? dropGap + dropTargetH : 0) + 12;
@@ -118,7 +135,7 @@ PanelWindow {
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
-                                  : content === "app" ? notif.implicitHeight : 44
+                                  : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
   Behavior on osdHeight {
     enabled: root.split > 0 && !history.resizing
@@ -134,8 +151,8 @@ PanelWindow {
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
-                        : content === "app" ? notif.implicitWidth + 2 * 16
-                        : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
+                        : content === "app" ? notif.implicitWidth + 2 * appPad
+                        : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
   Behavior on osdWidth {
     enabled: root.split > 0
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
@@ -149,7 +166,7 @@ PanelWindow {
   readonly property real wholeSpan: idleSpan + (osdWidth - idleSpan) * split
   readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
-  readonly property real goo: 14 * Math.sin(Math.PI * split)
+  readonly property real goo: gooK * Math.sin(Math.PI * split)
   readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
@@ -222,9 +239,9 @@ PanelWindow {
   Behavior on drip { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
   readonly property real dropIn: Math.max(0, (drip - 0.6) / 0.4)
   readonly property real dropGap: 8
-  readonly property real dropTargetW: dropShown === "app" ? dropNotif.implicitWidth + 2 * 16
-                                    : (Osd.kind === "notice" ? dropNotice.implicitWidth : dropOsd.implicitWidth) + 2 * 20
-  readonly property real dropTargetH: dropShown === "app" ? dropNotif.implicitHeight : 44
+  readonly property real dropTargetW: dropShown === "app" ? dropNotif.implicitWidth + 2 * appPad
+                                    : (Osd.kind === "notice" ? dropNotice.implicitWidth : dropOsd.implicitWidth) + 2 * osdPad
+  readonly property real dropTargetH: dropShown === "app" ? dropNotif.implicitHeight : osdH
   property real dropW: dropTargetW
   property real dropH: dropTargetH
   Behavior on dropW {
@@ -260,20 +277,20 @@ PanelWindow {
       property vector4d boxB: Qt.vector4d(mid.x, mid.y, mid.width, mid.height)
       property vector4d boxC: Qt.vector4d(rightCircle.x, rightCircle.y, rightCircle.width, rightCircle.height)
       property real radA: root.h / 2
-      property real radB: Math.min(mid.height / 2, 28) * (root.split + (1 - root.split) * root.whole)
+      property real radB: Math.min(mid.height / 2, root.corner) * (root.split + (1 - root.split) * root.whole)
       property real radC: root.h / 2
       property real k: root.goo
       property vector4d ceiling: Theme.attached ? Qt.vector4d(0, root.pad - root.top - 100, shape.width, 100)
-                                                : Qt.vector4d(0, -10000, 0, 0)
+                                                : Qt.vector4d(0, 0, 0, 0)
       property real kTop: root.kTop
       // droplet box
-      property vector4d boxD: root.drip > 0 ? Qt.vector4d(drop.x, drop.y, drop.width, drop.height) : Qt.vector4d(0, -10000, 0, 0)
-      property real radD: Math.min(drop.height / 2, 28)
-      property real kD: 14 * Math.sin(Math.PI * root.drip)
+      property vector4d boxD: root.drip > 0 ? Qt.vector4d(drop.x, drop.y, drop.width, drop.height) : Qt.vector4d(0, 0, 0, 0)
+      property real radD: Math.min(drop.height / 2, root.corner)
+      property real kD: root.gooK * Math.sin(Math.PI * root.drip)
       property color color: Theme.barBg
-      property vector4d boxE: root.sideT > 0 ? Qt.vector4d(side.x, side.y, side.width, side.height) : Qt.vector4d(0, -10000, 0, 0)
-      property real radE: 28
-      property real kE: 14 * Math.sin(Math.PI * root.sideT)
+      property vector4d boxE: root.sideT > 0 ? Qt.vector4d(side.x, side.y, side.width, side.height) : Qt.vector4d(0, 0, 0, 0)
+      property real radE: root.corner
+      property real kE: root.gooK * Math.sin(Math.PI * root.sideT)
     }
 
     // middle
@@ -373,17 +390,13 @@ PanelWindow {
         id: stage
         x: Math.round(shape.parent.width / 2) - shape.x - mid.x
         y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
-        height: 44
+        height: root.osdH
 
         OsdContent {
           id: osd
           anchors.centerIn: parent
-          property real shown: root.content === "osd" && Osd.kind !== "notice" ? 1 : 0
-          Behavior on shown {
-            enabled: root.split > 0
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-          }
-          opacity: shown * root.contentIn
+          Fader { id: fade1; on: root.content === "osd" && Osd.kind !== "notice" }
+          opacity: fade1.v * root.contentIn
           visible: opacity > 0
         }
 
@@ -392,24 +405,16 @@ PanelWindow {
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
-          property real shown: root.content === "themes" ? 1 : 0
-          Behavior on shown {
-            enabled: root.split > 0
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-          }
-          opacity: shown * root.contentIn
+          Fader { id: fade2; on: root.content === "themes" }
+          opacity: fade2.v * root.contentIn
           visible: opacity > 0
         }
 
         NoticeContent {
           id: notice
           anchors.centerIn: parent
-          property real shown: root.content === "osd" && Osd.kind === "notice" ? 1 : 0
-          Behavior on shown {
-            enabled: root.split > 0
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-          }
-          opacity: shown * root.contentIn
+          Fader { id: fade3; on: root.content === "osd" && Osd.kind === "notice" }
+          opacity: fade3.v * root.contentIn
           visible: opacity > 0
         }
 
@@ -418,12 +423,8 @@ PanelWindow {
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
-          property real shown: root.content === "control" ? 1 : 0
-          Behavior on shown {
-            enabled: root.split > 0
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-          }
-          opacity: shown * root.contentIn
+          Fader { id: fade4; on: root.content === "control" }
+          opacity: fade4.v * root.contentIn
           visible: opacity > 0
         }
 
@@ -432,12 +433,8 @@ PanelWindow {
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
-          property real shown: root.content === "history" ? 1 : 0
-          Behavior on shown {
-            enabled: root.split > 0
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-          }
-          opacity: shown * root.contentIn
+          Fader { id: fade5; on: root.content === "history" }
+          opacity: fade5.v * root.contentIn
           visible: opacity > 0
         }
 
@@ -446,19 +443,15 @@ PanelWindow {
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
-          property real shown: root.content === "app" ? 1 : 0
-          Behavior on shown {
-            enabled: root.split > 0
-            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-          }
-          opacity: shown * root.contentIn
+          Fader { id: fade6; on: root.content === "app" }
+          opacity: fade6.v * root.contentIn
           visible: opacity > 0
         }
       }
 
       // new notifications badge
       Badge {
-        readonly property real r: Math.min(parent.height / 2, 28)
+        readonly property real r: Math.min(parent.height / 2, root.corner)
         // pill: fixed inset
         readonly property real inset: r < parent.height / 2 ? r : 13
         lit: Notifs.unseen && (root.picking || root.reading || root.controlling)

@@ -46,7 +46,7 @@ Item {
     text: "Notifications"
     color: Theme.fg
     font.family: Theme.font
-    font.pixelSize: 15
+    font.pixelSize: Theme.fontLarge
     font.weight: Font.DemiBold
   }
 
@@ -73,7 +73,7 @@ Item {
       text: "Clear all"
       color: clearArea.containsMouse ? Theme.fg : Theme.muted
       font.family: Theme.font
-      font.pixelSize: 12
+      font.pixelSize: Theme.fontLabel
       font.weight: Font.DemiBold
     }
 
@@ -95,7 +95,7 @@ Item {
     text: "No notifications"
     color: Theme.occupied
     font.family: Theme.font
-    font.pixelSize: 13
+    font.pixelSize: Theme.fontSize
   }
 
   // expanded groups, by key
@@ -249,7 +249,7 @@ Item {
             text: row.items[0]?.appName ?? ""
             color: Theme.muted
             font.family: Theme.font
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontLabel
             font.weight: Font.DemiBold
           }
 
@@ -269,7 +269,7 @@ Item {
               text: "Show less"
               color: lessArea.containsMouse ? Theme.fg : Theme.muted
               font.family: Theme.font
-              font.pixelSize: 11
+              font.pixelSize: Theme.fontSmall
               font.weight: Font.DemiBold
             }
 

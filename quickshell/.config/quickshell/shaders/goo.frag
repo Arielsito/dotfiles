@@ -41,11 +41,13 @@ float smin(float a, float b, float k) {
 void main() {
     vec2 p = qt_TexCoord0 * size;
     float d = smin(smin(roundBox(p, boxA, radA), roundBox(p, boxB, radB), k), roundBox(p, boxC, radC), k);
-    d = smin(d, roundBox(p, ceiling, 0.0), kTop);
-    // droplet below the panel
-    d = smin(d, roundBox(p, boxD, radD), kD);
+    // inactive boxes have no size
+    if (ceiling.z > 0.0) d = smin(d, roundBox(p, ceiling, 0.0), kTop);
+    // droplet
+    if (boxD.z > 0.0) d = smin(d, roundBox(p, boxD, radD), kD);
     // side panel
-    d = smin(d, roundBox(p, boxE, radE), kE);
+    if (boxE.z > 0.0) d = smin(d, roundBox(p, boxE, radE), kE);
     float alpha = clamp(0.5 - d, 0.0, 1.0);
-    fragColor = color * alpha * qt_Opacity;
+    // premultiplied
+    fragColor = vec4(color.rgb * color.a, color.a) * alpha * qt_Opacity;
 }

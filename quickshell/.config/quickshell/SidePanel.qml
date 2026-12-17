@@ -54,7 +54,7 @@ Item {
   component Label: Text {
     color: Theme.fg
     font.family: Theme.font
-    font.pixelSize: 14
+    font.pixelSize: Theme.fontMedium
     font.weight: Font.DemiBold
     elide: Text.ElideRight
   }
@@ -65,7 +65,7 @@ Item {
     x: root.pad
     y: root.pad + 4
     text: root.title
-    font.pixelSize: 16
+    font.pixelSize: Theme.fontTitle
   }
   // count
   Row {
@@ -78,7 +78,7 @@ Item {
       prefix: ""
       value: root.items.length
       color: Theme.muted
-      size: 12
+      size: Theme.fontLabel
       weight: Font.Medium
     }
     Label {
@@ -86,7 +86,7 @@ Item {
       text: root.kind === "wifi" || root.kind === "bluetooth" ? "nearby" : "available"
       color: Theme.muted
       font.weight: Font.Medium
-      font.pixelSize: 12
+      font.pixelSize: Theme.fontLabel
     }
   }
 
@@ -258,7 +258,7 @@ Item {
           width: parent.width
           color: row.active ? Theme.accent : Theme.muted
           font.weight: Font.Normal
-          font.pixelSize: 13
+          font.pixelSize: Theme.fontSize
           text: {
             const it = row.it;
             if (!it)
@@ -295,7 +295,7 @@ Item {
             id: discText
             anchors.centerIn: parent
             text: "Disconnect"
-            font.pixelSize: 12
+            font.pixelSize: Theme.fontLabel
           }
           MouseArea {
             id: off
@@ -329,7 +329,7 @@ Item {
           echoMode: TextInput.Password
           color: Theme.fg
           font.family: Theme.font
-          font.pixelSize: 13
+          font.pixelSize: Theme.fontSize
           clip: true
           onVisibleChanged: visible ? forceActiveFocus() : text = ""
           Keys.onReturnPressed: {

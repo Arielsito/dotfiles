@@ -35,7 +35,7 @@ Item {
     text: "Wallpaper"
     color: Theme.fg
     font.family: Theme.font
-    font.pixelSize: 15
+    font.pixelSize: Theme.fontLarge
     font.weight: Font.DemiBold
   }
 
@@ -125,7 +125,7 @@ Item {
     text: root.name
     color: Theme.occupied
     font.family: Theme.font
-    font.pixelSize: 11
+    font.pixelSize: Theme.fontSmall
   }
 
   Text {
@@ -137,6 +137,6 @@ Item {
     color: Theme.occupied
     font.family: Theme.font
     font.features: { "tnum": 1 }
-    font.pixelSize: 11
+    font.pixelSize: Theme.fontSmall
   }
 }

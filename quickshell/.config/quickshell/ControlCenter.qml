@@ -102,14 +102,14 @@ Item {
         width: parent.width
         text: big.title
         color: big.on ? Theme.barBg : Theme.fg
-        font.pixelSize: 16
+        font.pixelSize: Theme.fontTitle
       }
       Label {
         width: parent.width
         text: big.sub
         color: big.on ? Qt.alpha(Theme.barBg, 0.7) : Theme.muted
         font.weight: Font.Medium
-        font.pixelSize: 13
+        font.pixelSize: Theme.fontSize
       }
     }
   }
@@ -155,7 +155,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.min(implicitWidth, small.width - 62)
         text: small.title
-        font.pixelSize: 14
+        font.pixelSize: Theme.fontMedium
         font.features: { "tnum": 1 }
       }
     }
@@ -201,7 +201,7 @@ Item {
         anchors.leftMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         text: srow.title
-        font.pixelSize: 15
+        font.pixelSize: Theme.fontLarge
       }
       Row {
         anchors.right: parent.right
@@ -222,7 +222,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: srow.device
             color: Theme.muted
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontSize
           }
           Glyph {
             anchors.right: parent.right
@@ -248,7 +248,7 @@ Item {
             anchors.centerIn: parent
             text: Math.round(srow.value * 100) + "%"
             color: srow.muted ? Theme.muted : Theme.fg
-            font.pixelSize: 13
+            font.pixelSize: Theme.fontSize
             font.features: { "tnum": 1 }
           }
         }
@@ -294,7 +294,7 @@ Item {
           text: Control.batTime
           color: Theme.muted
           font.weight: Font.Medium
-          font.pixelSize: 13
+          font.pixelSize: Theme.fontSize
         }
       }
       // lock steps aside for the new-notification dot

@@ -6,7 +6,7 @@ Item {
   property int value: 0
   property color color: Theme.occupied
   property string prefix: "+"
-  property int size: 13
+  property int size: Theme.fontSize
   property int weight: Font.DemiBold
 
   property real pos: value
