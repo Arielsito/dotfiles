@@ -52,7 +52,12 @@ Singleton {
 
   // focus: only critical ones show, the rest go straight to the history
   readonly property bool focusMode: saved.focus
-  onFocusModeChanged: if (focusMode) hold()
+  onFocusModeChanged: {
+    if (!focusMode)
+      return;
+    waiting = [];
+    hold();
+  }
   PersistentProperties {
     id: saved
     reloadableId: "notifs"
@@ -76,7 +81,7 @@ Singleton {
   // still recent when the mode closes: toast it
   function release() {
     const now = Date.now();
-    const recent = waiting.filter(n => now - times[n.id] < duration(n));
+    const recent = focusMode ? [] : waiting.filter(n => now - times[n.id] < duration(n));
     waiting = [];
     if (!recent.length)
       return;
@@ -97,9 +102,11 @@ Singleton {
   }
 
   function iconFor(n) {
+    if (!n)
+      return "";
     if (n.image)
       return n.image;
-    const i = n.appIcon || n.desktopEntry;
+    const i = n.appIcon || n.desktopEntry || "";
     if (i.startsWith("/") || i.startsWith("file:"))
       return i;
     return i ? Quickshell.iconPath(i, true) : "";
@@ -123,7 +130,15 @@ Singleton {
   }
 
   function arrive(n) {
-    n.closed.connect(() => drop(n));
+    const id = n.id;
+    n.closed.connect(() => {
+      drop(n);
+      // prune maps
+      Qt.callLater(() => {
+        delete times[id];
+        delete groupOf[id];
+      });
+    });
     if (focusMode && !isCritical(n))
       return;
     if (held && !isCritical(n)) {
@@ -179,7 +194,9 @@ Singleton {
 
   // from the history: open the app, then let the history go
   function invoke(n) {
-    const a = n.actions.find(a => a.identifier === "default");
+    if (!n)
+      return;
+    const a = n.actions?.find(a => a.identifier === "default");
     if (a)
       a.invoke();
     if (!n.resident)
@@ -191,7 +208,7 @@ Singleton {
     const n = current;
     if (!n)
       return;
-    const a = n.actions.find(a => a.identifier === "default");
+    const a = n.actions?.find(a => a.identifier === "default");
     if (a)
       a.invoke();
     n.resident ? drop(n) : n.dismiss();
