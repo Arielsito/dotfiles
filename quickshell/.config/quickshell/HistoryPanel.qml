@@ -323,12 +323,32 @@ Item {
               onClicked: count > 1 ? root.toggle(row.modelData) : Notifs.invoke(n)
               // x: slides out to the right like clear all, then dismisses
               property real gone: 0
-              onNChanged: gone = 0
-              onClosing: goneAnim.start()
+              property var leaving: null
+              function drop() {
+                const old = leaving;
+                leaving = null;
+                // later: not while the groups are updating
+                Qt.callLater(() => old?.dismiss());
+              }
+              // reused mid-slide
+              onNChanged: {
+                if (leaving && n !== leaving) {
+                  goneAnim.stop();
+                  drop();
+                }
+                leaving = null;
+                gone = 0;
+              }
+              onClosing: {
+                if (leaving || !n)
+                  return;
+                leaving = n;
+                goneAnim.start();
+              }
               SequentialAnimation {
                 id: goneAnim
                 NumberAnimation { target: card; property: "gone"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
-                ScriptAction { script: card.n?.dismiss() }
+                ScriptAction { script: card.drop() }
               }
               opacity: slot.t * (1 - gone)
               transform: [
