@@ -12,17 +12,21 @@ Item {
 
   readonly property string title: ({ wifi: "Wi-Fi", bluetooth: "Bluetooth", output: "Sound output", input: "Microphone" })[kind] ?? ""
 
-  readonly property var wifiNets: (Osd.wifiDev?.networks.values ?? [])
-    .filter(n => n.name)
-    // stable order: a signal change never reshuffles the rows
-    .sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || a.name.localeCompare(b.name))
-  readonly property var btDevices: (Bluetooth.devices.values ?? [])
-    .filter(d => d.name && d.name !== d.address.replace(/:/g, "-"))
-    .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
-  readonly property var nodes: Pipewire.nodes.values
-    .filter(n => n.audio && !n.isStream && n.isSink === (kind === "output"))
-
-  readonly property var items: kind === "wifi" ? wifiNets : kind === "bluetooth" ? btDevices : nodes
+  // shown kind, stable order
+  readonly property var items: {
+    if (kind === "wifi")
+      return (Osd.wifiDev?.networks?.values ?? [])
+        .filter(n => n?.name)
+        .sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || a.name.localeCompare(b.name));
+    if (kind === "bluetooth")
+      return (Bluetooth.devices?.values ?? [])
+        .filter(d => d?.name && d.name !== d.address?.replace(/:/g, "-"))
+        .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name));
+    if (kind === "output" || kind === "input")
+      return (Pipewire.nodes?.values ?? [])
+        .filter(n => n?.audio && !n.isStream && n.isSink === (kind === "output"));
+    return [];
+  }
   property string asking: ""
 
   // scan only once the panel is fully out
@@ -159,9 +163,9 @@ Item {
                                    : it === (root.kind === "output" ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)))
       readonly property bool busy: !!(it && (root.kind === "wifi" ? it.stateChanging
                                  : root.kind === "bluetooth" ? it.pairing || it.state === BluetoothDeviceState.Connecting : false))
-      readonly property bool asking: root.kind === "wifi" && root.asking === it.name
+      readonly property bool asking: root.kind === "wifi" && !!it && root.asking === it.name
 
-      width: ListView.view.width
+      width: ListView.view?.width ?? 0
       height: asking ? 100 : 56
       Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
@@ -179,6 +183,8 @@ Item {
       ]
 
       function pick() {
+        if (!it)
+          return;
         if (root.kind === "wifi") {
           if (it.connected)
             return;
@@ -330,7 +336,7 @@ Item {
           Keys.onReturnPressed: {
             if (!text)
               return;
-            row.it.connectWithPsk(text);
+            row.it?.connectWithPsk(text);
             text = "";
             root.asking = "";
           }
