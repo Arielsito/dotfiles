@@ -16,7 +16,6 @@ Item {
   property var cleared: []
   property int firstRow: 0
   property int lastRow: 0
-  readonly property int stagger: 50
 
   function clearAll() {
     if (clearing)
@@ -27,7 +26,7 @@ Item {
       lastRow = list.count - 1;
     cleared = Notifs.history.slice();
     clearing = true;
-    done.interval = (lastRow - firstRow) * stagger + Theme.base + 20;
+    done.interval = (lastRow - firstRow) * Theme.stagger + Theme.base + 20;
     done.restart();
   }
 
@@ -52,7 +51,7 @@ Item {
   }
 
   Rectangle {
-    // leaves with the last notification instead of vanishing
+    // clear all
     opacity: Notifs.history.length > 0 ? 1 : 0
     scale: 0.9 + 0.1 * opacity
     visible: opacity > 0
@@ -101,7 +100,7 @@ Item {
 
   // expanded groups, by key
   property var expanded: ({})
-  // a group that drops under 2 forgets it was open, so refilling it starts collapsed
+  // forget open groups under 2
   Connections {
     target: Notifs
     function onGroupsChanged() {
@@ -118,19 +117,18 @@ Item {
     e[key] = !e[key];
     expanded = e;
     resizing = true;
-    settle.interval = Theme.base + 50 + (Notifs.group(key)?.items.length ?? 1) * cascade;
+    settle.interval = Theme.base + 50 + (Notifs.group(key)?.items.length ?? 1) * Theme.cascade;
     settle.restart();
   }
 
-  // a group opening or closing animates the list itself: the island follows it as is
+  // group resizing
   property bool resizing: false
-  readonly property int cascade: 40
   Timer {
     id: settle
     onTriggered: root.resizing = false
   }
 
-  // spring at the edges: the rows slide past the end and settle back
+  // edge spring
   property real kick: 0
   SequentialAnimation {
     id: kickAnim
@@ -157,14 +155,14 @@ Item {
     rebound: Transition {
       NumberAnimation { properties: "x,y"; duration: Theme.rebound; easing.type: Easing.OutCubic }
     }
-    // by key, so a group keeps its delegate (and its expanded state) as it changes
+    // by key
     add: Transition {
       NumberAnimation { property: "enter"; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
     }
     displaced: Transition {
       NumberAnimation { properties: "y"; duration: Theme.base; easing.type: Easing.OutCubic }
     }
-    // a group jumping to the top fades in there instead of sliding over the others
+    // jump to top: fade
     move: Transition {
       NumberAnimation { property: "enter"; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
     }
@@ -200,7 +198,7 @@ Item {
       height: col.height
 
       property real out: 0
-      // a new group fades and drops in (ListView add transition)
+      // enter
       property real enter: 1
       opacity: (1 - out) * enter
       transform: [
@@ -222,7 +220,7 @@ Item {
       }
       SequentialAnimation {
         id: clearAnim
-        PauseAnimation { duration: Math.max(0, root.lastRow - row.index) * root.stagger }
+        PauseAnimation { duration: Math.max(0, root.lastRow - row.index) * Theme.stagger }
         NumberAnimation { target: row; property: "out"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
       }
       NumberAnimation { id: backAnim; target: row; property: "out"; to: 0; duration: Theme.base; easing.type: Easing.OutCubic }
@@ -239,7 +237,7 @@ Item {
           Behavior on t { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
           height: 32 * t
           opacity: t
-          // an invisible header would still catch the pointer over the row's title
+          // no pointer while hidden
           visible: t > 0
           clip: true
           transform: Translate { y: -8 * (1 - head.t) }
@@ -310,18 +308,18 @@ Item {
 
         // newest first; only the newest while collapsed
         Repeater {
-          // indices, not a count: existing rows survive a new arrival, so the head can cross-fade
+          // by index
           model: ScriptModel { values: row.items.map((_, i) => i) }
 
           Item {
             id: slot
             required property int index
             readonly property bool shown: index === 0 || row.open
-            // one value drives height, fade, slide and scale; rows cascade in, and out in reverse
+            // row cascade
             property real t: shown ? 1 : 0
             Behavior on t {
               SequentialAnimation {
-                PauseAnimation { duration: Math.max(0, row.open ? slot.index - 1 : row.items.length - 1 - slot.index) * root.cascade }
+                PauseAnimation { duration: Math.max(0, row.open ? slot.index - 1 : row.items.length - 1 - slot.index) * Theme.cascade }
                 NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
               }
             }
@@ -335,10 +333,10 @@ Item {
               width: parent.width
               n: row.items[slot.index] ?? null
               count: slot.index === 0 && !row.open ? row.items.length : 0
-              // a collapsed group can only be opened; dismiss lives in the open group
+              // collapsed: open only
               closable: count <= 1
               onClicked: count > 1 ? root.toggle(row.modelData) : Notifs.invoke(n)
-              // x: slides out to the right like clear all, then dismisses
+              // x: slide out
               property real gone: 0
               property var leaving: null
               function drop() {

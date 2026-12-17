@@ -11,7 +11,7 @@ Item {
     function onCurrentChanged() {
       if (!Notifs.current)
         return;
-      // still fading out: the swap will pick the newest anyway
+      // still fading
       if (swap.running && !swap.swapped)
         return;
       if (root.n && root.opacity > 0.3)
@@ -37,7 +37,7 @@ Item {
     NumberAnimation { target: root; property: "fade"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
   }
 
-  // copy of the shown one, so it survives being dismissed mid fade
+  // shown copy
   property var d: ({ summary: "", body: "", app: "", icon: "", critical: false })
   onNChanged: take()
   function take() {

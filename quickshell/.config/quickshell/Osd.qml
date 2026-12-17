@@ -95,10 +95,7 @@ Singleton {
   function set(v) {
     v = Math.max(0, Math.min(1, v));
     if (kind === "volume") {
-      if (!sink?.audio)
-        return;
-      sink.audio.muted = false;
-      sink.audio.volume = v;
+      Control.setVolume(sink, v);
     } else {
       setBrightness(v);
       show("brightness");
@@ -117,8 +114,7 @@ Singleton {
   }
 
   function toggleMute() {
-    if (sink?.audio)
-      sink.audio.muted = !sink.audio.muted;
+    Control.toggleMute(sink);
   }
 
   property bool ready: false

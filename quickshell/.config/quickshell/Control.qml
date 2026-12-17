@@ -56,7 +56,7 @@ Singleton {
     command: ["wlsunset", "-T", "4001", "-t", "4000"]
   }
 
-  // screenshot: after the island closes, so it isn't in the shot
+  // screenshot, after the island closes
   function screenshot() {
     close();
     shot.restart();
@@ -99,6 +99,18 @@ Singleton {
   readonly property PwNode sink: Pipewire.defaultAudioSink
   readonly property PwNode source: Pipewire.defaultAudioSource
   PwObjectTracker { objects: [root.sink, root.source] }
+  // volume
+  function setVolume(node, v) {
+    if (!node?.audio)
+      return;
+    node.audio.muted = false;
+    node.audio.volume = v;
+  }
+  function toggleMute(node) {
+    if (node?.audio)
+      node.audio.muted = !node.audio.muted;
+  }
+
   function nodeName(n) { return n ? (n.nickname || n.description || n.name) : "None"; }
 
   // battery

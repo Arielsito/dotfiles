@@ -7,7 +7,7 @@ import Quickshell.Services.Notifications
 Singleton {
   id: root
 
-  // burst: from the island opening until it closes, oldest first
+  // burst, oldest first
   property var burst: []
   property var current: null
   readonly property bool active: current !== null
@@ -20,7 +20,7 @@ Singleton {
   readonly property var history: server.trackedNotifications.values.slice().reverse()
   property var times: ({})
 
-  // groups for the history: newest first, items newest first
+  // groups, newest first
   property var groupOf: ({})
   property var lastGroup: ({})
   property int groupCount: 0
@@ -38,7 +38,7 @@ Singleton {
     return groups.find(g => g.key === key) ?? null;
   }
 
-  // before tracking, so the history sees the group right away
+  // group before tracking
   function assign(n) {
     const now = Date.now();
     times[n.id] = now;
@@ -50,7 +50,7 @@ Singleton {
   }
   readonly property bool open: Shell.mode === "history"
 
-  // focus: only critical ones show, the rest go straight to the history
+  // focus
   readonly property bool focusMode: saved.focus
   onFocusModeChanged: {
     if (!focusMode)
@@ -64,7 +64,7 @@ Singleton {
     property bool focus: false
   }
 
-  // a mode owns the island: normal ones wait (shown as a dot), critical ones drip below it
+  // held by a mode
   readonly property bool held: Shell.mode === "themes" || Shell.mode === "history" || Shell.mode === "control"
   property var waiting: []
   readonly property bool unseen: held && waiting.length > 0
@@ -192,13 +192,16 @@ Singleton {
       n.dismiss();
   }
 
-  // from the history: open the app, then let the history go
+  // default action
+  function defaultAction(n) {
+    return n?.actions?.find(a => a.identifier === "default") ?? null;
+  }
+
+  // from the history
   function invoke(n) {
     if (!n)
       return;
-    const a = n.actions?.find(a => a.identifier === "default");
-    if (a)
-      a.invoke();
+    defaultAction(n)?.invoke();
     if (!n.resident)
       n.dismiss();
     Shell.close("history");
@@ -208,9 +211,7 @@ Singleton {
     const n = current;
     if (!n)
       return;
-    const a = n.actions?.find(a => a.identifier === "default");
-    if (a)
-      a.invoke();
+    defaultAction(n)?.invoke();
     n.resident ? drop(n) : n.dismiss();
   }
 

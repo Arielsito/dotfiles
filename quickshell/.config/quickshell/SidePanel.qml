@@ -4,7 +4,7 @@ import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
 
-// wifi, bluetooth, output or input list beside the control center
+// control center side list
 Item {
   id: root
   property string kind
@@ -67,7 +67,7 @@ Item {
     text: root.title
     font.pixelSize: 16
   }
-  // count rolls like the workspace drum; "nearby" / "available" need no plural
+  // count
   Row {
     anchors.right: parent.right
     anchors.rightMargin: root.pad
@@ -90,18 +90,17 @@ Item {
     }
   }
 
-  // rows cascade in each time the list shows up, as in the history
-  readonly property int cascade: 40
+  // cascade
   readonly property bool live: opacity > 0 && Control.panel === kind
   property real wave: 1
-  onLiveChanged: if (live) waveAnim.restart()
+  onLiveChanged: live ? waveAnim.restart() : waveAnim.stop()
   NumberAnimation {
     id: waveAnim
     target: root
     property: "wave"
     from: 0
     to: 1
-    duration: Theme.base + 8 * root.cascade
+    duration: Theme.base + 8 * Theme.cascade
   }
 
   // spring at the edges, as in the history
@@ -135,7 +134,7 @@ Item {
       NumberAnimation { properties: "y"; duration: Theme.base; easing.type: Easing.OutCubic }
     }
 
-    // by object, so rescans move rows instead of rebuilding them
+    // by object
     model: ScriptModel { values: root.items }
 
     Translate {
@@ -170,7 +169,7 @@ Item {
       Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
       required property int index
-      readonly property real lin: Math.max(0, Math.min(1, (root.wave * (Theme.base + 8 * root.cascade) - Math.min(index, 8) * root.cascade) / Theme.base))
+      readonly property real lin: Math.max(0, Math.min(1, (root.wave * (Theme.base + 8 * Theme.cascade) - Math.min(index, 8) * Theme.cascade) / Theme.base))
       // a row found later (scan) drops in on its own
       property real born: 1
       NumberAnimation on born { id: bornAnim; running: false; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }

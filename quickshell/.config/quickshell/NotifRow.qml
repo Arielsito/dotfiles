@@ -1,13 +1,13 @@
 import QtQuick
 
-// one notification in the history: icon, title + body, time (x on hover)
+// history row
 Item {
   id: root
   property var n
-  // size of the collapsed group it heads (0 = not a group)
+  // group size, 0 = none
   property int count: 0
   property bool closable: true
-  // last real count, so the bubble never shows 0 while it fades out
+  // last count
   property int shownCount: 0
   onCountChanged: if (count > 1) shownCount = count
   Component.onCompleted: {
@@ -17,7 +17,7 @@ Item {
   }
   signal clicked()
   signal closing()
-  // what's on screen; a new n swaps in two halves (old out, new in)
+  // on screen
   property var shown: null
   property real fade: 1
   onNChanged: shown && n && n !== shown ? swap.restart() : shown = n
@@ -33,8 +33,7 @@ Item {
   implicitHeight: Math.max(tile.height, lines.height) + 16
   Behavior on implicitHeight { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
-  // one area for hover and click, so both cover exactly the same row
-  // the x sits on top of the row's area: being over either counts as hovering the row
+  // hover and click
   readonly property bool hovered: hover.containsMouse || xArea.containsMouse
   MouseArea {
     id: hover
@@ -84,7 +83,7 @@ Item {
 
     // group count, in the panel color
     Rectangle {
-      // shows once the group's other rows have folded away, leaves at once
+      // count
       opacity: root.count > 1 ? 1 : 0
       scale: 0.6 + 0.4 * opacity
       visible: opacity > 0
@@ -96,7 +95,7 @@ Item {
       }
       // centered on the icon's top-right corner
       x: parent.width - width / 2
-      // the row clips at its top edge, 1 px above the tile's corner
+      // clip
       y: -height / 2 + 1
       width: Math.max(height, countText.implicitWidth + 8)
       height: 18
@@ -116,7 +115,7 @@ Item {
     }
   }
 
-  // text and time swap together when the group's newest changes
+  // text swap
   Item {
     anchors.fill: parent
     opacity: root.fade
@@ -170,7 +169,7 @@ Item {
   }
 
   Rectangle {
-    // takes the time's place: same right edge, same visual center
+    // x
     anchors.right: parent.right
     anchors.rightMargin: 10
     y: time.y + time.height / 2 - height / 2

@@ -214,7 +214,7 @@ Item {
     }
   }
 
-  // record: ring and dot; the dot becomes a stop square while on
+  // record
   Component {
     id: recordIcon
     Item {

@@ -24,7 +24,7 @@ Item {
     height: parent.height
 
     Repeater {
-      // by count, so delegates survive a switch and their Behaviors run
+      // by count
       model: root.list.length
 
       Rectangle {

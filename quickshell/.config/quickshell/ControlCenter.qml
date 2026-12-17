@@ -19,7 +19,7 @@ Item {
     elide: Text.ElideRight
   }
 
-  // big tile: icon toggles, text opens its panel (later)
+  // big tile
   component BigTile: Rectangle {
     id: big
     property string icon
@@ -284,12 +284,13 @@ Item {
           charging: Osd.plugged
         }
         Label {
+          id: batPercent
           text: Osd.batPercent
           font.pixelSize: 17
           font.features: { "tnum": 1 }
         }
         Label {
-          anchors.baseline: parent.children[1].baseline
+          anchors.baseline: batPercent.baseline
           text: Control.batTime
           color: Theme.muted
           font.weight: Font.Medium
@@ -406,8 +407,8 @@ Item {
       device: Control.nodeName(Control.sink)
       value: Control.sink?.audio?.volume ?? 0
       muted: Control.sink?.audio?.muted ?? false
-      onMoved: v => { if (Control.sink?.audio) { Control.sink.audio.muted = false; Control.sink.audio.volume = v; } }
-      onIconClicked: if (Control.sink?.audio) Control.sink.audio.muted = !Control.sink.audio.muted
+      onMoved: v => Control.setVolume(Control.sink, v)
+      onIconClicked: Control.toggleMute(Control.sink)
     }
 
     SliderRow {
@@ -417,8 +418,8 @@ Item {
       device: Control.nodeName(Control.source)
       value: Control.source?.audio?.volume ?? 0
       muted: Control.source?.audio?.muted ?? false
-      onMoved: v => { if (Control.source?.audio) { Control.source.audio.muted = false; Control.source.audio.volume = v; } }
-      onIconClicked: if (Control.source?.audio) Control.source.audio.muted = !Control.source.audio.muted
+      onMoved: v => Control.setVolume(Control.source, v)
+      onIconClicked: Control.toggleMute(Control.source)
     }
 
     SliderRow {

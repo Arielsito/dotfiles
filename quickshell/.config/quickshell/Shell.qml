@@ -14,7 +14,7 @@ Singleton {
       mode = "none";
       return;
     }
-    // right after start niri may not have named the focused output yet
+    // output
     output = out ?? (Niri.focusedOutput || Quickshell.screens[0]?.name || "");
     mode = m;
     handover.restart();
@@ -25,7 +25,7 @@ Singleton {
       mode = "none";
   }
 
-  // while one layer hands the keyboard to the next, niri refocuses a window for a moment
+  // keyboard handover
   Timer { id: handover; interval: 300 }
 
   Connections {

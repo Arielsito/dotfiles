@@ -44,7 +44,7 @@ Item {
     id: view
     y: 50
     width: parent.width
-    // the bouncing island is wider than this for a moment: no card past the shades
+    // clip
     clip: true
     height: 136
     orientation: ListView.Horizontal

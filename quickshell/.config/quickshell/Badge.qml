@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 
-// "something arrived": accent dot that pulses a few times, then rests with a faint halo
+// new notifications dot
 Item {
   id: root
   property bool lit: false

@@ -14,13 +14,13 @@ PanelWindow {
     right: true
   }
 
-  // the window never follows the animated height: it jumps to the target once and shrinks back when closed
+  // window height: jumps once, shrinks when closed
   implicitHeight: winHeight
   readonly property real idleHeight: Theme.barMargin + osdDrop + 44 + 12
   property real winHeight: idleHeight
   function fitWindow() {
     const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + pad + (dropKind ? dropGap + dropTargetH : 0) + 12;
-    // in 100 px steps, so a height that grows frame by frame (a group opening) resizes it only a few times
+    // 100 px steps
     if (need > winHeight)
       winHeight = Math.ceil(need / 100) * 100;
   }
@@ -46,7 +46,7 @@ PanelWindow {
     precision: SystemClock.Minutes
   }
 
-  // what the island shows: osd, app or themes; kept while it closes
+  // island content
   readonly property bool picking: Themes.open && Themes.output === screen.name
   readonly property bool reading: Notifs.open && Shell.output === screen.name
   readonly property bool controlling: Control.open && Shell.output === screen.name
@@ -100,7 +100,7 @@ PanelWindow {
   }
 
   // one shape, no side pills
-  // shape Behaviors only run while the island is out: a morph always starts from what is on screen
+  // shape: animates only while out
   property real whole: content === "osd" ? 0 : 1
   Behavior on whole {
     enabled: root.split > 0
@@ -153,10 +153,10 @@ PanelWindow {
   readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
-  // room on both sides for the control center's side panel
+  // side panel room
   readonly property real padX: pad + (controlling || sideT > 0 ? sideW + dropGap : 0)
 
-  // side panel: grows out of the control center's side, like the droplet
+  // side panel
   // narrow screens
   readonly property real sideW: Math.round(Math.max(0, Math.min(control.implicitWidth * 2 / 3, (width - control.implicitWidth) / 2 - dropGap - Theme.barMargin)))
   property string sideShown: ""
@@ -165,12 +165,12 @@ PanelWindow {
   readonly property bool sideOut: sideWanted && (Control.panel === "wifi") === sideLeft && sideShown !== ""
   property real sideT: sideOut ? 1 : 0
   Behavior on sideT { NumberAnimation { duration: Theme.base; easing.type: Easing.InOutCubic } }
-  // content once the box is full width, so it's never sliced
+  // content once full width
   property real sideIn: sideOut && sideT > 0.97 ? 1 : 0
   Behavior on sideIn { NumberAnimation { duration: root.sideOut ? Theme.quick : Theme.quick / 2; easing.type: Easing.OutCubic } }
   onSideTChanged: if (sideT === 0) syncSide()
 
-  // the island's pop, timed like it: it starts while the morph still moves, peaks as it lands
+  // side pop
   property real sidePop: 1
   onSideOutChanged: {
     sidePopAnim.stop();
@@ -180,7 +180,6 @@ PanelWindow {
   NumberAnimation { id: sidePopSettle; target: root; property: "sidePop"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
   SequentialAnimation {
     id: sidePopAnim
-    // same shape as the island's pop, scaled to the side's shorter morph
     PauseAnimation { duration: Theme.base * 0.57 }
     NumberAnimation { target: root; property: "sidePop"; to: 1.03; duration: Theme.base * 0.43; easing.type: Easing.OutQuad }
     NumberAnimation { target: root; property: "sidePop"; to: 1; duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2 }
@@ -189,7 +188,7 @@ PanelWindow {
   function syncSide() {
     if (!controlling || !Control.panel || Control.panel === sideShown)
       return;
-    // same side: fade out, swap, fade in; the other side waits until this one is back in
+    // same side: fade, swap
     if (sideT > 0 && (Control.panel === "wifi") === sideLeft)
       sideSwap.restart();
     else if (sideT === 0)
@@ -207,8 +206,7 @@ PanelWindow {
     function onPanelChanged() { root.syncSide(); }
   }
 
-  // droplet: critical notifications and the OSD while a mode owns the island
-  // the history already lists the critical one, so only the picker drips it
+  // droplet: critical and osd during a mode
   readonly property bool critDrop: Notifs.critical && (picking || controlling)
   readonly property string dropKind: !(picking || reading || controlling) ? ""
                                    : Osd.active && (latest === "osd" || !critDrop) ? "osd"
@@ -268,7 +266,7 @@ PanelWindow {
       property vector4d ceiling: Theme.attached ? Qt.vector4d(0, root.pad - root.top - 100, shape.width, 100)
                                                 : Qt.vector4d(0, -10000, 0, 0)
       property real kTop: root.kTop
-      // tucked inside the panel's bottom at drip 0, hanging below it at 1
+      // droplet box
       property vector4d boxD: root.drip > 0 ? Qt.vector4d(drop.x, drop.y, drop.width, drop.height) : Qt.vector4d(0, -10000, 0, 0)
       property real radD: Math.min(drop.height / 2, 28)
       property real kD: 14 * Math.sin(Math.PI * root.drip)
@@ -458,10 +456,10 @@ PanelWindow {
         }
       }
 
-      // new notifications while a mode is open: on the center of the top-right corner's curve
+      // new notifications badge
       Badge {
         readonly property real r: Math.min(parent.height / 2, 28)
-        // a pill's curve center is mid-side: use a fixed inset there
+        // pill: fixed inset
         readonly property real inset: r < parent.height / 2 ? r : 13
         lit: Notifs.unseen && (root.picking || root.reading || root.controlling)
         count: Notifs.waiting.length
@@ -474,7 +472,7 @@ PanelWindow {
     Item {
       id: side
       readonly property real baseW: root.sideW * (0.5 + 0.5 * root.sideT)
-      // the pop follows the motion: out sideways and up/down, never toward the panel
+      // pop: outward and up/down
       width: baseW * root.sidePop
       height: mid.height * (0.6 + 0.4 * root.sideT) * root.sidePop
       x: root.sideLeft ? mid.x - (baseW + root.dropGap) * root.sideT - baseW * (root.sidePop - 1)
@@ -483,7 +481,7 @@ PanelWindow {
       clip: true
       enabled: root.sideT === 1
 
-      // fixed where it ends up: the box uncovers it, nothing moves it
+      // pinned
       SidePanel {
         width: root.sideW
         height: mid.height
