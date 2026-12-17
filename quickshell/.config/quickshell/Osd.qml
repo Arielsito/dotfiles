@@ -13,7 +13,16 @@ Singleton {
   property string kind: "volume" // "volume" | "brightness" | "notice"
   property real brightness: 0 // 0-1
   property bool hasBacklight: false
-  Component.onCompleted: readBrightness(false)
+  Component.onCompleted: {
+    readBrightness(false);
+    readDdc();
+  }
+
+  // external monitors: output -> { bus, value, max }
+  property var ddc: ({})
+  readonly property var ddcHere: ddc[Shell.output] ?? null
+  readonly property bool dimmable: !!ddcHere || (hasBacklight && /^(eDP|LVDS|DSI)/.test(Shell.output))
+  readonly property real screenBrightness: ddcHere ? ddcHere.value : brightness
   property bool hovered: false
 
   readonly property PwNode sink: Pipewire.defaultAudioSink
@@ -107,6 +116,37 @@ Singleton {
     Quickshell.execDetached(["brightnessctl", "-q", "-c", "backlight", "set", Math.round(brightness * 100) + "%"]);
   }
 
+  // focused screen
+  function setScreenBrightness(v) {
+    const d = ddcHere;
+    if (!d)
+      return setBrightness(v);
+    v = Math.max(0, Math.min(1, v));
+    ddc = Object.assign({}, ddc, { [Shell.output]: { bus: d.bus, max: d.max, value: v } });
+    ddcWrites++;
+    ddcWant = ["ddcutil", "--bus", String(d.bus), "--noverify", "setvcp", "10", String(Math.round(v * d.max))];
+    ddcFlush();
+  }
+
+  // one write at a time, latest value wins
+  property var ddcWant: null
+  property int ddcWrites: 0
+  function ddcFlush() {
+    // one ddcutil per bus at a time
+    if (!ddcWant || ddcSet.running || ddcGet.running)
+      return;
+    ddcSet.command = ddcWant;
+    ddcWant = null;
+    ddcSet.running = true;
+  }
+
+  function readDdc() {
+    if (ddcGet.running || ddcSet.running || ddcWant)
+      return;
+    ddcGet.writes = ddcWrites;
+    ddcGet.running = true;
+  }
+
   // keys announce
   function readBrightness(announce) {
     bctl.announce = !!announce;
@@ -157,6 +197,40 @@ Singleton {
           root.show("brightness");
       }
     }
+  }
+
+  Process {
+    id: ddcSet
+    onExited: root.ddcFlush()
+  }
+
+  // "HDMI-A-1 5 VCP 10 C 50 100" per monitor with DDC
+  Process {
+    id: ddcGet
+    property int writes: 0
+    command: ["sh", "-c", "ddcutil detect --brief 2>/dev/null | awk '/^Display/{ok=1; b=\"\"} /^Invalid/{ok=0} /I2C bus/{b=$NF} /DRM[_ ]connector/{c=$NF; sub(/^card[0-9]+-/,\"\",c); if (ok && b) print b, c}' | while read -r b c; do n=${b#/dev/i2c-}; echo \"$c $n $(ddcutil --bus \"$n\" getvcp 10 --brief 2>/dev/null)\"; done"]
+    onExited: root.ddcFlush()
+    stdout: StdioCollector {
+      onStreamFinished: {
+        // a slider write landed meanwhile: keep it
+        if (ddcGet.writes !== root.ddcWrites)
+          return;
+        const map = {};
+        for (const line of text.trim().split("\n")) {
+          const f = line.trim().split(/\s+/);
+          const cur = parseInt(f[5]), max = parseInt(f[6]);
+          if (f[2] === "VCP" && max > 0 && !isNaN(cur))
+            map[f[0]] = { bus: parseInt(f[1]), max: max, value: Math.max(0, Math.min(1, cur / max)) };
+        }
+        root.ddc = map;
+      }
+    }
+  }
+
+  // hotplug
+  Connections {
+    target: Quickshell
+    function onScreensChanged() { root.readDdc(); }
   }
 
   IpcHandler {
