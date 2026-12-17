@@ -356,9 +356,11 @@ PanelWindow {
 
       ThemePicker {
         id: picker
-        anchors.horizontalCenter: parent.horizontalCenter
-        // follows the island so the edge shade moves with the bounce
-        width: parent.width
+        // final size, pinned on screen at whole pixels: the island grows and bounces around it,
+        // nothing in it moves, and the cards' clipped borders stay crisp
+        x: Math.round((shape.parent.width - width) / 2) - shape.x - mid.x
+        y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
+        width: implicitWidth
         height: implicitHeight
         property real shown: root.content === "themes" ? 1 : 0
         Behavior on shown {

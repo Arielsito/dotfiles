@@ -44,6 +44,8 @@ Item {
     id: view
     y: 50
     width: parent.width
+    // the bouncing island is wider than this for a moment: no card past the shades
+    clip: true
     height: 136
     orientation: ListView.Horizontal
     spacing: 10
@@ -52,7 +54,8 @@ Item {
     highlightRangeMode: ListView.StrictlyEnforceRange
     preferredHighlightBegin: (width - root.bigW) / 2
     preferredHighlightEnd: (width + root.bigW) / 2
-    highlightMoveDuration: Theme.base
+    // snaps while hidden, glides while you browse
+    highlightMoveDuration: root.visible ? Theme.base : 0
     interactive: false
 
     delegate: Item {
