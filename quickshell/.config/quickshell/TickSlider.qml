@@ -38,7 +38,7 @@ Item {
       height: 6 + 12 * hill
       y: (root.height - height) / 2
       radius: 1
-      color: root.muted ? (d < 0.5 ? Theme.muted : Theme.dim) : filled ? Theme.accent : Theme.dim
+      color: root.muted ? (d < 0.5 ? Theme.muted : Theme.dim) : d < 0.5 ? Qt.lighter(Theme.accent, 1.3) : filled ? Theme.accent : Theme.dim
       opacity: filled && !root.muted ? 0.7 + 0.3 * hill : 1
     }
   }
