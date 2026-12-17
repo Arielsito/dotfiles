@@ -20,7 +20,15 @@ Item {
   // on screen
   property var shown: null
   property real fade: 1
-  onNChanged: shown && n && n !== shown ? swap.restart() : shown = n
+  // reflow: no swap
+  property bool instant: false
+  onNChanged: {
+    if (shown && n && n !== shown && !instant)
+      return swap.restart();
+    swap.stop();
+    fade = 1;
+    shown = n;
+  }
   SequentialAnimation {
     id: swap
     NumberAnimation { target: root; property: "fade"; to: 0; duration: Theme.fast; easing.type: Easing.InCubic }
@@ -31,7 +39,10 @@ Item {
   readonly property bool critical: Notifs.isCritical(shown)
   readonly property string iconSource: shown ? Notifs.iconFor(shown) : ""
   implicitHeight: Math.max(tile.height, lines.height) + 16
-  Behavior on implicitHeight { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  Behavior on implicitHeight {
+    enabled: !root.instant
+    NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
+  }
 
   // hover and click
   readonly property bool hovered: hover.containsMouse || xArea.containsMouse

@@ -198,6 +198,7 @@ Item {
       height: col.height
 
       property real out: 0
+      property bool reflow: false
       // enter
       property real enter: 1
       opacity: (1 - out) * enter
@@ -324,7 +325,7 @@ Item {
               }
             }
             width: col.width
-            height: card.implicitHeight * t
+            height: card.implicitHeight * t * card.fold
             visible: t > 0
             clip: true
 
@@ -338,12 +339,20 @@ Item {
               onClicked: count > 1 ? root.toggle(row.modelData) : Notifs.invoke(n)
               // x: slide out
               property real gone: 0
+              property real fold: 1
               property var leaving: null
+              instant: row.reflow
               function drop() {
                 const old = leaving;
                 leaving = null;
+                const r = row;
+                r.reflow = true;
                 // later: not while the groups are updating
-                Qt.callLater(() => old?.dismiss());
+                Qt.callLater(() => {
+                  old?.dismiss();
+                  if (r)
+                    r.reflow = false;
+                });
               }
               // reused mid-slide
               onNChanged: {
@@ -353,16 +362,22 @@ Item {
                 }
                 leaving = null;
                 gone = 0;
+                fold = 1;
               }
               onClosing: {
                 if (leaving || !n)
                   return;
                 leaving = n;
+                root.resizing = true;
+                settle.interval = 2 * Theme.base + 100;
+                settle.restart();
                 goneAnim.start();
               }
               SequentialAnimation {
                 id: goneAnim
                 NumberAnimation { target: card; property: "gone"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
+                // fold
+                NumberAnimation { target: card; property: "fold"; to: 0; duration: Theme.base; easing.type: Easing.InOutCubic }
                 ScriptAction { script: card.drop() }
               }
               opacity: slot.t * (1 - gone)
