@@ -19,7 +19,7 @@ PanelWindow {
   readonly property real idleHeight: Theme.barMargin + osdDrop + 44 + 12
   property real winHeight: idleHeight
   function fitWindow() {
-    const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + (dropKind ? dropGap + dropTargetH : 0) + 12;
+    const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + pad + (dropKind ? dropGap + dropTargetH : 0) + 12;
     // in 100 px steps, so a height that grows frame by frame (a group opening) resizes it only a few times
     if (need > winHeight)
       winHeight = Math.ceil(need / 100) * 100;
@@ -110,30 +110,7 @@ PanelWindow {
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
-  // bounce: opening bounces the middle, closing the whole bar; the other one settles instead of jumping
-  property real popIn: 1
-  property real popOut: 1
-  readonly property real grow: popIn - 1
-  onOpenedChanged: {
-    fitWindow();
-    bounce.active = opened ? "popIn" : "popOut";
-    bounce.idle = opened ? "popOut" : "popIn";
-    bounce.peak = opened ? 1.03 : 0.965;
-    bounce.restart();
-  }
-  SequentialAnimation {
-    id: bounce
-    property string active: "popIn"
-    property string idle: "popOut"
-    property real peak: 1
-    ParallelAnimation {
-      PauseAnimation { duration: 170 }
-      NumberAnimation { target: root; property: bounce.idle; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
-      NumberAnimation { target: root; property: bounce.active; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
-    }
-    NumberAnimation { target: root; property: bounce.active; to: bounce.peak; duration: 130; easing.type: Easing.OutQuad }
-    NumberAnimation { target: root; property: bounce.active; to: 1; duration: Theme.drum; easing.type: Easing.OutBack; easing.overshoot: 2 }
-  }
+  onOpenedChanged: fitWindow()
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)
@@ -166,12 +143,10 @@ PanelWindow {
 
   // split morph: the pills detach from the middle
   readonly property real splitSpan: 2 * sideWidth + 16 * split + midWidth
-  readonly property real splitMidX: sideWidth + 8 * split - overlap
   // whole morph: the whole bar becomes the shape
   readonly property real idleSpan: 2 * sideWidth + idleWidth
   readonly property real wholeSpan: idleSpan + (osdWidth - idleSpan) * split
   readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
-  readonly property real midX: splitMidX * (1 - whole)
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: 14 * Math.sin(Math.PI * split)
   readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
@@ -265,10 +240,8 @@ PanelWindow {
     id: shape
     anchors.horizontalCenter: parent.horizontalCenter
     y: root.top - root.pad
-    height: root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0)
+    height: Math.max(root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0), mid.y + mid.height + root.pad)
     width: root.span + 2 * root.padX
-    scale: root.popOut
-    transformOrigin: Item.Top
 
     layer.enabled: true
     layer.effect: MultiEffect {
@@ -306,11 +279,64 @@ PanelWindow {
     // middle
     Item {
       id: mid
-      readonly property real baseW: root.midW
-      x: root.padX + root.midX - baseW * root.grow / 2
-      y: root.pad + root.osdDrop * root.split
-      width: baseW * (1 + root.grow)
-      height: (root.h + (root.osdHeight - root.h) * root.split) * (1 + root.grow)
+      // bounce: one spring per edge
+      readonly property var goal: [-root.midW / 2, root.midW / 2, root.pad + root.osdDrop * root.split,
+                                   root.pad + root.osdDrop * root.split + root.h + (root.osdHeight - root.h) * root.split]
+      property var edge: goal
+      property var vel: [0, 0, 0, 0]
+      property var was: goal
+      property real wasAt: 0
+      Component.onCompleted: {
+        edge = goal.slice();
+        was = goal.slice();
+      }
+      onGoalChanged: {
+        // closed: snap
+        if (root.split === 0 && !springs.running) {
+          edge = goal;
+          was = goal;
+          vel = [0, 0, 0, 0];
+        } else if (!springs.running) {
+          wasAt = Date.now() / 1000;
+          springs.start();
+        }
+      }
+      FrameAnimation {
+        id: springs
+        onTriggered: {
+          const now = Date.now() / 1000;
+          const dt = Math.min(Math.max(now - mid.wasAt, 1 / 240), 1 / 30);
+          const k = Theme.stiffness, c = 2 * Theme.damping * Math.sqrt(k);
+          const g = mid.goal, e = mid.edge.slice(), v = mid.vel.slice();
+          let moving = false;
+          for (let i = 0; i < 4; i++) {
+            // damped against the goal's speed
+            const gv = (g[i] - mid.was[i]) / dt;
+            for (let n = 0; n < 4; n++) {
+              v[i] += (k * (g[i] - e[i]) + c * (gv - v[i])) * dt / 4;
+              e[i] += v[i] * dt / 4;
+            }
+            // group opening: follow directly
+            if ((i === 3 && history.resizing) || (Math.abs(g[i] - e[i]) < 0.05 && Math.abs(v[i]) < 1)) {
+              e[i] = g[i];
+              v[i] = 0;
+            } else {
+              moving = true;
+            }
+          }
+          mid.was = g;
+          mid.wasAt = now;
+          mid.edge = e;
+          mid.vel = v;
+          if (!moving)
+            stop();
+        }
+      }
+      x: shape.width / 2 + edge[0]
+      y: edge[2]
+      width: edge[1] - edge[0]
+      // never thinner than the idle pill
+      height: Math.max(edge[3] - edge[2], root.h)
       clip: true
 
       // only the content under the pointer holds its timer
@@ -342,73 +368,92 @@ PanelWindow {
         font.weight: Font.DemiBold
       }
 
-      OsdContent {
-        id: osd
-        anchors.centerIn: parent
-        property real shown: root.content === "osd" && Osd.kind !== "notice" ? 1 : 0
-        Behavior on shown {
-          enabled: root.split > 0
-          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-        }
-        opacity: shown * root.contentIn
-        visible: opacity > 0
-      }
-
-      ThemePicker {
-        id: picker
-        // final size, pinned on screen at whole pixels: the island grows and bounces around it,
-        // nothing in it moves, and the cards' clipped borders stay crisp
-        x: Math.round((shape.parent.width - width) / 2) - shape.x - mid.x
+      // contents, pinned on screen
+      Item {
+        id: stage
+        x: Math.round(shape.parent.width / 2) - shape.x - mid.x
         y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
-        width: implicitWidth
-        height: implicitHeight
-        property real shown: root.content === "themes" ? 1 : 0
-        Behavior on shown {
-          enabled: root.split > 0
-          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-        }
-        opacity: shown * root.contentIn
-        visible: opacity > 0
-      }
+        height: 44
 
-      NoticeContent {
-        id: notice
-        anchors.centerIn: parent
-        property real shown: root.content === "osd" && Osd.kind === "notice" ? 1 : 0
-        Behavior on shown {
-          enabled: root.split > 0
-          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+        OsdContent {
+          id: osd
+          anchors.centerIn: parent
+          property real shown: root.content === "osd" && Osd.kind !== "notice" ? 1 : 0
+          Behavior on shown {
+            enabled: root.split > 0
+            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+          }
+          opacity: shown * root.contentIn
+          visible: opacity > 0
         }
-        opacity: shown * root.contentIn
-        visible: opacity > 0
-      }
 
-      ControlCenter {
-        id: control
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: implicitWidth
-        height: implicitHeight
-        property real shown: root.content === "control" ? 1 : 0
-        Behavior on shown {
-          enabled: root.split > 0
-          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+        ThemePicker {
+          id: picker
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          property real shown: root.content === "themes" ? 1 : 0
+          Behavior on shown {
+            enabled: root.split > 0
+            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+          }
+          opacity: shown * root.contentIn
+          visible: opacity > 0
         }
-        opacity: shown * root.contentIn
-        visible: opacity > 0
-      }
 
-      HistoryPanel {
-        id: history
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: implicitWidth
-        height: implicitHeight
-        property real shown: root.content === "history" ? 1 : 0
-        Behavior on shown {
-          enabled: root.split > 0
-          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+        NoticeContent {
+          id: notice
+          anchors.centerIn: parent
+          property real shown: root.content === "osd" && Osd.kind === "notice" ? 1 : 0
+          Behavior on shown {
+            enabled: root.split > 0
+            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+          }
+          opacity: shown * root.contentIn
+          visible: opacity > 0
         }
-        opacity: shown * root.contentIn
-        visible: opacity > 0
+
+        ControlCenter {
+          id: control
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          property real shown: root.content === "control" ? 1 : 0
+          Behavior on shown {
+            enabled: root.split > 0
+            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+          }
+          opacity: shown * root.contentIn
+          visible: opacity > 0
+        }
+
+        HistoryPanel {
+          id: history
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          property real shown: root.content === "history" ? 1 : 0
+          Behavior on shown {
+            enabled: root.split > 0
+            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+          }
+          opacity: shown * root.contentIn
+          visible: opacity > 0
+        }
+
+        NotifContent {
+          id: notif
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          property real shown: root.content === "app" ? 1 : 0
+          Behavior on shown {
+            enabled: root.split > 0
+            NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+          }
+          opacity: shown * root.contentIn
+          visible: opacity > 0
+        }
       }
 
       // new notifications while a mode is open: on the center of the top-right corner's curve
@@ -420,20 +465,6 @@ PanelWindow {
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
         y: inset - height / 2
-      }
-
-      NotifContent {
-        id: notif
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: implicitWidth
-        height: parent.height
-        property real shown: root.content === "app" ? 1 : 0
-        Behavior on shown {
-          enabled: root.split > 0
-          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
-        }
-        opacity: shown * root.contentIn
-        visible: opacity > 0
       }
     }
 
@@ -477,27 +508,34 @@ PanelWindow {
         id: dropHover
       }
 
-      NotifContent {
-        id: dropNotif
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: implicitWidth
-        height: parent.height
-        opacity: root.dropShown === "app" ? root.dropIn : 0
-        visible: opacity > 0
-      }
+      Item {
+        id: dropStage
+        x: Math.round(shape.parent.width / 2) - shape.x - drop.x
+        y: root.drip < 1 ? Math.round(shape.y + root.pad + root.osdDrop + root.osdTarget + root.dropGap) - shape.y - drop.y : 0
+        height: root.dropTargetH
 
-      OsdContent {
-        id: dropOsd
-        anchors.centerIn: parent
-        opacity: root.dropShown === "osd" && Osd.kind !== "notice" ? root.dropIn : 0
-        visible: opacity > 0
-      }
+        NotifContent {
+          id: dropNotif
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          opacity: root.dropShown === "app" ? root.dropIn : 0
+          visible: opacity > 0
+        }
 
-      NoticeContent {
-        id: dropNotice
-        anchors.centerIn: parent
-        opacity: root.dropShown === "osd" && Osd.kind === "notice" ? root.dropIn : 0
-        visible: opacity > 0
+        OsdContent {
+          id: dropOsd
+          anchors.centerIn: parent
+          opacity: root.dropShown === "osd" && Osd.kind !== "notice" ? root.dropIn : 0
+          visible: opacity > 0
+        }
+
+        NoticeContent {
+          id: dropNotice
+          anchors.centerIn: parent
+          opacity: root.dropShown === "osd" && Osd.kind === "notice" ? root.dropIn : 0
+          visible: opacity > 0
+        }
       }
     }
 

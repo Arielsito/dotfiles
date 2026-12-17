@@ -52,6 +52,9 @@ Singleton {
   readonly property int drum: 320
   readonly property int pulse: 1600
   readonly property int rebound: 450
+  // island edges
+  readonly property real stiffness: 1600
+  readonly property real damping: 1.4
 
   // history: a notification joins its app's last group if that group got one less than this ago
   readonly property int groupWindow: 3600000
