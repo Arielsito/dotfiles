@@ -105,6 +105,7 @@ binds {
   Mod+W hotkey-overlay-title="Wallpaper" { spawn "qs" "ipc" "call" "themes" "toggle"; }
   Mod+N hotkey-overlay-title="Notification center" { spawn "qs" "ipc" "call" "notifications" "toggle"; }
   Mod+Shift+N hotkey-overlay-title="Focus" { spawn "qs" "ipc" "call" "notifications" "focus"; }
+  Mod+A hotkey-overlay-title="Control Center" { spawn "qs" "ipc" "call" "control" "toggle"; }
 
   Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
 
