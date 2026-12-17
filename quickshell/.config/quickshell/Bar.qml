@@ -157,7 +157,8 @@ PanelWindow {
   readonly property real padX: pad + (controlling || sideT > 0 ? sideW + dropGap : 0)
 
   // side panel: grows out of the control center's side, like the droplet
-  readonly property real sideW: Math.round(control.implicitWidth * 2 / 3)
+  // narrow screens
+  readonly property real sideW: Math.round(Math.max(0, Math.min(control.implicitWidth * 2 / 3, (width - control.implicitWidth) / 2 - dropGap - Theme.barMargin)))
   property string sideShown: ""
   readonly property bool sideLeft: sideShown === "wifi"
   readonly property bool sideWanted: controlling && Control.panel !== ""
