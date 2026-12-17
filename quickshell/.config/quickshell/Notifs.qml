@@ -60,7 +60,7 @@ Singleton {
   }
 
   // a mode owns the island: normal ones wait (shown as a dot), critical ones drip below it
-  readonly property bool held: Shell.mode === "themes" || Shell.mode === "history"
+  readonly property bool held: Shell.mode === "themes" || Shell.mode === "history" || Shell.mode === "control"
   property var waiting: []
   readonly property bool unseen: held && waiting.length > 0
   onHeldChanged: held ? hold() : release()
@@ -209,10 +209,12 @@ Singleton {
     }
   }
 
+  function toggleFocus() { saved.focus = !saved.focus; }
+
   IpcHandler {
     target: "notifications"
     function toggle(): void { Shell.toggle("history"); }
-    function focus(): void { saved.focus = !saved.focus; }
+    function focus(): void { root.toggleFocus(); }
   }
 
   Timer {

@@ -20,7 +20,8 @@ Singleton {
   readonly property real value: kind === "volume" ? (muted ? 0 : volume) : brightness
 
   function show(k) {
-    if (!ready)
+    // the control center has its own sliders
+    if (!ready || Control.open)
       return;
     kind = k;
     active = true;
@@ -103,6 +104,13 @@ Singleton {
       show("brightness");
     }
   }
+
+  function setBrightness(v) {
+    brightness = Math.max(0.01, Math.min(1, v));
+    Quickshell.execDetached(["brightnessctl", "-q", "-c", "backlight", "set", Math.round(brightness * 100) + "%"]);
+  }
+
+  function readBrightness() { bctl.running = true; }
 
   function toggleMute() {
     if (sink?.audio)

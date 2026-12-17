@@ -5,16 +5,17 @@ import Quickshell
 Singleton {
   id: root
 
-  // none, launcher, themes, history (later panels, power)
+  // none, launcher, themes, history, control
   property string mode: "none"
   property string output: ""
 
-  function toggle(m) {
+  function toggle(m, out) {
     if (mode === m) {
       mode = "none";
       return;
     }
-    output = Niri.focusedOutput;
+    // right after start niri may not have named the focused output yet
+    output = out ?? (Niri.focusedOutput || Quickshell.screens[0]?.name || "");
     mode = m;
     handover.restart();
   }

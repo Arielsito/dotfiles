@@ -32,12 +32,13 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
     Region { item: rightCircle }
     Region { item: drop }
+    Region { item: side }
   }
 
   SystemClock {
@@ -48,7 +49,8 @@ PanelWindow {
   // what the island shows: osd, app or themes; kept while it closes
   readonly property bool picking: Themes.open && Themes.output === screen.name
   readonly property bool reading: Notifs.open && Shell.output === screen.name
-  readonly property bool notifying: Notifs.active && !picking && !reading
+  readonly property bool controlling: Control.open && Shell.output === screen.name
+  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling
   property string content: "osd"
   property string latest: "osd"
   function pick() {
@@ -56,6 +58,8 @@ PanelWindow {
       content = "themes";
     else if (reading)
       content = "history";
+    else if (controlling)
+      content = "control";
     else if (notifying && (latest === "app" || !Osd.active))
       content = "app";
     else if (Osd.active)
@@ -70,6 +74,11 @@ PanelWindow {
     pick();
     if (reading)
       history.forceActiveFocus();
+  }
+  onControllingChanged: {
+    pick();
+    if (controlling)
+      control.forceActiveFocus();
   }
   onNotifyingChanged: pick()
   Connections {
@@ -97,7 +106,7 @@ PanelWindow {
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
-  readonly property bool opened: Osd.active || picking || reading || notifying
+  readonly property bool opened: Osd.active || picking || reading || controlling || notifying
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
@@ -123,13 +132,14 @@ PanelWindow {
       NumberAnimation { target: root; property: bounce.active; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
     }
     NumberAnimation { target: root; property: bounce.active; to: bounce.peak; duration: 130; easing.type: Easing.OutQuad }
-    NumberAnimation { target: root; property: bounce.active; to: 1; duration: 320; easing.type: Easing.OutBack; easing.overshoot: 2 }
+    NumberAnimation { target: root; property: bounce.active; to: 1; duration: Theme.drum; easing.type: Easing.OutBack; easing.overshoot: 2 }
   }
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
+                                  : content === "control" ? control.implicitHeight
                                   : content === "app" ? notif.implicitHeight : 44
   property real osdHeight: osdTarget
   Behavior on osdHeight {
@@ -145,6 +155,7 @@ PanelWindow {
   readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
+                        : content === "control" ? control.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * 16
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * 20
   Behavior on osdWidth {
@@ -166,11 +177,63 @@ PanelWindow {
   readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
+  // room on both sides for the control center's side panel
+  readonly property real padX: pad + (controlling || sideT > 0 ? sideW + dropGap : 0)
+
+  // side panel: grows out of the control center's side, like the droplet
+  readonly property real sideW: Math.round(control.implicitWidth * 2 / 3)
+  property string sideShown: ""
+  readonly property bool sideLeft: sideShown === "wifi"
+  readonly property bool sideWanted: controlling && Control.panel !== ""
+  readonly property bool sideOut: sideWanted && (Control.panel === "wifi") === sideLeft && sideShown !== ""
+  property real sideT: sideOut ? 1 : 0
+  Behavior on sideT { NumberAnimation { duration: Theme.base; easing.type: Easing.InOutCubic } }
+  // content once the box is full width, so it's never sliced
+  property real sideIn: sideOut && sideT > 0.97 ? 1 : 0
+  Behavior on sideIn { NumberAnimation { duration: root.sideOut ? Theme.quick : Theme.quick / 2; easing.type: Easing.OutCubic } }
+  onSideTChanged: if (sideT === 0) syncSide()
+
+  // the island's pop, timed like it: it starts while the morph still moves, peaks as it lands
+  property real sidePop: 1
+  onSideOutChanged: {
+    sidePopAnim.stop();
+    sidePopSettle.stop();
+    (sideOut ? sidePopAnim : sidePopSettle).start();
+  }
+  NumberAnimation { id: sidePopSettle; target: root; property: "sidePop"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
+  SequentialAnimation {
+    id: sidePopAnim
+    // same shape as the island's pop, scaled to the side's shorter morph
+    PauseAnimation { duration: Theme.base * 0.57 }
+    NumberAnimation { target: root; property: "sidePop"; to: 1.03; duration: Theme.base * 0.43; easing.type: Easing.OutQuad }
+    NumberAnimation { target: root; property: "sidePop"; to: 1; duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2 }
+  }
+
+  function syncSide() {
+    if (!Control.panel || Control.panel === sideShown)
+      return;
+    // same side: fade out, swap, fade in; the other side waits until this one is back in
+    if (sideT > 0 && (Control.panel === "wifi") === sideLeft)
+      sideSwap.restart();
+    else if (sideT === 0)
+      sideShown = Control.panel;
+  }
+  property real sideFade: 1
+  SequentialAnimation {
+    id: sideSwap
+    NumberAnimation { target: root; property: "sideFade"; to: 0; duration: Theme.fast; easing.type: Easing.InCubic }
+    ScriptAction { script: root.sideShown = Control.panel || root.sideShown }
+    NumberAnimation { target: root; property: "sideFade"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
+  }
+  Connections {
+    target: Control
+    function onPanelChanged() { root.syncSide(); }
+  }
 
   // droplet: critical notifications and the OSD while a mode owns the island
   // the history already lists the critical one, so only the picker drips it
-  readonly property bool critDrop: Notifs.critical && picking
-  readonly property string dropKind: !(picking || reading) ? ""
+  readonly property bool critDrop: Notifs.critical && (picking || controlling)
+  readonly property string dropKind: !(picking || reading || controlling) ? ""
                                    : Osd.active && (latest === "osd" || !critDrop) ? "osd"
                                    : critDrop ? "app" : ""
   readonly property bool dropping: dropKind !== ""
@@ -203,7 +266,7 @@ PanelWindow {
     anchors.horizontalCenter: parent.horizontalCenter
     y: root.top - root.pad
     height: root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0)
-    width: root.span + 2 * root.pad
+    width: root.span + 2 * root.padX
     scale: root.popOut
     transformOrigin: Item.Top
 
@@ -235,13 +298,16 @@ PanelWindow {
       property real radD: Math.min(drop.height / 2, 28)
       property real kD: 14 * Math.sin(Math.PI * root.drip)
       property color color: Theme.barBg
+      property vector4d boxE: root.sideT > 0 ? Qt.vector4d(side.x, side.y, side.width, side.height) : Qt.vector4d(0, -10000, 0, 0)
+      property real radE: 28
+      property real kE: 14 * Math.sin(Math.PI * root.sideT)
     }
 
     // middle
     Item {
       id: mid
       readonly property real baseW: root.midW
-      x: root.pad + root.midX - baseW * root.grow / 2
+      x: root.padX + root.midX - baseW * root.grow / 2
       y: root.pad + root.osdDrop * root.split
       width: baseW * (1 + root.grow)
       height: (root.h + (root.osdHeight - root.h) * root.split) * (1 + root.grow)
@@ -254,11 +320,13 @@ PanelWindow {
       Binding {
         target: Osd
         property: "hovered"
+        when: midHover.hovered || dropHover.hovered
         value: (midHover.hovered && root.content === "osd") || (dropHover.hovered && root.dropShown === "osd")
       }
       Binding {
         target: Notifs
         property: "hovered"
+        when: midHover.hovered || dropHover.hovered
         value: (midHover.hovered && root.content === "app") || (dropHover.hovered && root.dropShown === "app")
       }
 
@@ -313,6 +381,20 @@ PanelWindow {
         visible: opacity > 0
       }
 
+      ControlCenter {
+        id: control
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: implicitWidth
+        height: implicitHeight
+        property real shown: root.content === "control" ? 1 : 0
+        Behavior on shown {
+          enabled: root.split > 0
+          NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
+        }
+        opacity: shown * root.contentIn
+        visible: opacity > 0
+      }
+
       HistoryPanel {
         id: history
         anchors.horizontalCenter: parent.horizontalCenter
@@ -332,7 +414,7 @@ PanelWindow {
         readonly property real r: Math.min(parent.height / 2, 28)
         // a pill's curve center is mid-side: use a fixed inset there
         readonly property real inset: r < parent.height / 2 ? r : 13
-        lit: Notifs.unseen && (root.picking || root.reading)
+        lit: Notifs.unseen && (root.picking || root.reading || root.controlling)
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
         y: inset - height / 2
@@ -349,6 +431,32 @@ PanelWindow {
           NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic }
         }
         opacity: shown * root.contentIn
+        visible: opacity > 0
+      }
+    }
+
+    // side panel
+    Item {
+      id: side
+      readonly property real baseW: root.sideW * (0.5 + 0.5 * root.sideT)
+      // the pop follows the motion: out sideways and up/down, never toward the panel
+      width: baseW * root.sidePop
+      height: mid.height * (0.6 + 0.4 * root.sideT) * root.sidePop
+      x: root.sideLeft ? mid.x - (baseW + root.dropGap) * root.sideT - baseW * (root.sidePop - 1)
+                       : mid.x + mid.width - baseW + (baseW + root.dropGap) * root.sideT
+      y: mid.y + (mid.height - height) / 2
+      clip: true
+      enabled: root.sideT === 1
+
+      // fixed where it ends up: the box uncovers it, nothing moves it
+      SidePanel {
+        width: root.sideW
+        height: mid.height
+        x: Math.round(root.sideLeft ? mid.x - root.sideW - root.dropGap : mid.x + mid.width + root.dropGap) - side.x
+        y: mid.y - side.y
+        kind: root.sideShown
+        opacity: root.sideIn * root.sideFade
+        onAskingChanged: if (!asking && root.controlling) control.forceActiveFocus()
         visible: opacity > 0
       }
     }
@@ -391,10 +499,15 @@ PanelWindow {
       }
     }
 
+    IdleInhibitor {
+      window: root
+      enabled: Control.awake
+    }
+
     // left circle
     Item {
       id: leftCircle
-      x: root.pad + 12 * root.tuck
+      x: root.padX + 12 * root.tuck
       y: root.pad + root.h / 2 * root.tuck
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
@@ -426,7 +539,7 @@ PanelWindow {
     // right piece
     Item {
       id: rightCircle
-      x: shape.width - root.pad - width - 12 * root.tuck
+      x: shape.width - root.padX - width - 12 * root.tuck
       y: root.pad + root.h / 2 * root.tuck
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
@@ -436,6 +549,12 @@ PanelWindow {
         id: statusArea
         opacity: Math.pow(1 - root.tuck, 3)
         anchors.centerIn: parent
+      }
+
+      MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Shell.toggle("control", root.screen.name)
       }
     }
   }

@@ -20,6 +20,9 @@ layout(std140, binding = 0) uniform buf {
     float radD;
     float kD;
     vec4 color;
+    vec4 boxE;
+    float radE;
+    float kE;
 };
 
 float roundBox(vec2 p, vec4 r, float rad) {
@@ -41,6 +44,8 @@ void main() {
     d = smin(d, roundBox(p, ceiling, 0.0), kTop);
     // droplet below the panel
     d = smin(d, roundBox(p, boxD, radD), kD);
+    // side panel
+    d = smin(d, roundBox(p, boxE, radE), kE);
     float alpha = clamp(0.5 - d, 0.0, 1.0);
     fragColor = color * alpha * qt_Opacity;
 }

@@ -1,0 +1,128 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Bluetooth
+import Quickshell.Networking
+import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
+
+Singleton {
+  id: root
+
+  readonly property bool open: Shell.mode === "control"
+  onOpenChanged: {
+    panel = "";
+    if (!open)
+      return;
+    Osd.readBrightness();
+  }
+  function toggle() { Shell.toggle("control"); }
+  function close() { Shell.close("control"); }
+
+  // side panel: wifi, bluetooth, output, input
+  property string panel: ""
+  function openPanel(p) { panel = panel === p ? "" : p; }
+
+  // wifi
+  readonly property bool wifiOn: Networking.wifiEnabled
+  function toggleWifi() { Networking.wifiEnabled = !Networking.wifiEnabled; }
+
+  // bluetooth
+  readonly property var adapter: Bluetooth.defaultAdapter
+  readonly property bool btOn: adapter?.enabled ?? false
+  readonly property var btDevice: Bluetooth.devices.values.find(d => d.connected) ?? null
+  function toggleBt() { if (adapter) adapter.enabled = !adapter.enabled; }
+
+  // power profile
+  readonly property var profiles: PowerProfiles.hasPerformanceProfile
+    ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
+    : [PowerProfile.PowerSaver, PowerProfile.Balanced]
+  readonly property string profileName: ["Saver", "Balanced", "Performance"][PowerProfiles.profile] ?? "Balanced"
+  readonly property int profileLevel: [0, 1, 2][PowerProfiles.profile] ?? 1
+  function cycleProfile() {
+    const i = profiles.indexOf(PowerProfiles.profile);
+    PowerProfiles.profile = profiles[(i + 1) % profiles.length];
+  }
+
+  // awake: Bar's IdleInhibitor follows this
+  property bool awake: false
+
+  // night light
+  readonly property bool night: nightProc.running
+  function toggleNight() { nightProc.running = !nightProc.running; }
+  Process {
+    id: nightProc
+    command: ["wlsunset", "-T", "4001", "-t", "4000"]
+  }
+
+  // screenshot: after the island closes, so it isn't in the shot
+  function screenshot() {
+    close();
+    shot.restart();
+  }
+  Timer {
+    id: shot
+    interval: Theme.morph + 100
+    onTriggered: Quickshell.execDetached(["niri", "msg", "action", "screenshot"])
+  }
+
+  // record
+  readonly property bool recording: rec.running
+  property int recSeconds: 0
+  readonly property string recTime: Math.floor(recSeconds / 60) + ":" + String(recSeconds % 60).padStart(2, "0")
+  function toggleRecord() {
+    if (rec.running) {
+      rec.signal(2);
+      return;
+    }
+    recSeconds = 0;
+    const out = Shell.output || Niri.focusedOutput;
+    const name = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss") + ".mp4";
+    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; exec wf-recorder ${1:+-o "$1"} -f "$d/$2"', "rec", out, name];
+    rec.running = true;
+  }
+  Process { id: rec }
+  Timer {
+    interval: 1000
+    repeat: true
+    running: rec.running
+    onTriggered: root.recSeconds++
+  }
+
+  function lock() {
+    close();
+    Quickshell.execDetached(["swaylock", "-f", "-c", Theme.barBg.toString().slice(-6)]);
+  }
+
+  // audio
+  readonly property PwNode sink: Pipewire.defaultAudioSink
+  readonly property PwNode source: Pipewire.defaultAudioSource
+  PwObjectTracker { objects: [root.sink, root.source] }
+  function nodeName(n) { return n ? (n.nickname || n.description || n.name) : "None"; }
+
+  // battery
+  readonly property var bat: UPower.displayDevice
+  readonly property bool hasBattery: bat.ready && bat.isLaptopBattery
+  readonly property int batPercent: Math.round(Osd.batLevel * 100)
+  readonly property real batSeconds: UPower.onBattery ? bat.timeToEmpty : bat.timeToFull
+  readonly property string batTime: {
+    if (batSeconds <= 0)
+      return UPower.onBattery ? "" : "Plugged in";
+    const m = Math.round(batSeconds / 60);
+    const t = (m >= 60 ? Math.floor(m / 60) + " h " : "") + (m % 60) + " min";
+    return UPower.onBattery ? t + " left" : t + " to full";
+  }
+
+  IpcHandler {
+    target: "control"
+    function toggle(): void { root.toggle(); }
+    function open(): void { if (!root.open) root.toggle(); }
+    function panel(p: string): void {
+      if (root.open)
+        return root.openPanel(p);
+      root.toggle();
+      root.panel = p;
+    }
+  }
+}

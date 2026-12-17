@@ -5,6 +5,9 @@ Item {
   id: root
   property int signal: -1
   property bool wifiOff: false
+  property color tint: Theme.accent
+  property color unlit: Theme.dim
+  property color cut: Theme.bg
 
   width: 18
   height: 15
@@ -17,21 +20,21 @@ Item {
     preferredRendererType: Shape.CurveRenderer
 
     ShapePath {
-      strokeColor: root.signal > 0 ? Theme.accent : root.wifiOff ? Theme.occupied : Theme.dim
+      strokeColor: root.signal > 0 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
       strokeWidth: 2
       fillColor: "transparent"
       capStyle: ShapePath.RoundCap
       PathAngleArc { centerX: 9; centerY: 13; radiusX: 3.4; radiusY: 3.4; startAngle: -140; sweepAngle: 100 }
     }
     ShapePath {
-      strokeColor: root.signal > 33 ? Theme.accent : root.wifiOff ? Theme.occupied : Theme.dim
+      strokeColor: root.signal > 33 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
       strokeWidth: 2
       fillColor: "transparent"
       capStyle: ShapePath.RoundCap
       PathAngleArc { centerX: 9; centerY: 13; radiusX: 6.4; radiusY: 6.4; startAngle: -140; sweepAngle: 100 }
     }
     ShapePath {
-      strokeColor: root.signal > 66 ? Theme.accent : root.wifiOff ? Theme.occupied : Theme.dim
+      strokeColor: root.signal > 66 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
       strokeWidth: 2
       fillColor: "transparent"
       capStyle: ShapePath.RoundCap
@@ -43,7 +46,7 @@ Item {
     width: 3; height: 3; radius: 1.5
     x: parent.ox - width / 2
     y: parent.oy - height / 2
-    color: root.signal >= 0 ? Theme.accent : root.wifiOff ? Theme.occupied : Theme.dim
+    color: root.signal >= 0 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
   }
 
   Shape {
@@ -52,7 +55,7 @@ Item {
     preferredRendererType: Shape.CurveRenderer
 
     ShapePath {
-      strokeColor: Theme.bg
+      strokeColor: root.cut
       strokeWidth: 3.5
       capStyle: ShapePath.RoundCap
       startX: 4.5; startY: 3
