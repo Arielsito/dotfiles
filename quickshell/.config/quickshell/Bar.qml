@@ -56,6 +56,7 @@ PanelWindow {
     Region { item: rightCircle }
     Region { item: drop }
     Region { item: side }
+    Region { item: topEdge }
   }
 
   SystemClock {
@@ -69,26 +70,10 @@ PanelWindow {
   readonly property bool controlling: Control.open && Shell.output === screen.name
   readonly property bool clocking: Clock.open && Shell.output === screen.name
   readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !clocking
-  // clock: hover peeks, a click pins
-  property bool peeking: false
-  onPeekingChanged: pick()
-  // hover intent
-  Timer { id: peekIn; interval: 60; onTriggered: root.peeking = !root.opened && Shell.mode === "none" }
-  Timer { id: peekOut; interval: Theme.fast; onTriggered: root.peeking = false }
-  function unpeek() {
-    peekIn.stop();
-    peekOut.stop();
-    peeking = false;
-  }
-  Connections {
-    target: Shell
-    function onModeChanged() { if (Shell.mode !== "none") root.unpeek(); }
-  }
-  function pin() {
-    unpeek();
-    if (!clocking)
-      Clock.toggle(screen.name);
-  }
+  // hover grow
+  readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
+  property real grow: barHovered && !opened ? 1 : 0
+  Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   property string content: "osd"
   property string latest: "osd"
   function pick() {
@@ -104,8 +89,6 @@ PanelWindow {
       content = "app";
     else if (Osd.active)
       content = "osd";
-    else if (peeking)
-      content = "clock";
   }
   onPickingChanged: {
     pick();
@@ -154,14 +137,14 @@ PanelWindow {
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
-  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || clocking || peeking
+  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || clocking
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
   onOpenedChanged: fitWindow()
 
-  readonly property real h: Theme.barHeight
-  readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22)
+  readonly property real h: Theme.barHeight + 6 * grow
+  readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22 + 8 * grow)
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -178,7 +161,7 @@ PanelWindow {
   readonly property real contentIn: Math.max(0, (split - 0.6) / 0.4)
   readonly property real tuck: Math.min(1, hide * 2.5)
   readonly property real overlap: (h / 2) * (1 - split)
-  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing
+  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 8 * grow
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
@@ -285,6 +268,15 @@ PanelWindow {
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
 
+  // hover up to the screen's edge (idle only)
+  Item {
+    id: topEdge
+    x: shape.x + leftCircle.x
+    width: rightCircle.x + rightCircle.width - leftCircle.x
+    height: root.opened ? 0 : Math.max(0, shape.y + mid.y)
+    HoverHandler { id: topHover }
+  }
+
   Item {
     id: shape
     anchors.horizontalCenter: parent.horizontalCenter
@@ -389,24 +381,14 @@ PanelWindow {
       clip: true
 
       // only the content under the pointer holds its timer
-      // click the clock: pinned at once
+      // click clock
       TapHandler {
         enabled: !root.opened
-        onTapped: root.pin()
+        onTapped: Clock.toggle(root.screen.name)
       }
       HoverHandler {
         id: midHover
-        onHoveredChanged: {
-          if (hovered) {
-            peekOut.stop();
-            if (!root.opened)
-              peekIn.restart();
-          } else {
-            peekIn.stop();
-            if (root.peeking)
-              peekOut.restart();
-          }
-        }
+        cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor
       }
       Binding {
         target: Osd
@@ -423,8 +405,10 @@ PanelWindow {
 
       Text {
         id: clockText
-        anchors.centerIn: parent
-        opacity: Math.max(0, 1 - 2 * root.split)
+        // pinned on screen
+        x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
+        y: Math.round(shape.y + root.pad + root.h / 2 - height / 2) - shape.y - mid.y
+        opacity: root.content === "clock" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - 2 * root.split)
         text: Qt.formatDateTime(clock.date, "hh:mm")
         color: Theme.fg
         font.family: Theme.font
@@ -489,13 +473,31 @@ PanelWindow {
         TodayPanel {
           id: today
           today: clock.date
+          showTime: false
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
           Fader { id: fade7; on: root.content === "clock" }
           opacity: fade7.v * root.contentIn
           visible: opacity > 0
-          onPinned: root.pin()
+        }
+
+        // growing time
+        Text {
+          id: bigClock
+          readonly property real t: root.content === "clock" || fade7.v > 0 ? root.split : 0
+          visible: t > 0 && opacity > 0
+          opacity: fade7.v
+          scale: 1 + (today.timeSize / Theme.fontSize - 1) * t
+          transformOrigin: Item.TopLeft
+          x: (clockText.x - stage.x) * (1 - t) + (today.x + today.pad) * t
+          y: (clockText.y - stage.y) * (1 - t) + today.pad * t
+          text: Qt.formatDateTime(clock.date, "hh:mm")
+          color: Theme.fg
+          font.family: Theme.font
+          font.features: { "tnum": 1 }
+          font.pixelSize: Theme.fontSize
+          font.weight: Font.DemiBold
         }
 
         NotifContent {
@@ -608,6 +610,8 @@ PanelWindow {
       height: root.h * (1 - root.tuck)
       clip: true
 
+      HoverHandler { id: leftHover }
+
       Workspaces {
         output: root.screen.name
         opacity: Math.pow(1 - root.tuck, 3)
@@ -639,6 +643,8 @@ PanelWindow {
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
       clip: true
+
+      HoverHandler { id: statusHover }
 
       StatusSplit {
         id: statusArea

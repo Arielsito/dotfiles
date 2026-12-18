@@ -7,15 +7,15 @@ Item {
   readonly property int pad: 22
   implicitWidth: 300
   implicitHeight: col.implicitHeight + 2 * pad
-  signal pinned()
 
   focus: true
   Keys.onEscapePressed: Clock.close()
 
   property date today
+  // bar draws time
+  property bool showTime: true
+  readonly property int timeSize: 40
 
-  // any click pins it
-  TapHandler { onTapped: root.pinned() }
 
   Column {
     id: col
@@ -29,10 +29,11 @@ Item {
       spacing: 2
       Text {
         text: Qt.formatDateTime(root.today, "hh:mm")
+        opacity: root.showTime ? 1 : 0
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
-        font.pixelSize: 40
+        font.pixelSize: root.timeSize
         font.weight: Font.DemiBold
       }
       Text {
