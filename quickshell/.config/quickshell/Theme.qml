@@ -29,6 +29,7 @@ Singleton {
   readonly property color accentDim: c.accentDim ?? "#3d6352"
   readonly property color dim: c.dim ?? "#2b2d33"
   readonly property color hover: Qt.alpha(fg, 0.06)
+  readonly property color rec: "#ff453a"
   readonly property color danger: c.danger ?? "#e06c75"
   readonly property color red: c.red ?? "#f07c7c"
   readonly property color yellow: c.yellow ?? "#ecc86a"

@@ -408,13 +408,27 @@ PanelWindow {
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(shape.y + root.pad + root.h / 2 - height / 2) - shape.y - mid.y
-        opacity: root.content === "clock" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
-        text: Qt.formatDateTime(clock.date, "hh:mm")
+        opacity: root.content === "clock" && !Control.recording ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
+        // rec
+        text: Control.recording ? Control.recTime : Qt.formatDateTime(clock.date, "hh:mm")
+        leftPadding: Control.recording ? 14 : 0
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
         font.pixelSize: Theme.fontSize
         font.weight: Font.DemiBold
+        Rectangle {
+          visible: Control.recording
+          y: Math.round((parent.height - height) / 2)
+          width: 8; height: 8; radius: 4
+          color: Theme.rec
+          SequentialAnimation on opacity {
+            running: Control.recording && clockText.opacity > 0
+            loops: Animation.Infinite
+            NumberAnimation { from: 1; to: 0.45; duration: Theme.pulse / 2; easing.type: Easing.InOutSine }
+            NumberAnimation { to: 1; duration: Theme.pulse / 2; easing.type: Easing.InOutSine }
+          }
+        }
       }
 
       // contents, pinned on screen
@@ -477,7 +491,7 @@ PanelWindow {
         TodayPanel {
           id: today
           today: clock.date
-          showTime: false
+          showTime: Control.recording
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
@@ -489,7 +503,7 @@ PanelWindow {
         // growing time
         Text {
           id: bigClock
-          readonly property real t: root.content === "clock" || fade7.v > 0 ? root.split : 0
+          readonly property real t: (root.content === "clock" || fade7.v > 0) && !Control.recording ? root.split : 0
           visible: t > 0 && opacity > 0
           opacity: fade7.v
           scale: 1 + (today.timeSize / Theme.fontSize - 1) * t
