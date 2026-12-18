@@ -15,7 +15,6 @@ Row {
 
   readonly property PwNode mic: Pipewire.defaultAudioSource
   readonly property bool micMuted: mic?.audio?.muted ?? false
-  readonly property bool sharing: Niri.casts > 0
   PwObjectTracker { objects: [root.mic] }
 
   readonly property bool hasBattery: Osd.hasBattery
@@ -23,36 +22,6 @@ Row {
   readonly property bool charging: Osd.plugged
   property bool hideBattery: false
   readonly property alias battery: bat
-
-  // screen sharing
-  Reveal {
-    anchors.verticalCenter: parent.verticalCenter
-    shown: root.sharing
-    full: 16
-    Item {
-      anchors.verticalCenter: parent.verticalCenter
-      width: 16
-      height: 14
-      Rectangle { x: 0.5; y: 0.5; width: 15; height: 10.5; radius: 2.2; color: Theme.danger }
-      Rectangle { x: 5; y: 12.2; width: 6; height: 1.8; radius: 0.9; color: Theme.danger }
-      Shape {
-        anchors.fill: parent
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-          strokeColor: Theme.bg
-          strokeWidth: 1.6
-          fillColor: "transparent"
-          capStyle: ShapePath.RoundCap
-          joinStyle: ShapePath.RoundJoin
-          startX: 8; startY: 8.4
-          PathLine { x: 8; y: 3.2 }
-          PathMove { x: 5.6; y: 5.5 }
-          PathLine { x: 8; y: 3.1 }
-          PathLine { x: 10.4; y: 5.5 }
-        }
-      }
-    }
-  }
 
   // mic muted
   Reveal {

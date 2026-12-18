@@ -430,7 +430,7 @@ Item {
         icon: "record"
         title: Control.recording ? Control.recTime : "Record"
         on: Control.recording
-        tint: Theme.red
+        tint: Theme.rec
         onClicked: Control.toggleRecord()
       }
     }

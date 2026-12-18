@@ -5,6 +5,7 @@ Item {
   property bool shown: false
   property real full: 16 // content width
   property real gap: 9
+  property bool gapFirst: false
   default property alias content: holder.data
 
   property real t: shown ? 1 : 0
@@ -17,6 +18,7 @@ Item {
 
   Item {
     id: holder
+    x: r.gapFirst ? r.gap : 0
     width: r.full
     height: r.height
     opacity: r.t

@@ -50,7 +50,7 @@ Singleton {
       const w = ev.WindowOpenedOrChanged.window;
       windows = Object.assign({}, windows, { [w.id]: w.workspace_id });
     } else if (ev.CastsChanged) {
-      casts = ev.CastsChanged.casts.length;
+      casts = ev.CastsChanged.casts.filter(c => c.kind !== "WlrScreencopy").length;
     } else if (Object.keys(ev)[0].startsWith("Cast")) {
       castsQuery.running = true;
     } else if (ev.WindowClosed) {
@@ -82,7 +82,7 @@ Singleton {
     stdout: StdioCollector {
       onStreamFinished: {
         try {
-          root.casts = JSON.parse(text).length;
+          root.casts = JSON.parse(text).filter(c => c.kind !== "WlrScreencopy").length;
         } catch (e) {}
       }
     }

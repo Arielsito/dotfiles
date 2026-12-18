@@ -144,7 +144,7 @@ PanelWindow {
   onOpenedChanged: fitWindow()
 
   readonly property real h: Theme.barHeight + 6 * grow
-  readonly property real sideWidth: Math.max(h, statusArea.implicitWidth + 22 + 8 * grow)
+  readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22 + 8 * grow)
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -642,10 +642,26 @@ PanelWindow {
 
       HoverHandler { id: leftHover }
 
-      Workspaces {
-        output: root.screen.name
+      Row {
+        id: leftArea
         opacity: Math.pow(1 - root.tuck, 3)
-        anchors.centerIn: parent
+        // pinned on screen
+        x: Math.round(shape.x + leftCircle.x + (leftCircle.width - width) / 2) - shape.x - leftCircle.x
+        y: Math.round(shape.y + leftCircle.y + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
+
+        Workspaces {
+          anchors.verticalCenter: parent.verticalCenter
+          output: root.screen.name
+        }
+
+        // screen sharing
+        Reveal {
+          anchors.verticalCenter: parent.verticalCenter
+          shown: Niri.casts > 0
+          full: 16
+          gapFirst: true
+          ShareIcon { anchors.verticalCenter: parent.verticalCenter }
+        }
       }
 
       WheelHandler {
