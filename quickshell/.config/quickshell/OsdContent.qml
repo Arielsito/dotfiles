@@ -14,9 +14,12 @@ Row {
     height: 18
     anchors.verticalCenter: parent.verticalCenter
 
+    Hover { anchors.margins: -6; radius: 15; on: muteArea.containsMouse }
     MouseArea {
+      id: muteArea
       anchors.fill: parent
       anchors.margins: -6
+      hoverEnabled: true
       enabled: Osd.kind === "volume"
       cursorShape: Qt.PointingHandCursor
       onClicked: Osd.toggleMute()

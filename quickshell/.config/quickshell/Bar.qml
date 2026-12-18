@@ -408,7 +408,7 @@ PanelWindow {
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(shape.y + root.pad + root.h / 2 - height / 2) - shape.y - mid.y
-        opacity: root.content === "clock" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - 2 * root.split)
+        opacity: root.content === "clock" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
         text: Qt.formatDateTime(clock.date, "hh:mm")
         color: Theme.fg
         font.family: Theme.font
@@ -452,6 +452,10 @@ PanelWindow {
 
         ControlCenter {
           id: control
+          showBattery: false
+          // battery labels
+          Fader { id: landed; on: bigBat.t >= 0.99 }
+          batIn: bigBat.t >= 0.99 ? landed.v : 0
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
@@ -490,14 +494,26 @@ PanelWindow {
           opacity: fade7.v
           scale: 1 + (today.timeSize / Theme.fontSize - 1) * t
           transformOrigin: Item.TopLeft
-          x: (clockText.x - stage.x) * (1 - t) + (today.x + today.pad) * t
-          y: (clockText.y - stage.y) * (1 - t) + today.pad * t
+          x: (clockText.x - stage.x) * (1 - t) + (today.x + today.timeX) * t
+          y: (clockText.y - stage.y) * (1 - t) + (today.y + today.timeY) * t
           text: Qt.formatDateTime(clock.date, "hh:mm")
           color: Theme.fg
           font.family: Theme.font
           font.features: { "tnum": 1 }
           font.pixelSize: Theme.fontSize
           font.weight: Font.DemiBold
+        }
+
+        // flying battery
+        BatteryIcon {
+          id: bigBat
+          readonly property real t: root.content === "control" || fade4.v > 0 ? root.split : 0
+          visible: Osd.hasBattery && t > 0 && opacity > 0
+          opacity: fade4.v
+          level: Osd.batLevel
+          charging: Osd.plugged
+          x: (rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (control.x + control.batX) * t
+          y: (rightCircle.y + statusArea.y + statusArea.battery.y - mid.y - stage.y) * (1 - t) + (control.y + control.batY) * t
         }
 
         NotifContent {
@@ -648,6 +664,7 @@ PanelWindow {
 
       StatusSplit {
         id: statusArea
+        hideBattery: bigBat.visible
         opacity: Math.pow(1 - root.tuck, 3)
         anchors.centerIn: parent
       }

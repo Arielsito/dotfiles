@@ -73,7 +73,7 @@ Item {
         height: Math.round(width * 9 / 16)
         radius: card.isCurrent ? 14 : 11
         color: Theme.dim
-        opacity: card.isCurrent ? 1 : 0.55
+        opacity: card.isCurrent ? 1 : cardArea.containsMouse ? 0.75 : 0.55
         border.width: card.isCurrent ? 2 : 1
         border.color: card.isCurrent ? Theme.accent : Qt.alpha(Theme.fg, 0.08)
         Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
@@ -87,7 +87,10 @@ Item {
         }
 
         MouseArea {
+          id: cardArea
           anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
           onClicked: card.isCurrent ? Themes.apply() : Themes.selected = card.index
         }
       }

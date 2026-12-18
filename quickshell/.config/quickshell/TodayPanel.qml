@@ -15,7 +15,22 @@ Item {
   // bar draws time
   property bool showTime: true
   readonly property int timeSize: 40
+  readonly property real timeX: col.x + head.x
+  readonly property real timeY: col.y + head.y
 
+
+  // time + date: back to the bar
+  Hover { anchors.fill: headArea; radius: 14; on: headArea.containsMouse }
+  MouseArea {
+    id: headArea
+    x: col.x + head.x - 10
+    y: col.y - 8
+    width: head.width + 20
+    height: head.height + 16
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    onClicked: Clock.close()
+  }
 
   Column {
     id: col
@@ -24,10 +39,12 @@ Item {
     width: root.implicitWidth - 2 * root.pad
     spacing: 18
 
-    Column {
-      width: parent.width
-      spacing: 2
+    Row {
+      id: head
+      anchors.horizontalCenter: parent.horizontalCenter
+      spacing: 10
       Text {
+        id: time
         text: Qt.formatDateTime(root.today, "hh:mm")
         opacity: root.showTime ? 1 : 0
         color: Theme.fg
@@ -37,7 +54,8 @@ Item {
         font.weight: Font.DemiBold
       }
       Text {
-        text: Qt.formatDate(root.today, "dddd, MMMM d")
+        anchors.baseline: time.baseline
+        text: Qt.formatDate(root.today, "ddd, MMM d")
         color: Theme.muted
         font.family: Theme.font
         font.pixelSize: Theme.fontSize

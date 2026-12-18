@@ -270,6 +270,20 @@ Item {
     }
   }
 
+  // power
+  Component {
+    id: powerIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        PathAngleArc { centerX: 9; centerY: 10; radiusX: 6.4; radiusY: 6.4; startAngle: -55; sweepAngle: 290 }
+        PathMove { x: 9; y: 2.2 }
+        PathLine { x: 9; y: 9 }
+      }
+    }
+  }
+
   // microphone, struck through when muted
   Component {
     id: micIcon
@@ -384,6 +398,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
   }
 }

@@ -7,6 +7,11 @@ Item {
   readonly property int gap: 12
   implicitWidth: 460
   implicitHeight: col.implicitHeight + 2 * pad
+  // bar draws the battery
+  property bool showBattery: true
+  property real batIn: 1
+  readonly property real batX: col.x + batRow.x + ccBat.x
+  readonly property real batY: col.y + header.y + batRow.y + ccBat.y
 
   focus: true
   Keys.onEscapePressed: Control.panel ? Control.panel = "" : Control.close()
@@ -36,6 +41,7 @@ Item {
     border.width: on ? 0 : 1
     border.color: Theme.dim
     Behavior on color { ColorAnimation { duration: Theme.fast } }
+    Hover { radius: big.radius; on: bText.containsMouse || iconArea.containsMouse }
 
     Item {
       id: bIcon
@@ -57,8 +63,10 @@ Item {
         }
       }
       MouseArea {
+        id: iconArea
         anchors.fill: parent
         anchors.margins: -10
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: big.toggled()
       }
@@ -159,8 +167,11 @@ Item {
         font.features: { "tnum": 1 }
       }
     }
+    Hover { radius: small.radius; on: sArea.containsMouse }
     MouseArea {
+      id: sArea
       anchors.fill: parent
+      hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
       onClicked: small.clicked()
     }
@@ -175,6 +186,7 @@ Item {
     property real value
     property bool muted
     property string panel
+    property bool iconClickable: panel !== ""
     signal moved(real v)
     signal iconClicked()
     width: parent.width
@@ -189,9 +201,13 @@ Item {
         name: srow.icon
         on: srow.muted
         color: srow.muted ? Theme.muted : Theme.fg
+        Hover { anchors.margins: -6; radius: 15; on: sIconArea.containsMouse }
         MouseArea {
+          id: sIconArea
+          enabled: srow.iconClickable
           anchors.fill: parent
           anchors.margins: -6
+          hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onClicked: srow.iconClicked()
         }
@@ -231,8 +247,11 @@ Item {
             name: "chevron"
             color: Theme.muted
           }
+          Hover { radius: 15; on: chipArea.containsMouse }
           MouseArea {
+            id: chipArea
             anchors.fill: parent
+            hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: Control.openPanel(srow.panel)
           }
@@ -272,19 +291,36 @@ Item {
 
     // header
     Item {
+      id: header
       width: parent.width
       height: 34
+      // battery: back to the bar
+      Hover { anchors.fill: batRow; anchors.margins: -8; radius: 12; on: batArea.containsMouse }
+      MouseArea {
+        id: batArea
+        visible: batRow.visible
+        anchors.fill: batRow
+        anchors.margins: -8
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Shell.close("control")
+      }
       Row {
+        id: batRow
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
         visible: Osd.hasBattery
         BatteryIcon {
+          id: ccBat
+          // bar draws it
+          opacity: root.showBattery ? 1 : 0
           anchors.verticalCenter: parent.verticalCenter
           level: Osd.batLevel
           charging: Osd.plugged
         }
         Label {
           id: batPercent
+          opacity: root.batIn
           text: Osd.batPercent
           font.pixelSize: 17
           font.features: { "tnum": 1 }
@@ -292,28 +328,29 @@ Item {
         Label {
           anchors.baseline: batPercent.baseline
           text: Control.batTime
+          opacity: root.batIn
           color: Theme.muted
           font.weight: Font.Medium
           font.pixelSize: Theme.fontSize
         }
       }
-      // lock steps aside for the new-notification dot
+      // power
       Rectangle {
         anchors.right: parent.right
         anchors.rightMargin: Notifs.unseen ? 26 : 0
         Behavior on anchors.rightMargin { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
         width: 34; height: 34; radius: 17
-        color: lockArea.containsMouse ? Qt.alpha(Theme.fg, 0.08) : "transparent"
+        color: "transparent"
         border.width: 1
         border.color: Theme.dim
-        Behavior on color { ColorAnimation { duration: Theme.fast } }
-        Glyph { anchors.centerIn: parent; name: "lock" }
+        Hover { radius: 17; on: powerArea.containsMouse }
+        Glyph { anchors.centerIn: parent; name: "power" }
+        // power menu, later
         MouseArea {
-          id: lockArea
+          id: powerArea
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: Control.lock()
         }
       }
     }

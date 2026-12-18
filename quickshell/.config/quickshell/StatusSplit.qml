@@ -21,6 +21,8 @@ Row {
   readonly property bool hasBattery: Osd.hasBattery
   readonly property real level: Osd.batLevel
   readonly property bool charging: Osd.plugged
+  property bool hideBattery: false
+  readonly property alias battery: bat
 
   // screen sharing
   Reveal {
@@ -154,6 +156,8 @@ Row {
 
   // battery
   BatteryIcon {
+    id: bat
+    opacity: root.hideBattery ? 0 : 1
     visible: root.hasBattery
     anchors.verticalCenter: parent.verticalCenter
     level: root.level
