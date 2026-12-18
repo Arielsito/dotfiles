@@ -666,7 +666,9 @@ PanelWindow {
         id: statusArea
         hideBattery: bigBat.visible
         opacity: Math.pow(1 - root.tuck, 3)
-        anchors.centerIn: parent
+        // pinned on screen
+        x: Math.round(shape.x + rightCircle.x + (rightCircle.width - width) / 2) - shape.x - rightCircle.x
+        y: Math.round(shape.y + rightCircle.y + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
       }
 
       MouseArea {

@@ -10,7 +10,7 @@ Item {
   property real t: shown ? 1 : 0
   Behavior on t { NumberAnimation { duration: Theme.drum; easing.type: Easing.OutCubic } }
 
-  width: (full + gap) * t
+  width: Math.round((full + gap) * t)
   height: 15
   visible: t > 0
   clip: true
