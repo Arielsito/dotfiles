@@ -49,7 +49,7 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading || controlling ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling || clocking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -67,7 +67,28 @@ PanelWindow {
   readonly property bool picking: Themes.open && Themes.output === screen.name
   readonly property bool reading: Notifs.open && Shell.output === screen.name
   readonly property bool controlling: Control.open && Shell.output === screen.name
-  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling
+  readonly property bool clocking: Clock.open && Shell.output === screen.name
+  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !clocking
+  // clock: hover peeks, a click pins
+  property bool peeking: false
+  onPeekingChanged: pick()
+  // hover intent
+  Timer { id: peekIn; interval: 60; onTriggered: root.peeking = !root.opened && Shell.mode === "none" }
+  Timer { id: peekOut; interval: Theme.fast; onTriggered: root.peeking = false }
+  function unpeek() {
+    peekIn.stop();
+    peekOut.stop();
+    peeking = false;
+  }
+  Connections {
+    target: Shell
+    function onModeChanged() { if (Shell.mode !== "none") root.unpeek(); }
+  }
+  function pin() {
+    unpeek();
+    if (!clocking)
+      Clock.toggle(screen.name);
+  }
   property string content: "osd"
   property string latest: "osd"
   function pick() {
@@ -77,10 +98,14 @@ PanelWindow {
       content = "history";
     else if (controlling)
       content = "control";
+    else if (clocking)
+      content = "clock";
     else if (notifying && (latest === "app" || !Osd.active))
       content = "app";
     else if (Osd.active)
       content = "osd";
+    else if (peeking)
+      content = "clock";
   }
   onPickingChanged: {
     pick();
@@ -97,6 +122,11 @@ PanelWindow {
     syncSide();
     if (controlling)
       control.forceActiveFocus();
+  }
+  onClockingChanged: {
+    pick();
+    if (clocking)
+      today.forceActiveFocus();
   }
   onNotifyingChanged: pick()
   Connections {
@@ -124,7 +154,7 @@ PanelWindow {
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
-  readonly property bool opened: Osd.active || picking || reading || controlling || notifying
+  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || clocking || peeking
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
@@ -135,6 +165,7 @@ PanelWindow {
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
+                                  : content === "clock" ? today.implicitHeight
                                   : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
   Behavior on osdHeight {
@@ -151,6 +182,7 @@ PanelWindow {
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
+                        : content === "clock" ? today.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * appPad
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
   Behavior on osdWidth {
@@ -224,8 +256,8 @@ PanelWindow {
   }
 
   // droplet: critical and osd during a mode
-  readonly property bool critDrop: Notifs.critical && (picking || controlling)
-  readonly property string dropKind: !(picking || reading || controlling) ? ""
+  readonly property bool critDrop: Notifs.critical && (picking || controlling || clocking)
+  readonly property string dropKind: !(picking || reading || controlling || clocking) ? ""
                                    : Osd.active && (latest === "osd" || !critDrop) ? "osd"
                                    : critDrop ? "app" : ""
   readonly property bool dropping: dropKind !== ""
@@ -357,8 +389,24 @@ PanelWindow {
       clip: true
 
       // only the content under the pointer holds its timer
+      // click the clock: pinned at once
+      TapHandler {
+        enabled: !root.opened
+        onTapped: root.pin()
+      }
       HoverHandler {
         id: midHover
+        onHoveredChanged: {
+          if (hovered) {
+            peekOut.stop();
+            if (!root.opened)
+              peekIn.restart();
+          } else {
+            peekIn.stop();
+            if (root.peeking)
+              peekOut.restart();
+          }
+        }
       }
       Binding {
         target: Osd
@@ -438,6 +486,18 @@ PanelWindow {
           visible: opacity > 0
         }
 
+        TodayPanel {
+          id: today
+          today: clock.date
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          Fader { id: fade7; on: root.content === "clock" }
+          opacity: fade7.v * root.contentIn
+          visible: opacity > 0
+          onPinned: root.pin()
+        }
+
         NotifContent {
           id: notif
           anchors.horizontalCenter: parent.horizontalCenter
@@ -454,7 +514,7 @@ PanelWindow {
         readonly property real r: Math.min(parent.height / 2, root.corner)
         // pill: fixed inset
         readonly property real inset: r < parent.height / 2 ? r : 13
-        lit: Notifs.unseen && (root.picking || root.reading || root.controlling)
+        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.clocking)
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
         y: inset - height / 2
@@ -497,8 +557,10 @@ PanelWindow {
       y: midBottom - height + (height + root.dropGap) * root.drip
       clip: true
 
+      // tucked: leave the hover to the clock
       HoverHandler {
         id: dropHover
+        enabled: root.drip > 0
       }
 
       Item {

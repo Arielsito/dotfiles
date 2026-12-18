@@ -65,7 +65,7 @@ Singleton {
   }
 
   // held by a mode
-  readonly property bool held: Shell.mode === "themes" || Shell.mode === "history" || Shell.mode === "control"
+  readonly property bool held: Shell.mode === "themes" || Shell.mode === "history" || Shell.mode === "control" || Shell.mode === "clock"
   property var waiting: []
   readonly property bool unseen: held && waiting.length > 0
   onHeldChanged: held ? hold() : release()

@@ -1,0 +1,109 @@
+import QtQuick
+import QtQuick.Effects
+
+// today: time, date, week
+Item {
+  id: root
+  readonly property int pad: 22
+  implicitWidth: 300
+  implicitHeight: col.implicitHeight + 2 * pad
+  signal pinned()
+
+  focus: true
+  Keys.onEscapePressed: Clock.close()
+
+  property date today
+
+  // any click pins it
+  TapHandler { onTapped: root.pinned() }
+
+  Column {
+    id: col
+    x: root.pad
+    y: root.pad
+    width: root.implicitWidth - 2 * root.pad
+    spacing: 18
+
+    Column {
+      width: parent.width
+      spacing: 2
+      Text {
+        text: Qt.formatDateTime(root.today, "hh:mm")
+        color: Theme.fg
+        font.family: Theme.font
+        font.features: { "tnum": 1 }
+        font.pixelSize: 40
+        font.weight: Font.DemiBold
+      }
+      Text {
+        text: Qt.formatDate(root.today, "dddd, MMMM d")
+        color: Theme.muted
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        font.weight: Font.Medium
+      }
+    }
+
+    // week dial
+    Item {
+      id: dial
+      width: parent.width
+      height: 42
+      readonly property int day: Math.floor((root.today.getTime() - root.today.getTimezoneOffset() * 60000) / 86400000)
+      property real pos: day
+      Behavior on pos { NumberAnimation { duration: Theme.drum; easing.type: Easing.OutCubic } }
+      readonly property real step: 38
+
+      Repeater {
+        model: 7
+        Column {
+          id: cell
+          required property int index
+          readonly property int d: Math.round(dial.pos) - 3 + index
+          readonly property real off: d - dial.pos
+          readonly property date date: new Date(d * 86400000)
+          // 1 at the center
+          readonly property real c: Math.max(0, 1 - Math.abs(off))
+          readonly property color tint: Qt.rgba(Theme.muted.r + (Theme.accent.r - Theme.muted.r) * c, Theme.muted.g + (Theme.accent.g - Theme.muted.g) * c, Theme.muted.b + (Theme.accent.b - Theme.muted.b) * c, 1)
+          x: dial.width / 2 + off * dial.step - width / 2
+          width: 40
+          spacing: 4
+          // ±2 days, the next fades in
+          readonly property real far: Math.abs(off)
+          opacity: far <= 2 ? 1 - 0.3 * far : Math.max(0, 0.4 * (2.7 - far) / 0.7)
+          visible: opacity > 0
+          Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            readonly property string name: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][parent.date.getUTCDay()]
+            text: parent.c > 0.5 ? name.toUpperCase() : name.charAt(0)
+            color: parent.tint
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSmall
+            font.weight: Font.DemiBold
+          }
+          Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: parent.date.getUTCDate()
+            color: parent.tint
+            scale: 1 + 0.25 * parent.c
+            transformOrigin: Item.Top
+            font.family: Theme.font
+            font.features: { "tnum": 1 }
+            font.pixelSize: Theme.fontMedium
+            font.weight: parent.c > 0.5 ? Font.Bold : Font.Medium
+            // glow
+            layer.enabled: parent.c > 0 && root.visible
+            layer.effect: MultiEffect {
+              shadowEnabled: true
+              shadowColor: Theme.accent
+              shadowBlur: 1
+              shadowOpacity: cell.c
+              shadowHorizontalOffset: 0
+              shadowVerticalOffset: 0
+            }
+          }
+        }
+      }
+    }
+  }
+}
