@@ -99,6 +99,7 @@ Item {
   function find() {
     searching = true;
     query.text = "";
+    searchBox.sel = 0;
     Weather.matches = [];
     query.forceActiveFocus();
   }
@@ -113,7 +114,7 @@ Item {
     x: root.pad - 10
     y: root.pad - 8
     width: root.side + 20
-    height: cityRow.y + cityRow.height + 16
+    height: (Weather.located ? cityRow.y + cityRow.height : 60) + 16
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: root.find()
@@ -142,6 +143,7 @@ Item {
       }
       Item {
         anchors.verticalCenter: parent.verticalCenter
+        visible: Weather.located
         width: 34; height: 34
         Glyph {
           anchors.centerIn: parent
@@ -165,6 +167,7 @@ Item {
     Item { width: 1; height: 8 }
     Item {
       id: cityRow
+      visible: Weather.located
       width: root.side
       height: city.height
       Label {
@@ -185,7 +188,7 @@ Item {
       }
     }
     Item { width: 1; height: 4 }
-    Rectangle { width: root.side; height: 1; color: Qt.alpha(Theme.dim, 0.55) }
+    Rectangle { visible: Weather.located; width: root.side; height: 1; color: Qt.alpha(Theme.dim, 0.55) }
     Item { width: 1; height: 8 }
     // next days
     Row {
@@ -221,6 +224,7 @@ Item {
 
   // city search
   Column {
+    id: searchBox
     x: root.pad
     y: root.pad
     width: root.side
@@ -236,7 +240,7 @@ Item {
       radius: 18
       color: "transparent"
       border.width: 1
-      border.color: query.activeFocus ? Theme.accent : Theme.dim
+      border.color: Theme.dim
       TextInput {
         id: query
         anchors.fill: parent
@@ -247,15 +251,15 @@ Item {
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         clip: true
+        // default selection
         onTextChanged: {
-          // typing: Enter takes the first city, not Automatic
-          parent.parent.sel = Weather.manual && text.trim().length >= 2 ? 1 : 0;
+          searchBox.sel = Weather.manual && text.trim().length >= 3 ? 1 : 0;
           Weather.search(text);
         }
         Keys.onEscapePressed: root.done()
-        Keys.onUpPressed: parent.parent.sel = Math.max(0, parent.parent.sel - 1)
-        Keys.onDownPressed: parent.parent.sel = Math.min(results.count - 1, parent.parent.sel + 1)
-        Keys.onReturnPressed: results.choose(parent.parent.sel)
+        Keys.onUpPressed: searchBox.sel = Math.max(0, searchBox.sel - 1)
+        Keys.onDownPressed: searchBox.sel = Math.min(Math.max(0, results.count - 1), searchBox.sel + 1)
+        Keys.onReturnPressed: results.choose(searchBox.sel)
         Text {
           visible: !query.text
           anchors.verticalCenter: parent.verticalCenter
@@ -265,7 +269,7 @@ Item {
         }
       }
     }
-    // automatic first when a city was picked by hand
+    // results
     Repeater {
       id: results
       model: (Weather.manual ? [{ auto: true, label: "Automatic" + (Weather.auto?.city ? " · " + Weather.auto.city : "") }] : []).concat(Weather.matches)
@@ -281,7 +285,7 @@ Item {
         required property int index
         width: root.side
         height: 30
-        Hover { anchors.fill: parent; radius: 10; on: pickArea.containsMouse || index === parent.parent.sel }
+        Hover { anchors.fill: parent; radius: 10; on: pickArea.containsMouse || index === searchBox.sel }
         Label {
           x: 12
           width: parent.width - 24

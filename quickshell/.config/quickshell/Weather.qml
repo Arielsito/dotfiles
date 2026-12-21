@@ -78,13 +78,15 @@ Singleton {
     ready = true;
   }
 
+  property int fetchSeq: 0
   function fetch() {
     if (!place)
       return;
+    const n = ++fetchSeq;
     get("https://api.open-meteo.com/v1/forecast?latitude=" + place.lat + "&longitude=" + place.lon
       + "&current=temperature_2m,relative_humidity_2m,weather_code,is_day"
       + "&daily=weather_code,temperature_2m_max,relative_humidity_2m_mean&forecast_days=4&timezone=auto", j => {
-      if (!j?.current)
+      if (n !== fetchSeq || !j?.current)
         return;
       apply(j);
       last = j;
@@ -94,9 +96,11 @@ Singleton {
 
   // approximate city by IP
   function locate() {
+    if (manual)
+      return;
     get("https://ipinfo.io/json", j => {
       const ll = (j?.loc ?? "").split(",");
-      if (ll.length !== 2)
+      if (ll.length !== 2 || isNaN(+ll[0]) || isNaN(+ll[1]))
         return;
       auto = { city: j.city ?? "", lat: +ll[0], lon: +ll[1] };
       autoAt = Date.now();
@@ -109,45 +113,90 @@ Singleton {
   function pick(p) {
     manual = p;
     ready = false;
+    last = null;
     save();
     fetch();
   }
   function useAuto() {
     manual = null;
     ready = false;
+    last = null;
     save();
     auto ? fetch() : locate();
   }
 
-  // city search, top 5
+  // city search: one request per 3-letter prefix, fuzzy ranking on every key
   property var matches: []
-  property int asked: 0
-  function search(q) {
-    const n = ++asked;
-    if (q.trim().length < 2) {
+  property var pool: ({})
+  property string query: ""
+  function plain(t) { return (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  // subsequence match, rewards runs and prefixes; -1 when it doesn't match
+  function fuzzy(q, t) {
+    let i = 0, run = 0, score = 0;
+    for (let k = 0; k < t.length && i < q.length; k++) {
+      if (t[k] === q[i]) {
+        run++;
+        score += run * 2 + (k === i ? 3 : 0);
+        i++;
+      } else {
+        run = 0;
+      }
+    }
+    return i === q.length ? score : -1;
+  }
+  function rank() {
+    const q = plain(query.trim()).replace(/\s+/g, "");
+    const list = pool[q.slice(0, 3)] ?? [];
+    matches = list
+      .map(m => ({ m: m, s: fuzzy(q, plain(m.city).replace(/\s+/g, "")) }))
+      .filter(x => x.s >= 0)
+      .sort((a, b) => b.s - a.s || b.m.pop - a.m.pop)
+      .slice(0, 5)
+      .map(x => x.m);
+  }
+  function search(text) {
+    query = text;
+    const key = plain(text.trim()).replace(/\s+/g, "").slice(0, 3);
+    if (key.length < 3) {
       matches = [];
       return;
     }
-    get("https://geocoding-api.open-meteo.com/v1/search?count=5&name=" + encodeURIComponent(q.trim()), j => {
-      if (n !== asked)
-        return;
-      matches = (j?.results ?? []).map(r => ({
+    if (pool[key]) {
+      rank();
+      return;
+    }
+    get("https://geocoding-api.open-meteo.com/v1/search?count=50&name=" + encodeURIComponent(key), j => {
+      const p = Object.assign({}, pool);
+      p[key] = (j?.results ?? []).map(r => ({
         city: r.name,
         label: [r.name, r.admin1, r.country].filter(x => x).join(", "),
         lat: r.latitude,
-        lon: r.longitude
+        lon: r.longitude,
+        pop: r.population ?? 0
       }));
+      pool = p;
+      rank();
     });
   }
 
   // state
   readonly property string file: Quickshell.env("HOME") + "/.local/state/quickshell/weather.json"
+  // one write at a time, the latest wins
+  property bool dirty: false
   function save() {
-    writer.command = ["sh", "-c", "mkdir -p \"$(dirname \"$0\")\" && printf '%s' \"$1\" > \"$0\"", file,
+    if (writer.running) {
+      dirty = true;
+      return;
+    }
+    dirty = false;
+    writer.command = ["sh", "-c", "mkdir -p \"$(dirname \"$0\")\" && printf '%s' \"$1\" > \"$0.tmp\" && mv -f \"$0.tmp\" \"$0\"", file,
       JSON.stringify({ manual: manual, auto: auto, autoAt: autoAt, last: last })];
     writer.running = true;
   }
-  Process { id: writer }
+  Process {
+    id: writer
+    onExited: if (root.dirty) root.save()
+  }
   FileView {
     path: root.file
     printErrors: false
