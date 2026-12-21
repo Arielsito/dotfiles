@@ -32,9 +32,10 @@ layout {
   shadow {
     on
     softness 20
-    spread 3
-    offset x=0 y=5
-    color "#0007"
+    spread 2
+    offset x=0 y=0
+    color "#000000aa"
+    inactive-color "#000000aa"
   }
 }
 
