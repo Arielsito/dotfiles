@@ -8,7 +8,7 @@ Singleton {
   // none, launcher, themes, history, control, hub, timer
   property string mode: "none"
   property string output: ""
-  // return mode, kept until the next open (back arrows fade out with it)
+  // return mode
   property string back: ""
 
   function toggle(m, out, from) {
