@@ -16,7 +16,7 @@ Item {
     { icon: "snow", name: "Hibernate", cmd: ["systemctl", "hibernate"], hidden: !Control.canHibernate },
     { icon: "logout", name: "Log out", cmd: ["niri", "msg", "action", "quit", "--skip-confirmation"], hold: true },
     { icon: "reboot", name: "Reboot", cmd: ["systemctl", "reboot"], hold: true },
-    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true }
+    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true, danger: true }
   ].filter(a => !a.hidden)
 
   property int sel: -1
@@ -73,6 +73,8 @@ Item {
         required property var modelData
         required property int index
         readonly property bool holding: root.held === index
+        readonly property color tint: modelData.danger ? Theme.rec : Theme.accent
+        readonly property bool lit: area.containsMouse || root.sel === index
         width: root.size
         height: root.size
 
@@ -87,7 +89,7 @@ Item {
           radius: width / 2
           color: "transparent"
           border.width: 1
-          border.color: btn.modelData.hold && (area.containsMouse || root.sel === btn.index) ? Qt.alpha(Theme.rec, 0.6) : Theme.dim
+          border.color: btn.lit ? Qt.alpha(btn.tint, 0.6) : Theme.dim
           Behavior on border.color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
         Hover { radius: root.size / 2; on: area.containsMouse || root.sel === btn.index }
@@ -96,14 +98,15 @@ Item {
           width: parent.width
           height: width
           radius: width / 2
-          color: Theme.rec
+          color: btn.tint
           scale: btn.p
           opacity: btn.p > 0 ? 1 : 0
         }
         Glyph {
           anchors.centerIn: parent
           name: btn.modelData.icon
-          color: btn.p > 0.5 ? Theme.barBg : Theme.fg
+          color: btn.p > 0.5 ? Theme.barBg : btn.lit ? btn.tint : Theme.fg
+          Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
         MouseArea {
           id: area
@@ -121,12 +124,26 @@ Item {
     }
   }
 
+  // caption: fades out, swaps, slides back in
+  readonly property string label: !shown ? "" : shown.hold ? "Hold to " + shown.name.toLowerCase() : shown.name
+  readonly property color labelColor: shown?.danger ? Theme.rec : Theme.accent
+  onLabelChanged: swap.restart()
+  SequentialAnimation {
+    id: swap
+    NumberAnimation { target: caption; property: "opacity"; to: 0; duration: Theme.quick / 2 }
+    ScriptAction { script: { caption.text = root.label || " "; caption.color = root.labelColor; } }
+    ParallelAnimation {
+      NumberAnimation { target: caption; property: "opacity"; to: root.label ? 1 : 0; duration: Theme.quick; easing.type: Easing.OutCubic }
+      NumberAnimation { target: caption; property: "shift"; from: 4; to: 0; duration: Theme.quick; easing.type: Easing.OutCubic }
+    }
+  }
   Text {
     id: caption
+    property real shift: 0
     anchors.horizontalCenter: parent.horizontalCenter
-    y: row.y + root.size + 16
-    text: !root.shown ? " " : root.shown.hold ? "Hold to " + root.shown.name.toLowerCase() : root.shown.name
-    color: root.shown?.hold ? Theme.rec : Theme.muted
+    y: row.y + root.size + 16 + shift
+    text: " "
+    opacity: 0
     font.family: Theme.font
     font.pixelSize: Theme.fontLabel
     font.weight: Font.Medium
