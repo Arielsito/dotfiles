@@ -2,7 +2,6 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
-import Quickshell.Widgets
 
 PanelWindow {
   id: root
@@ -477,7 +476,7 @@ PanelWindow {
         // flying rec dot: pill -> hub time
         Rectangle {
           id: bigDot
-          readonly property real t: Control.recording && fade7.v > 0 ? root.split : 0
+          readonly property real t: Control.recording && (root.content === "hub" || fade7.v > 0) ? root.split : 0
           readonly property real size: 8 + 2 * t
           visible: t > 0 && opacity > 0
           opacity: fade7.v
@@ -734,6 +733,7 @@ PanelWindow {
       Row {
         id: leftArea
         opacity: Math.pow(1 - root.tuck, 3)
+        visible: opacity > 0
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2) - shape.x - leftCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
@@ -741,52 +741,6 @@ PanelWindow {
         Workspaces {
           anchors.verticalCenter: parent.verticalCenter
           output: root.screen.name
-        }
-
-        // music
-        Reveal {
-          anchors.verticalCenter: parent.verticalCenter
-          shown: Cava.playing
-          full: Cava.count * 5 - 2 + 8 + 16
-          gapFirst: true
-          Row {
-            anchors.verticalCenter: parent.verticalCenter
-            spacing: 8
-            Row {
-              anchors.verticalCenter: parent.verticalCenter
-              spacing: 2
-              Repeater {
-                model: Cava.count
-                Rectangle {
-                  required property int index
-                  property real level: Cava.levels[index] ?? 0
-                  Behavior on level { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
-                  anchors.verticalCenter: parent.verticalCenter
-                  width: 3
-                  radius: 1.5
-                  // even heights stay centered on whole pixels
-                  height: 4 + 2 * Math.round(4 * level)
-                  color: Cava.tint
-                  Behavior on color { ColorAnimation { duration: Theme.base } }
-                }
-              }
-            }
-            // cover
-            ClippingRectangle {
-              anchors.verticalCenter: parent.verticalCenter
-              width: 16
-              height: 16
-              radius: 4
-              color: Theme.dim
-              Image {
-                anchors.fill: parent
-                source: Cava.art
-                sourceSize.width: 32
-                fillMode: Image.PreserveAspectCrop
-                asynchronous: true
-              }
-            }
-          }
         }
 
         // timer
@@ -851,6 +805,7 @@ PanelWindow {
         id: statusArea
         hideBattery: bigBat.visible
         opacity: Math.pow(1 - root.tuck, 3)
+        visible: opacity > 0
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2) - shape.x - rightCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y

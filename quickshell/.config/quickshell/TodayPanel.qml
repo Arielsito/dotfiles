@@ -24,7 +24,7 @@ Item {
   Hover { anchors.fill: timeArea; radius: 14; on: timeArea.containsMouse }
   MouseArea {
     id: timeArea
-    x: root.timeX - 10
+    x: col.x + head.x - 10
     y: root.timeY - 8
     width: head.width + 20
     height: head.height + 16
@@ -43,9 +43,8 @@ Item {
     Row {
       id: head
       anchors.horizontalCenter: parent.horizontalCenter
-      spacing: 10
       Item {
-        width: root.rec ? 12 : 0
+        width: root.rec ? 22 : 0
         height: 1
         Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       }
@@ -61,6 +60,7 @@ Item {
       }
       Text {
         anchors.baseline: time.baseline
+        leftPadding: 10
         text: Qt.formatDate(root.today, "ddd, MMM d")
         color: Theme.muted
         font.family: Theme.font
