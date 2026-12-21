@@ -1,0 +1,259 @@
+import QtQuick
+
+// month: weather | calendar
+Item {
+  id: root
+  property date today
+  readonly property int pad: 22
+  readonly property int cellW: 38
+  readonly property int cellH: 32
+  readonly property int side: 190
+  implicitWidth: 2 * pad + side + 49 + 7 * cellW
+  implicitHeight: 2 * pad + 30 + 24 + 6 * cellH
+
+  // shown month
+  property int year: today.getFullYear()
+  property int month: today.getMonth()
+  function go(n) {
+    const d = new Date(year, month + n, 1);
+    year = d.getFullYear();
+    month = d.getMonth();
+    slide.dir = n > 0 ? 1 : -1;
+    slide.restart();
+  }
+  function home() {
+    const n = (today.getFullYear() - year) * 12 + today.getMonth() - month;
+    if (n)
+      go(n);
+  }
+  // back on today each time it opens
+  onVisibleChanged: if (!visible) { year = today.getFullYear(); month = today.getMonth(); }
+
+  focus: true
+  Keys.onEscapePressed: Shell.close("month")
+  Keys.onPressed: e => {
+    if (e.key === Qt.Key_Left || e.key === Qt.Key_H) go(-1);
+    else if (e.key === Qt.Key_Right || e.key === Qt.Key_L) go(1);
+    else if (e.key === Qt.Key_T) home();
+  }
+
+  component Label: Text {
+    color: Theme.fg
+    font.family: Theme.font
+    font.pixelSize: Theme.fontSize
+    font.weight: Font.DemiBold
+    font.features: { "tnum": 1 }
+  }
+  // round button, like the power one
+  component Button: Rectangle {
+    id: btn
+    property string icon
+    property real turn: 0
+    property bool ring: false
+    signal clicked()
+    width: 30; height: 30; radius: 15
+    color: "transparent"
+    border.width: ring ? 1 : 0
+    border.color: Theme.dim
+    Hover { radius: btn.radius; on: area.containsMouse }
+    Glyph { anchors.centerIn: parent; name: btn.icon; rotation: btn.turn }
+    MouseArea {
+      id: area
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: btn.clicked()
+    }
+  }
+
+  // weather
+  Column {
+    x: root.pad
+    y: root.pad
+    width: root.side
+    spacing: 6
+    Row {
+      spacing: 12
+      // back to the hub
+      Button {
+        visible: Shell.back === "hub"
+        anchors.verticalCenter: parent.verticalCenter
+        width: 34; height: 34; radius: 17
+        ring: true
+        icon: "chevron"
+        turn: 180
+        onClicked: Shell.close("month")
+      }
+      Item {
+        anchors.verticalCenter: parent.verticalCenter
+        width: 34; height: 34
+        Glyph {
+          anchors.centerIn: parent
+          name: Weather.icon
+          color: Theme.accent
+          scale: 1.9
+        }
+      }
+      Label {
+        anchors.verticalCenter: parent.verticalCenter
+        text: Weather.ready ? Weather.temp + "°" : "--°"
+        font.pixelSize: 38
+      }
+    }
+    Label {
+      text: Weather.ready ? Weather.text : "Loading weather"
+      color: Theme.muted
+      font.weight: Font.Medium
+    }
+    Item { width: 1; height: 6 }
+    Rectangle { width: root.side; height: 1; color: Theme.dim }
+    Item { width: 1; height: 4 }
+    Item {
+      width: root.side
+      height: city.height
+      Label {
+        id: city
+        text: Weather.city.toUpperCase()
+        font.pixelSize: Theme.fontLabel
+        font.letterSpacing: 0.6
+      }
+      Label {
+        anchors.right: parent.right
+        visible: Weather.ready
+        text: Weather.humidity + "% humidity"
+        color: Theme.muted
+        font.pixelSize: Theme.fontLabel
+        font.weight: Font.Medium
+      }
+    }
+    Item { width: 1; height: 8 }
+    // next days
+    Row {
+      spacing: 34
+      Repeater {
+        model: Weather.days
+        Column {
+          required property var modelData
+          spacing: 6
+          Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Qt.formatDate(modelData.date, "ddd").toUpperCase()
+            color: Theme.muted
+            font.pixelSize: Theme.fontLabel
+          }
+          Glyph {
+            anchors.horizontalCenter: parent.horizontalCenter
+            name: Weather.glyph(modelData.code, true)
+            color: Theme.accent
+          }
+          Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: modelData.max + "°"
+          }
+        }
+      }
+    }
+  }
+
+  // divider
+  Rectangle {
+    x: root.pad + root.side + 24
+    y: root.pad
+    width: 1
+    height: root.height - 2 * root.pad
+    color: Theme.dim
+  }
+
+  // calendar
+  Item {
+    id: cal
+    x: root.pad + root.side + 49
+    y: root.pad
+    width: 7 * root.cellW
+    height: root.height - 2 * root.pad
+
+    WheelHandler {
+      onWheel: e => root.go(e.angleDelta.y > 0 ? -1 : 1)
+    }
+
+    // month, arrows
+    Label {
+      x: 8
+      height: 30
+      verticalAlignment: Text.AlignVCenter
+      text: Qt.formatDate(new Date(root.year, root.month, 1), "MMMM yyyy").toUpperCase()
+      font.pixelSize: Theme.fontMedium
+      font.letterSpacing: 0.6
+    }
+    Row {
+      anchors.right: parent.right
+      Button { icon: "chevron"; turn: 180; onClicked: root.go(-1) }
+      Button { icon: "chevron"; onClicked: root.go(1) }
+    }
+
+    // weekdays
+    Row {
+      y: 30
+      Repeater {
+        model: ["M", "T", "W", "T", "F", "S", "S"]
+        Label {
+          required property string modelData
+          required property int index
+          width: root.cellW
+          height: 24
+          horizontalAlignment: Text.AlignHCenter
+          verticalAlignment: Text.AlignVCenter
+          text: modelData
+          color: Theme.muted
+          font.pixelSize: Theme.fontLabel
+        }
+      }
+    }
+
+    // days, slide on month change
+    Item {
+      id: grid
+      y: 54
+      width: parent.width
+      height: 6 * root.cellH
+      property real shift: 0
+      transform: Translate { x: grid.shift * 18 }
+      opacity: 1 - Math.abs(grid.shift)
+      SequentialAnimation {
+        id: slide
+        property int dir: 1
+        PropertyAction { target: grid; property: "shift"; value: slide.dir }
+        NumberAnimation { target: grid; property: "shift"; to: 0; duration: Theme.base; easing.type: Easing.OutCubic }
+      }
+
+      readonly property int lead: (new Date(root.year, root.month, 1).getDay() + 6) % 7
+      Repeater {
+        model: 42
+        Item {
+          required property int index
+          readonly property date d: new Date(root.year, root.month, 1 - grid.lead + index)
+          readonly property bool inMonth: d.getMonth() === root.month
+          readonly property bool isToday: d.toDateString() === root.today.toDateString()
+          x: (index % 7) * root.cellW
+          y: Math.floor(index / 7) * root.cellH
+          width: root.cellW
+          height: root.cellH
+          // today ring
+          Rectangle {
+            visible: parent.isToday
+            anchors.centerIn: parent
+            width: 28; height: 28; radius: 14
+            color: Qt.alpha(Theme.accent, 0.12)
+            border.width: 1.5
+            border.color: Theme.accent
+          }
+          Label {
+            anchors.centerIn: parent
+            text: parent.d.getDate()
+            color: parent.isToday ? Theme.accent : !parent.inMonth ? Theme.dim : index % 7 > 4 ? Theme.muted : Theme.fg
+          }
+        }
+      }
+    }
+  }
+}

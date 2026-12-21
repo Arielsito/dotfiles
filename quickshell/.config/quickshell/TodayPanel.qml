@@ -60,9 +60,18 @@ Item {
       }
     }
 
-    // week dial
+    // week dial: opens the month
     Item {
       id: dial
+      Hover { anchors.fill: parent; anchors.margins: -6; radius: 14; on: dialArea.containsMouse }
+      MouseArea {
+        id: dialArea
+        anchors.fill: parent
+        anchors.margins: -6
+        hoverEnabled: true
+        cursorShape: Qt.PointingHandCursor
+        onClicked: Shell.toggle("month", Shell.output, "hub")
+      }
       width: parent.width
       height: 42
       readonly property int day: Math.floor((root.today.getTime() - root.today.getTimezoneOffset() * 60000) / 86400000)

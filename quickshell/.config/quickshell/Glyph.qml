@@ -359,6 +359,48 @@ Item {
     }
   }
 
+  // weather
+  Component {
+    id: cloudIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke { PathSvg { path: "M5.5 14.5 h7.5 a3.2 3.2 0 0 0 0.4 -6.4 a4.6 4.6 0 0 0 -8.8 1.6 a2.4 2.4 0 0 0 0.9 4.8 z" } }
+    }
+  }
+  Component {
+    id: rainIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke { PathSvg { path: "M5.5 11.5 h7.5 a3.2 3.2 0 0 0 0.4 -6.4 a4.6 4.6 0 0 0 -8.8 1.6 a2.4 2.4 0 0 0 0.9 4.8 z M7 14 l-1 2.5 M10 14 l-1 2.5 M13 14 l-1 2.5" } }
+    }
+  }
+  Component {
+    id: stormIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke { PathSvg { path: "M5.5 11.5 h7.5 a3.2 3.2 0 0 0 0.4 -6.4 a4.6 4.6 0 0 0 -8.8 1.6 a2.4 2.4 0 0 0 0.9 4.8 z M10 13 l-2 3 h2.5 l-1.5 2" } }
+    }
+  }
+  Component {
+    id: snowIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke { PathSvg { path: "M5.5 11.5 h7.5 a3.2 3.2 0 0 0 0.4 -6.4 a4.6 4.6 0 0 0 -8.8 1.6 a2.4 2.4 0 0 0 0.9 4.8 z M7 15 v0.1 M10 16 v0.1 M13 15 v0.1" } }
+    }
+  }
+  Component {
+    id: fogIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke { PathSvg { path: "M3 6 h12 M3 9.5 h12 M5 13 h8" } }
+    }
+  }
+
   // timer
   Component {
     id: timerIcon
@@ -503,6 +545,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
   }
 }

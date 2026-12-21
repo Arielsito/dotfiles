@@ -14,6 +14,7 @@ Item {
 
   focus: true
   Keys.onEscapePressed: Hub.close()
+  Keys.onReturnPressed: Shell.toggle("month", Shell.output, "hub")
 
   readonly property var player: {
     const ps = Mpris.players?.values ?? [];
