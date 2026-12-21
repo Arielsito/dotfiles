@@ -67,7 +67,7 @@ Item {
       model: 61
       Item {
         required property int index
-        // a tick keeps its minute, wraps at the faded edge
+        // stable minute per tick
         readonly property int base: Math.round(root.pos) - 30
         readonly property int m: base + ((index - base) % 61 + 61) % 61
         readonly property real off: m - root.pos
@@ -195,7 +195,7 @@ Item {
     text: Countdown.format(root.shown)
     color: root.shown === 0 ? Theme.occupied : Countdown.paused ? Theme.muted : Theme.accent
     Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
-    font.pixelSize: root.shown >= 3600 ? 40 : 52
+    font.pixelSize: root.shown >= 3600 ? 34 : 52
     font.weight: Font.DemiBold
   }
 }
