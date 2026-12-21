@@ -184,7 +184,7 @@ PanelWindow {
   readonly property real hide: whole * split
   // all content fades in over the last 40% of the morph
   readonly property real contentIn: Math.max(0, (split - 0.6) / 0.4)
-  // sides stay tucked while the middle is taller than the bar (no ears)
+  // tucked until bar height
   readonly property real tuck: Math.min(1, Math.max(hide * 2.5, whole * (mid.height - h) / 12))
   readonly property real tuckX: 12 * tuck
   readonly property real tuckY: h / 2 * tuck
