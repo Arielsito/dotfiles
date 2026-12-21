@@ -31,4 +31,6 @@ ShellRoot {
   }
 
   LauncherWindow {}
+
+  Idle {}
 }

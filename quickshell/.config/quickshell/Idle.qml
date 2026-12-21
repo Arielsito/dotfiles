@@ -1,0 +1,68 @@
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+
+// idle: dim, lock, screen off, suspend; Awake (IdleInhibitor) pauses it all
+Scope {
+  id: root
+  readonly property int minute: 60
+
+  function lock() { Quickshell.execDetached(["sh", "-c", "pgrep -x swaylock >/dev/null || exec swaylock -f"]); }
+
+  // dim
+  IdleMonitor {
+    timeout: 8 * root.minute
+    respectInhibitors: true
+    enabled: Osd.hasBacklight
+    onIsIdleChanged: Quickshell.execDetached(isIdle
+      ? ["brightnessctl", "-q", "-c", "backlight", "-s", "set", Math.max(1, Math.round(Osd.brightness * 30)) + "%"]
+      : ["brightnessctl", "-q", "-c", "backlight", "-r"])
+  }
+
+  // lock
+  IdleMonitor {
+    timeout: 10 * root.minute
+    respectInhibitors: true
+    onIsIdleChanged: if (isIdle) root.lock()
+  }
+
+  // screen off; niri wakes it on input
+  IdleMonitor {
+    timeout: 12 * root.minute
+    respectInhibitors: true
+    onIsIdleChanged: if (isIdle) Quickshell.execDetached(["niri", "msg", "action", "power-off-monitors"])
+  }
+
+  // suspend
+  IdleMonitor {
+    timeout: 30 * root.minute
+    respectInhibitors: true
+    onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
+  }
+
+  // lock before any sleep (lid, menu, idle): hold sleep until swaylock is up
+  Process {
+    id: hold
+    running: true
+    command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=quickshell", "--why=lock first", "sleep", "infinity"]
+  }
+  Process {
+    id: locker
+    command: ["sh", "-c", "pgrep -x swaylock >/dev/null || swaylock -f"]
+    // swaylock -f returns once the screen is locked
+    onExited: hold.running = false
+  }
+  Process {
+    running: true
+    command: ["dbus-monitor", "--system", "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'"]
+    stdout: SplitParser {
+      onRead: line => {
+        if (line.includes("boolean true"))
+          locker.running = true;
+        else if (line.includes("boolean false"))
+          hold.running = true;
+      }
+    }
+  }
+}
