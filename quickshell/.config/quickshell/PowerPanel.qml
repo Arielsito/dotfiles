@@ -1,6 +1,6 @@
 import QtQuick
 import Quickshell
-import Quickshell.Widgets
+import QtQuick.Shapes
 
 // power menu: circles; the risky ones need a hold
 Item {
@@ -85,34 +85,39 @@ Item {
         NumberAnimation { id: fill; target: btn; property: "p"; to: 1; duration: Theme.hold; onFinished: if (btn.holding && root.visible) root.run(btn.index) }
         NumberAnimation { id: empty; target: btn; property: "p"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic }
 
+        // faint tint on hover
         Rectangle {
           anchors.fill: parent
           radius: width / 2
-          color: "transparent"
+          color: btn.lit ? Qt.alpha(btn.tint, 0.14) : "transparent"
           border.width: 1
-          border.color: btn.lit ? Qt.alpha(btn.tint, 0.6) : Theme.dim
-          Behavior on border.color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
+          border.color: Theme.dim
+          Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
-        Hover { radius: root.size / 2; on: area.containsMouse || root.sel === btn.index }
         Glyph {
           anchors.centerIn: parent
           name: btn.modelData.icon
-          color: btn.lit ? btn.tint : Theme.fg
+          color: btn.lit || btn.p > 0 ? btn.tint : Theme.fg
           Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
-        // fill: the icon turns negative inside its radius
-        ClippingRectangle {
-          anchors.centerIn: parent
-          // even sizes stay centered on whole pixels
-          width: 2 * Math.round(root.size * btn.p / 2)
-          height: width
-          radius: width / 2
-          visible: width > 0
-          color: btn.tint
-          Glyph {
-            anchors.centerIn: parent
-            name: btn.modelData.icon
-            color: Theme.barBg
+        // hold: a ring draws around
+        Shape {
+          anchors.fill: parent
+          visible: btn.p > 0
+          preferredRendererType: Shape.CurveRenderer
+          ShapePath {
+            strokeColor: btn.tint
+            strokeWidth: 2.5
+            fillColor: "transparent"
+            capStyle: ShapePath.RoundCap
+            PathAngleArc {
+              centerX: root.size / 2
+              centerY: root.size / 2
+              radiusX: root.size / 2 - 1.25
+              radiusY: root.size / 2 - 1.25
+              startAngle: -90
+              sweepAngle: 360 * btn.p
+            }
           }
         }
         MouseArea {
@@ -121,6 +126,7 @@ Item {
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onEntered: root.sel = btn.index
+          onExited: if (root.sel === btn.index) root.sel = -1
           onPressed: root.press(btn.index)
           onReleased: root.held = -1
           onCanceled: root.held = -1
