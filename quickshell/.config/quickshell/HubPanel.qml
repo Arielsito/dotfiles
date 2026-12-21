@@ -148,7 +148,7 @@ Item {
 
     // notifications
     Row {
-      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.right: parent.right
       spacing: 10
       Label {
         anchors.verticalCenter: parent.verticalCenter
@@ -166,7 +166,8 @@ Item {
     // wifi, battery
     Item {
       id: sys
-      anchors.horizontalCenter: parent.horizontalCenter
+      // right edge on the bell's
+      anchors.right: parent.right
       width: icons.implicitWidth
       height: icons.implicitHeight
       Hover { anchors.fill: iconsArea; radius: 10; on: iconsArea.containsMouse }
