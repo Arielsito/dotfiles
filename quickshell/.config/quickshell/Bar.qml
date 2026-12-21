@@ -726,6 +726,30 @@ PanelWindow {
           output: root.screen.name
         }
 
+        // music
+        Reveal {
+          anchors.verticalCenter: parent.verticalCenter
+          shown: Cava.playing
+          full: Cava.count * 5 - 2
+          gapFirst: true
+          Row {
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 2
+            Repeater {
+              model: Cava.count
+              Rectangle {
+                required property int index
+                anchors.verticalCenter: parent.verticalCenter
+                width: 3
+                radius: 1.5
+                height: 3 + 9 * (Cava.levels[index] ?? 0)
+                Behavior on height { NumberAnimation { duration: 60 } }
+                color: Theme.accent
+              }
+            }
+          }
+        }
+
         // timer
         Reveal {
           id: pillTimer
