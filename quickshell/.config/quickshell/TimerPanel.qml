@@ -5,7 +5,8 @@ Item {
   id: root
   readonly property int pad: 22
   readonly property real step: 6.8
-  implicitWidth: Math.round(2 * pad + 50 * step)
+  // widens only when the time doesn't fit
+  implicitWidth: Math.round(2 * pad + Math.max(50 * step, controls.width + 16 + time.implicitWidth * time.scale))
   implicitHeight: 196
 
   // typed digits fill from the right (h h m m s s)
@@ -59,7 +60,7 @@ Item {
 
   Item {
     id: ruler
-    x: root.pad
+    x: Math.round((root.width - width) / 2)
     y: root.pad
     width: 50 * root.step
     height: 66
@@ -85,6 +86,7 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: parent.m
           color: parent.m <= root.pos + 0.5 && root.shown > 0 ? Theme.fg : Theme.occupied
+          Behavior on color { enabled: tick.eased; ColorAnimation { duration: Theme.base } }
           font.family: Theme.font
           font.pixelSize: Theme.fontLabel
           font.weight: Font.DemiBold
@@ -96,6 +98,7 @@ Item {
           radius: 1
           height: parent.here ? 40 : parent.m % 5 ? 20 : 26
           color: parent.here || parent.m <= root.pos + 0.5 && root.shown > 0 ? Theme.accent : Theme.dim
+          Behavior on color { enabled: tick.eased; ColorAnimation { duration: Theme.base } }
           Behavior on height { enabled: tick.eased; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
         }
       }
@@ -148,6 +151,7 @@ Item {
 
   // controls
   Row {
+    id: controls
     x: root.pad
     anchors.bottom: parent.bottom
     anchors.bottomMargin: root.pad + 4
@@ -189,14 +193,18 @@ Item {
 
   // time
   Label {
+    id: time
     anchors.right: parent.right
     anchors.rightMargin: root.pad
-    anchors.bottom: parent.bottom
-    anchors.bottomMargin: root.pad - 8
+    anchors.verticalCenter: controls.verticalCenter
+    // smaller past one hour
+    scale: root.shown >= 3600 ? 0.75 : 1
+    transformOrigin: Item.Right
+    Behavior on scale { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     text: Countdown.format(root.shown)
     color: root.shown === 0 ? Theme.occupied : Countdown.paused ? Theme.muted : Theme.accent
     Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
-    font.pixelSize: root.shown >= 3600 ? 30 : 48
+    font.pixelSize: 48
     font.weight: Font.DemiBold
   }
 }
