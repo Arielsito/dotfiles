@@ -5,7 +5,7 @@ import Quickshell
 Singleton {
   id: root
 
-  // none, launcher, themes, history, control
+  // none, launcher, themes, history, control, hub
   property string mode: "none"
   property string output: ""
 

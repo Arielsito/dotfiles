@@ -9,7 +9,7 @@ Item {
   implicitHeight: col.implicitHeight + 2 * pad
 
   focus: true
-  Keys.onEscapePressed: Clock.close()
+  Keys.onEscapePressed: Hub.close()
 
   property date today
   // bar draws time
@@ -29,7 +29,7 @@ Item {
     height: head.height + 16
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    onClicked: Clock.close()
+    onClicked: Hub.close()
   }
 
   Column {

@@ -49,7 +49,7 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading || controlling || clocking ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling || hubbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -68,8 +68,8 @@ PanelWindow {
   readonly property bool picking: Themes.open && Themes.output === screen.name
   readonly property bool reading: Notifs.open && Shell.output === screen.name
   readonly property bool controlling: Control.open && Shell.output === screen.name
-  readonly property bool clocking: Clock.open && Shell.output === screen.name
-  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !clocking
+  readonly property bool hubbing: Hub.open && Shell.output === screen.name
+  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing
   // hover grow
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
   property real grow: barHovered && !opened ? 1 : 0
@@ -83,8 +83,8 @@ PanelWindow {
       content = "history";
     else if (controlling)
       content = "control";
-    else if (clocking)
-      content = "clock";
+    else if (hubbing)
+      content = "hub";
     else if (notifying && (latest === "app" || !Osd.active))
       content = "app";
     else if (Osd.active)
@@ -106,9 +106,9 @@ PanelWindow {
     if (controlling)
       control.forceActiveFocus();
   }
-  onClockingChanged: {
+  onHubbingChanged: {
     pick();
-    if (clocking)
+    if (hubbing)
       today.forceActiveFocus();
   }
   onNotifyingChanged: pick()
@@ -137,7 +137,7 @@ PanelWindow {
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
-  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || clocking
+  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
@@ -150,7 +150,7 @@ PanelWindow {
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
-                                  : content === "clock" ? today.implicitHeight
+                                  : content === "hub" ? today.implicitHeight
                                   : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
   Behavior on osdHeight {
@@ -169,7 +169,7 @@ PanelWindow {
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
-                        : content === "clock" ? today.implicitWidth
+                        : content === "hub" ? today.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * appPad
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
   Behavior on osdWidth {
@@ -244,8 +244,8 @@ PanelWindow {
   }
 
   // droplet: critical and osd during a mode
-  readonly property bool critDrop: Notifs.critical && (picking || controlling || clocking)
-  readonly property string dropKind: !(picking || reading || controlling || clocking) ? ""
+  readonly property bool critDrop: Notifs.critical && (picking || controlling || hubbing)
+  readonly property string dropKind: !(picking || reading || controlling || hubbing) ? ""
                                    : Osd.active && (latest === "osd" || !critDrop) ? "osd"
                                    : critDrop ? "app" : ""
   readonly property bool dropping: dropKind !== ""
@@ -390,7 +390,7 @@ PanelWindow {
       // click clock
       TapHandler {
         enabled: !root.opened
-        onTapped: Clock.toggle(root.screen.name)
+        onTapped: Hub.toggle(root.screen.name)
       }
       HoverHandler {
         id: midHover
@@ -414,7 +414,7 @@ PanelWindow {
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(root.top + root.h / 2 - height / 2) - shape.y - mid.y
-        opacity: root.content === "clock" && !Control.recording ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
+        opacity: root.content === "hub" && !Control.recording ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
         // rec
         text: Control.recording ? Control.recTime : Qt.formatDateTime(clock.date, "hh:mm")
         leftPadding: Control.recording ? 14 : 0
@@ -501,7 +501,7 @@ PanelWindow {
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
-          Fader { id: fade7; on: root.content === "clock" }
+          Fader { id: fade7; on: root.content === "hub" }
           opacity: fade7.v * root.contentIn
           visible: opacity > 0
         }
@@ -509,7 +509,7 @@ PanelWindow {
         // growing time
         Text {
           id: bigClock
-          readonly property real t: (root.content === "clock" || fade7.v > 0) && !Control.recording ? root.split : 0
+          readonly property real t: (root.content === "hub" || fade7.v > 0) && !Control.recording ? root.split : 0
           visible: t > 0 && opacity > 0
           opacity: fade7.v
           scale: 1 + (today.timeSize / Theme.fontSize - 1) * t
@@ -552,7 +552,7 @@ PanelWindow {
         readonly property real r: Math.min(parent.height / 2, root.corner)
         // pill: fixed inset
         readonly property real inset: r < parent.height / 2 ? r : 13
-        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.clocking)
+        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing)
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
         y: inset - height / 2
