@@ -9,7 +9,13 @@ Item {
   property bool showTime: true
   readonly property alias day: center
   readonly property int pad: 22
-  readonly property int side: 200
+  readonly property int side: 260
+  // bar draws wifi and battery
+  property bool showStatus: true
+  readonly property real wifiX: status.x + iconsBox.x + wifi.x
+  readonly property real wifiY: status.y + iconsBox.y + wifi.y
+  readonly property real batX: status.x + iconsBox.x + bat.x
+  readonly property real batY: status.y + iconsBox.y + bat.y
   implicitWidth: 2 * side + center.implicitWidth
   implicitHeight: center.implicitHeight
 
@@ -17,7 +23,7 @@ Item {
   Keys.onEscapePressed: Hub.close()
 
   readonly property var player: {
-    const ps = Mpris.players.values;
+    const ps = Mpris.players?.values ?? [];
     return ps.find(p => p.isPlaying) ?? ps[0] ?? null;
   }
 
@@ -52,19 +58,20 @@ Item {
 
   // now playing
   Row {
-    x: root.pad
+    x: Math.round((root.side - width) / 2)
     anchors.verticalCenter: parent.verticalCenter
-    spacing: 12
+    spacing: 14
     ClippingRectangle {
-      width: 48
-      height: 48
-      radius: 12
+      anchors.verticalCenter: parent.verticalCenter
+      width: 76
+      height: 76
+      radius: 16
       color: Theme.dim
       Image {
         anchors.fill: parent
         visible: !!root.player
         source: root.player?.trackArtUrl ?? ""
-        sourceSize.width: 96
+        sourceSize.width: 152
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
       }
@@ -72,19 +79,19 @@ Item {
       Rectangle {
         visible: !!root.player && !root.player.isPlaying
         anchors.centerIn: parent
-        width: 22; height: 22; radius: 11
+        width: 26; height: 26; radius: 13
         color: Qt.alpha(Theme.bg, 0.7)
         Row {
           anchors.centerIn: parent
           spacing: 3
-          Rectangle { width: 2.5; height: 9; radius: 1; color: Theme.fg }
-          Rectangle { width: 2.5; height: 9; radius: 1; color: Theme.fg }
+          Rectangle { width: 3; height: 10; radius: 1; color: Theme.fg }
+          Rectangle { width: 3; height: 10; radius: 1; color: Theme.fg }
         }
       }
     }
     Column {
       anchors.verticalCenter: parent.verticalCenter
-      width: root.side - root.pad - 60
+      width: 130
       spacing: 2
       Label {
         width: parent.width
@@ -104,11 +111,13 @@ Item {
         x: -6
         topPadding: 4
         spacing: 2
-        // past 3 s, previous restarts the track
+        // prev / restart
         Button {
           icon: "prev"
           onClicked: {
             const p = root.player;
+            if (!p)
+              return;
             if (p.canSeek && p.position > 3)
               p.position = 0;
             else
@@ -117,11 +126,11 @@ Item {
         }
         Button {
           icon: root.player?.isPlaying ? "pause" : "play"
-          onClicked: root.player.togglePlaying()
+          onClicked: root.player?.togglePlaying()
         }
         Button {
           icon: "next"
-          onClicked: root.player.next()
+          onClicked: root.player?.next()
         }
       }
     }
@@ -136,14 +145,14 @@ Item {
 
   // status
   Column {
-    anchors.right: parent.right
-    anchors.rightMargin: root.pad
+    id: status
+    x: root.side + center.width + Math.round((root.side - width) / 2)
     anchors.verticalCenter: parent.verticalCenter
     spacing: 14
 
     // notifications
     Row {
-      anchors.right: parent.right
+      anchors.horizontalCenter: parent.horizontalCenter
       spacing: 10
       Label {
         anchors.verticalCenter: parent.verticalCenter
@@ -160,7 +169,8 @@ Item {
 
     // wifi, battery
     Item {
-      anchors.right: parent.right
+      id: iconsBox
+      anchors.horizontalCenter: parent.horizontalCenter
       width: icons.implicitWidth
       height: icons.implicitHeight
       Hover { anchors.fill: iconsArea; radius: 10; on: iconsArea.containsMouse }
@@ -168,11 +178,15 @@ Item {
         id: icons
         spacing: 10
         WifiIcon {
+          id: wifi
+          opacity: root.showStatus ? 1 : 0
           anchors.verticalCenter: parent.verticalCenter
           signal: Osd.wifiSignal
           wifiOff: Osd.wifiOff
         }
         BatteryIcon {
+          id: bat
+          opacity: root.showStatus ? 1 : 0
           anchors.verticalCenter: parent.verticalCenter
           visible: Osd.hasBattery
           level: Osd.batLevel

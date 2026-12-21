@@ -72,14 +72,18 @@ PanelWindow {
   readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
   // hub on hover
+  readonly property bool peeking: hubbing && !Hub.pinned
+  // re-armed once the pointer leaves the bar
+  property bool armed: true
+  onBarHoveredChanged: if (!barHovered) armed = true
   Timer {
     interval: Theme.hubIn
-    running: root.barHovered && !root.opened && Shell.mode === "none"
+    running: root.armed && root.barHovered && !root.opened && Shell.mode === "none"
     onTriggered: Hub.peek(root.screen.name)
   }
   Timer {
     interval: Theme.hubOut
-    running: root.hubbing && !Hub.pinned && !midHover.hovered
+    running: root.peeking && !midHover.hovered && !topHover.hovered
     onTriggered: Hub.close()
   }
   property string content: "osd"
@@ -149,7 +153,11 @@ PanelWindow {
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
-  onOpenedChanged: fitWindow()
+  onOpenedChanged: {
+    fitWindow();
+    if (!opened && barHovered)
+      armed = false;
+  }
 
   readonly property real h: Theme.barHeight
   readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22)
@@ -278,12 +286,12 @@ PanelWindow {
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
 
-  // hover up to the screen's edge (idle only)
+  // hover up to the screen's edge (idle or peeking hub)
   Item {
     id: topEdge
-    x: shape.x + leftCircle.x
-    width: rightCircle.x + rightCircle.width - leftCircle.x
-    height: root.opened ? 0 : Math.max(0, shape.y + mid.y)
+    x: root.peeking ? shape.x + mid.x : shape.x + leftCircle.x
+    width: root.peeking ? mid.width : rightCircle.x + rightCircle.width - leftCircle.x
+    height: root.opened && !root.peeking ? 0 : Math.max(0, shape.y + mid.y)
     HoverHandler { id: topHover }
   }
 
@@ -493,6 +501,7 @@ PanelWindow {
 
         HubPanel {
           id: hub
+          showStatus: false
           today: clock.date
           showTime: Control.recording
           anchors.horizontalCenter: parent.horizontalCenter
@@ -531,6 +540,29 @@ PanelWindow {
           charging: Osd.plugged
           x: (rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (control.x + control.batX) * t
           y: (rightCircle.y + statusArea.y + statusArea.battery.y - mid.y - stage.y) * (1 - t) + (control.y + control.batY) * t
+        }
+
+        // borrowed from the pill
+        WifiIcon {
+          id: hubWifi
+          readonly property real t: root.content === "hub" || fade7.v > 0 ? root.split : 0
+          visible: t > 0 && opacity > 0
+          opacity: fade7.v
+          signal: Osd.wifiSignal
+          wifiOff: Osd.wifiOff
+          // rides the growing edge, or the island clips it
+          x: Math.min((rightCircle.x + statusArea.x + statusArea.network.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.wifiX) * t, mid.width - stage.x - width - 40)
+          y: Math.min((rightCircle.y + statusArea.y + statusArea.network.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.wifiY) * t, mid.height - stage.y - height - 10)
+        }
+        BatteryIcon {
+          id: hubBat
+          readonly property real t: hubWifi.t
+          visible: Osd.hasBattery && t > 0 && opacity > 0
+          opacity: fade7.v
+          level: Osd.batLevel
+          charging: Osd.plugged
+          x: Math.min((rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.batX) * t, mid.width - stage.x - width - 12)
+          y: Math.min((rightCircle.y + statusArea.y + statusArea.battery.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.batY) * t, mid.height - stage.y - height - 10)
         }
 
         NotifContent {
@@ -697,7 +729,8 @@ PanelWindow {
 
       StatusSplit {
         id: statusArea
-        hideBattery: bigBat.visible
+        hideBattery: bigBat.visible || hubBat.visible
+        hideNetwork: hubWifi.visible
         opacity: Math.pow(1 - root.tuck, 3)
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2) - shape.x - rightCircle.x

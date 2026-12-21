@@ -21,7 +21,9 @@ Row {
   readonly property real level: Osd.batLevel
   readonly property bool charging: Osd.plugged
   property bool hideBattery: false
+  property bool hideNetwork: false
   readonly property alias battery: bat
+  readonly property alias network: net
 
   // mic muted
   Reveal {
@@ -80,6 +82,8 @@ Row {
 
   // network
   Item {
+    id: net
+    opacity: root.hideNetwork ? 0 : 1
     anchors.verticalCenter: parent.verticalCenter
     width: 18
     height: 15

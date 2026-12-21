@@ -8,7 +8,7 @@ Singleton {
 
   // a mode like the others
   readonly property bool open: Shell.mode === "hub"
-  // shortcut pins it, hover only peeks
+  // pinned by shortcut
   property bool pinned: false
   function toggle(out) {
     pinned = true;
