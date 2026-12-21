@@ -70,9 +70,7 @@ PanelWindow {
   readonly property bool controlling: Control.open && Shell.output === screen.name
   readonly property bool hubbing: Hub.open && Shell.output === screen.name
   readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing
-  // hover grow
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
-  property real grow: barHovered && !opened ? 1 : 0
   // hub on hover
   Timer {
     interval: Theme.hubIn
@@ -84,7 +82,6 @@ PanelWindow {
     running: root.hubbing && !Hub.pinned && !midHover.hovered
     onTriggered: Hub.close()
   }
-  Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   property string content: "osd"
   property string latest: "osd"
   function pick() {
@@ -154,10 +151,8 @@ PanelWindow {
 
   onOpenedChanged: fitWindow()
 
-  readonly property real h: Theme.barHeight + 6 * grow
-  readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22 + 8 * grow)
-  // how far the side centers move on grow
-  readonly property real growShift: 4 * grow + (sideWidth - Math.max(Theme.barHeight, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22)) / 2
+  readonly property real h: Theme.barHeight
+  readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22)
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -176,7 +171,7 @@ PanelWindow {
   readonly property real tuckX: 12 * tuck
   readonly property real tuckY: h / 2 * tuck
   readonly property real overlap: (h / 2) * (1 - split)
-  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 8 * grow
+  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
@@ -197,8 +192,7 @@ PanelWindow {
   readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: gooK * Math.sin(Math.PI * split)
-  // hover grows it both ways
-  readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin - 3 * grow
+  readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
   // side panel room
@@ -654,8 +648,8 @@ PanelWindow {
       Row {
         id: leftArea
         opacity: Math.pow(1 - root.tuck, 3)
-        // pinned, still on grow
-        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2 + root.growShift) - shape.x - leftCircle.x
+        // pinned on screen
+        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2) - shape.x - leftCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
 
         Workspaces {
@@ -705,8 +699,8 @@ PanelWindow {
         id: statusArea
         hideBattery: bigBat.visible
         opacity: Math.pow(1 - root.tuck, 3)
-        // pinned, still on grow
-        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2 - root.growShift) - shape.x - rightCircle.x
+        // pinned on screen
+        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2) - shape.x - rightCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
       }
 
