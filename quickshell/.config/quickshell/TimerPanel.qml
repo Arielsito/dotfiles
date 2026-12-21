@@ -75,7 +75,7 @@ Item {
         readonly property int base: Math.round(root.pos) - 25
         readonly property int m: base + ((index - base) % 51 + 51) % 51
         // no fades on a wrapped tick
-        readonly property bool eased: root.visible && !drag.pressed && Math.abs(off) < 20
+        readonly property bool eased: root.visible && Math.abs(off) < 20
         readonly property real off: m - root.pos
         readonly property bool here: m === Math.round(root.pos) && root.shown > 0
         visible: m >= 0 && opacity > 0
@@ -121,6 +121,17 @@ Item {
       onPressedChanged: if (!pressed) root.pos = Qt.binding(() => root.minutes)
       onWheel: e => root.setMinutes(Math.round(root.minutes) + (e.angleDelta.y > 0 ? 1 : -1))
     }
+  }
+
+  // caret under the selected tick
+  Text {
+    x: ruler.x + ruler.width / 2 + (Math.round(root.pos) - root.pos) * root.step - width / 2
+    y: ruler.y + ruler.height + 4
+    text: "▲"
+    color: Theme.accent
+    font.pixelSize: 9
+    opacity: root.shown > 0 ? 1 : 0
+    Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.fast } }
   }
 
   // pill button
