@@ -11,7 +11,7 @@ Item {
   readonly property int side: 220
   implicitWidth: 2 * pad + side + 60 + 7 * cellW
   // fixed: six weeks, the most a month needs
-  implicitHeight: 2 * pad + Math.max(weather.implicitHeight, 30 + 24 + 6 * cellH)
+  implicitHeight: 2 * pad + 14 + Math.max(weather.implicitHeight, 30 + 24 + 6 * cellH)
 
   // shown month
   property int year: today.getFullYear()
@@ -33,6 +33,7 @@ Item {
 
   // back on today each time it opens
   onVisibleChanged: if (visible) {
+    searching = false;
     slide.stop();
     grid.shift = 0;
     year = today.getFullYear();
@@ -93,13 +94,40 @@ Item {
     }
   }
 
-  // weather
+  // weather: click to pick a city
+  property bool searching: false
+  function find() {
+    searching = true;
+    query.text = "";
+    Weather.matches = [];
+    query.forceActiveFocus();
+  }
+  function done() {
+    searching = false;
+    root.forceActiveFocus();
+  }
+  Hover { anchors.fill: weatherArea; radius: 14; on: weatherArea.containsMouse }
+  MouseArea {
+    id: weatherArea
+    visible: !root.searching
+    x: root.pad - 10
+    y: root.pad - 8
+    width: root.side + 20
+    height: cityRow.y + cityRow.height + 16
+    hoverEnabled: true
+    cursorShape: Qt.PointingHandCursor
+    onClicked: root.find()
+  }
+
   Column {
     id: weather
     x: root.pad
     y: root.pad
     width: root.side
     spacing: 6
+    opacity: root.searching ? 0 : 1
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     Row {
       spacing: 12
       // back to the hub
@@ -124,26 +152,31 @@ Item {
       }
       Label {
         anchors.verticalCenter: parent.verticalCenter
+        visible: Weather.located
         text: Weather.ready ? Weather.temp + "°" : "--°"
         font.pixelSize: 38
       }
     }
     Label {
-      text: Weather.ready ? Weather.text : "Loading weather"
-      color: Theme.muted
+      text: !Weather.located ? "Set your city" : Weather.ready ? Weather.text : "Loading weather"
+      color: Weather.located ? Theme.muted : Theme.accent
       font.weight: Font.Medium
     }
     Item { width: 1; height: 8 }
     Item {
+      id: cityRow
       width: root.side
       height: city.height
       Label {
         id: city
+        width: parent.width - hum.width - 10
+        elide: Text.ElideRight
         text: Weather.city.toUpperCase()
         font.pixelSize: Theme.fontLabel
         font.letterSpacing: 0.6
       }
       Humidity {
+        id: hum
         anchors.right: parent.right
         anchors.verticalCenter: city.verticalCenter
         visible: Weather.ready
@@ -181,6 +214,89 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             value: modelData.humidity
           }
+        }
+      }
+    }
+  }
+
+  // city search
+  Column {
+    x: root.pad
+    y: root.pad
+    width: root.side
+    spacing: 4
+    opacity: root.searching ? 1 : 0
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+    property int sel: 0
+
+    Rectangle {
+      width: root.side
+      height: 36
+      radius: 18
+      color: "transparent"
+      border.width: 1
+      border.color: query.activeFocus ? Theme.accent : Theme.dim
+      TextInput {
+        id: query
+        anchors.fill: parent
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        verticalAlignment: TextInput.AlignVCenter
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        clip: true
+        onTextChanged: {
+          // typing: Enter takes the first city, not Automatic
+          parent.parent.sel = Weather.manual && text.trim().length >= 2 ? 1 : 0;
+          Weather.search(text);
+        }
+        Keys.onEscapePressed: root.done()
+        Keys.onUpPressed: parent.parent.sel = Math.max(0, parent.parent.sel - 1)
+        Keys.onDownPressed: parent.parent.sel = Math.min(results.count - 1, parent.parent.sel + 1)
+        Keys.onReturnPressed: results.choose(parent.parent.sel)
+        Text {
+          visible: !query.text
+          anchors.verticalCenter: parent.verticalCenter
+          text: "Search a city"
+          color: Theme.muted
+          font: query.font
+        }
+      }
+    }
+    // automatic first when a city was picked by hand
+    Repeater {
+      id: results
+      model: (Weather.manual ? [{ auto: true, label: "Automatic" + (Weather.auto?.city ? " · " + Weather.auto.city : "") }] : []).concat(Weather.matches)
+      function choose(i) {
+        const m = model[i];
+        if (!m)
+          return;
+        m.auto ? Weather.useAuto() : Weather.pick({ city: m.city, lat: m.lat, lon: m.lon });
+        root.done();
+      }
+      Item {
+        required property var modelData
+        required property int index
+        width: root.side
+        height: 30
+        Hover { anchors.fill: parent; radius: 10; on: pickArea.containsMouse || index === parent.parent.sel }
+        Label {
+          x: 12
+          width: parent.width - 24
+          anchors.verticalCenter: parent.verticalCenter
+          text: modelData.label
+          color: modelData.auto ? Theme.accent : Theme.fg
+          font.weight: Font.Medium
+          elide: Text.ElideRight
+        }
+        MouseArea {
+          id: pickArea
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: results.choose(index)
         }
       }
     }
@@ -280,7 +396,7 @@ Item {
           Label {
             anchors.centerIn: parent
             text: parent.d.getDate()
-            color: parent.isToday ? Theme.fg : !parent.inMonth ? Theme.dim : index % 7 === 0 || index % 7 === 6 ? Theme.danger : Theme.fg
+            color: parent.isToday ? Theme.fg : !parent.inMonth ? Qt.alpha(Theme.dim, 0.55) : index % 7 === 0 || index % 7 === 6 ? Theme.danger : Theme.fg
           }
         }
       }
