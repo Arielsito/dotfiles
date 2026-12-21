@@ -3,7 +3,7 @@ binds {
   Mod+Shift+Slash { show-hotkey-overlay; }
   Mod+Shift+E { quit; }
   Mod+Shift+P { power-off-monitors; }
-  Ctrl+Shift+Mod+L hotkey-overlay-title="Lock" { spawn "swaylock" "-f"; }
+  Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
   // windows
   Mod+Q { close-window; }
@@ -92,22 +92,16 @@ binds {
   XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
   XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
 
-
-
-
-
-
-
-  // idk
+  // custom
   Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "foot"; }
-  Mod+D hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
-  Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
+  Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
   Mod+W hotkey-overlay-title="Wallpaper" { spawn "qs" "ipc" "call" "themes" "toggle"; }
   Mod+N hotkey-overlay-title="Notification center" { spawn "qs" "ipc" "call" "notifications" "toggle"; }
   Mod+Shift+N hotkey-overlay-title="Focus" { spawn "qs" "ipc" "call" "notifications" "focus"; }
   Mod+A hotkey-overlay-title="Control Center" { spawn "qs" "ipc" "call" "control" "toggle"; }
-
-  Super+Alt+S allow-when-locked=true hotkey-overlay-title=null { spawn-sh "pkill orca || exec orca"; }
+  Mod+G hotkey-overlay-title="Clock" { spawn "qs" "ipc" "call" "hub" "toggle"; }
+  Mod+Shift+G hotkey-overlay-title="Timer" { spawn "qs" "ipc" "call" "timer" "open"; }
+  Mod+B hotkey-overlay-title="Browser" { spawn "firefox"; }
 
   Mod+End  { focus-column-last; }
   Mod+Ctrl+Home { move-column-to-first; }
