@@ -330,15 +330,14 @@ Item {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
       Solid {
-        startX: 4; startY: 4.5
-        PathLine { x: 11.5; y: 9 }
-        PathLine { x: 4; y: 13.5 }
-        PathLine { x: 4; y: 4.5 }
-        PathMove { x: 12.2; y: 4.5 }
-        PathLine { x: 14.2; y: 4.5 }
-        PathLine { x: 14.2; y: 13.5 }
-        PathLine { x: 12.2; y: 13.5 }
-        PathLine { x: 12.2; y: 4.5 }
+        startX: 2; startY: 4.5
+        PathLine { x: 9; y: 9 }
+        PathLine { x: 2; y: 13.5 }
+        PathLine { x: 2; y: 4.5 }
+        PathMove { x: 9; y: 4.5 }
+        PathLine { x: 16; y: 9 }
+        PathLine { x: 9; y: 13.5 }
+        PathLine { x: 9; y: 4.5 }
       }
     }
   }
@@ -348,15 +347,14 @@ Item {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
       Solid {
-        startX: 14; startY: 4.5
-        PathLine { x: 6.5; y: 9 }
-        PathLine { x: 14; y: 13.5 }
-        PathLine { x: 14; y: 4.5 }
-        PathMove { x: 3.8; y: 4.5 }
-        PathLine { x: 5.8; y: 4.5 }
-        PathLine { x: 5.8; y: 13.5 }
-        PathLine { x: 3.8; y: 13.5 }
-        PathLine { x: 3.8; y: 4.5 }
+        startX: 16; startY: 4.5
+        PathLine { x: 9; y: 9 }
+        PathLine { x: 16; y: 13.5 }
+        PathLine { x: 16; y: 4.5 }
+        PathMove { x: 9; y: 4.5 }
+        PathLine { x: 2; y: 9 }
+        PathLine { x: 9; y: 13.5 }
+        PathLine { x: 9; y: 4.5 }
       }
     }
   }

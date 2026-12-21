@@ -208,7 +208,7 @@ Singleton {
     defaultAction(n)?.invoke();
     if (!n.resident)
       n.dismiss();
-    Shell.close("history");
+    Shell.close("history", true);
   }
 
   function activate() {

@@ -118,8 +118,12 @@ Item {
           }
         }
         Button {
-          icon: root.player?.isPlaying ? "pause" : "play"
+          id: playBtn
+          property real p: root.player?.isPlaying ? 1 : 0
+          Behavior on p { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
           onClicked: root.player?.togglePlaying()
+          Glyph { anchors.centerIn: parent; name: "pause"; opacity: playBtn.p; scale: 0.6 + 0.4 * playBtn.p }
+          Glyph { anchors.centerIn: parent; name: "play"; opacity: 1 - playBtn.p; scale: 1 - 0.4 * playBtn.p }
         }
         Button {
           icon: "next"
@@ -155,7 +159,7 @@ Item {
         width: 34; height: 34; radius: 17
         ring: true
         icon: "bell"
-        onClicked: Shell.toggle("history", Shell.output)
+        onClicked: Shell.toggle("history", Shell.output, "hub")
       }
     }
 
@@ -179,6 +183,13 @@ Item {
           level: Osd.batLevel
           charging: Osd.plugged
         }
+        Label {
+          anchors.verticalCenter: parent.verticalCenter
+          visible: Osd.hasBattery
+          leftPadding: -4
+          text: Osd.batPercent
+          font.features: { "tnum": 1 }
+        }
       }
       MouseArea {
         id: iconsArea
@@ -186,7 +197,7 @@ Item {
         anchors.margins: -8
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Shell.toggle("control", Shell.output)
+        onClicked: Shell.toggle("control", Shell.output, "hub")
       }
     }
   }
