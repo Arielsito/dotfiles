@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 
 PanelWindow {
   id: root
@@ -473,24 +474,19 @@ PanelWindow {
         y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
         height: root.osdH
 
-        // flying rec dot: pill -> hub time / cc record disc
+        // flying rec dot: pill -> hub time
         Rectangle {
           id: bigDot
-          readonly property real wh: fade7.v + fade4.v
-          readonly property real t: Control.recording && wh > 0 ? root.split : 0
-          readonly property real hx: hub.x + hub.day.x + hub.day.recX
-          readonly property real hy: hub.y + hub.day.y + hub.day.recY
-          readonly property real tx: wh > 0 ? (hx * fade7.v + (control.x + control.recX + 18) * fade4.v) / wh : hx
-          readonly property real ty: wh > 0 ? (hy * fade7.v + (control.y + control.recY + 18) * fade4.v) / wh : hy
-          readonly property real size: 8 + ((10 * fade7.v + 36 * fade4.v) / Math.max(wh, 0.001) - 8) * t
+          readonly property real t: Control.recording && fade7.v > 0 ? root.split : 0
+          readonly property real size: 8 + 2 * t
           visible: t > 0 && opacity > 0
-          opacity: Math.min(1, wh)
+          opacity: fade7.v
           width: size
           height: size
           radius: size / 2
           color: Theme.rec
-          x: (clockText.x + pillDot.x + 4 - stage.x) * (1 - t) + tx * t - size / 2
-          y: (clockText.y + pillDot.y + 4 - stage.y) * (1 - t) + ty * t - size / 2
+          x: (clockText.x + pillDot.x + 4 - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.recX) * t - size / 2
+          y: (clockText.y + pillDot.y + 4 - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.recY) * t - size / 2
         }
 
         OsdContent {
@@ -521,7 +517,6 @@ PanelWindow {
 
         ControlCenter {
           id: control
-          lendRec: bigDot.visible
           showBattery: false
           // battery labels
           Fader { id: landed; on: bigBat.t >= 0.99 }
@@ -547,6 +542,7 @@ PanelWindow {
         HubPanel {
           id: hub
           lendTimer: bigTimer.visible
+          showTime: false
           today: clock.date
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
@@ -751,21 +747,43 @@ PanelWindow {
         Reveal {
           anchors.verticalCenter: parent.verticalCenter
           shown: Cava.playing
-          full: Cava.count * 5 - 2
+          full: Cava.count * 5 - 2 + 8 + 16
           gapFirst: true
           Row {
             anchors.verticalCenter: parent.verticalCenter
-            spacing: 2
-            Repeater {
-              model: Cava.count
-              Rectangle {
-                required property int index
-                anchors.verticalCenter: parent.verticalCenter
-                width: 3
-                radius: 1.5
-                height: 3 + 9 * (Cava.levels[index] ?? 0)
-                Behavior on height { NumberAnimation { duration: 60 } }
-                color: Theme.accent
+            spacing: 8
+            Row {
+              anchors.verticalCenter: parent.verticalCenter
+              spacing: 2
+              Repeater {
+                model: Cava.count
+                Rectangle {
+                  required property int index
+                  property real level: Cava.levels[index] ?? 0
+                  Behavior on level { NumberAnimation { duration: 140; easing.type: Easing.OutQuad } }
+                  anchors.verticalCenter: parent.verticalCenter
+                  width: 3
+                  radius: 1.5
+                  // even heights stay centered on whole pixels
+                  height: 4 + 2 * Math.round(4 * level)
+                  color: Cava.tint
+                  Behavior on color { ColorAnimation { duration: Theme.base } }
+                }
+              }
+            }
+            // cover
+            ClippingRectangle {
+              anchors.verticalCenter: parent.verticalCenter
+              width: 16
+              height: 16
+              radius: 4
+              color: Theme.dim
+              Image {
+                anchors.fill: parent
+                source: Cava.art
+                sourceSize.width: 32
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
               }
             }
           }
