@@ -473,21 +473,6 @@ PanelWindow {
         y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
         height: root.osdH
 
-        // flying rec dot: pill -> hub time
-        Rectangle {
-          id: bigDot
-          readonly property real t: Control.recording && (root.content === "hub" || fade7.v > 0) ? root.split : 0
-          readonly property real size: 8 + 2 * t
-          visible: t > 0 && opacity > 0
-          opacity: fade7.v
-          width: size
-          height: size
-          radius: size / 2
-          color: Theme.rec
-          x: (clockText.x + pillDot.x + 4 - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.recX) * t - size / 2
-          y: (clockText.y + pillDot.y + 4 - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.recY) * t - size / 2
-        }
-
         OsdContent {
           id: osd
           anchors.centerIn: parent
@@ -588,6 +573,21 @@ PanelWindow {
           font.features: { "tnum": 1 }
           font.pixelSize: Theme.fontSize
           font.weight: Font.DemiBold
+        }
+
+        // flying rec dot: pill -> hub time
+        Rectangle {
+          id: bigDot
+          readonly property real t: Control.recording && (root.content === "hub" || fade7.v > 0) ? root.split : 0
+          readonly property real size: 8 + 2 * t
+          visible: t > 0 && opacity > 0
+          opacity: fade7.v
+          width: size
+          height: size
+          radius: size / 2
+          color: Theme.rec
+          x: (clockText.x + pillDot.x + 4 - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.recX) * t - size / 2
+          y: (clockText.y + pillDot.y + 4 - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.recY) * t - size / 2
         }
 
         // flying countdown: left pill <-> hub

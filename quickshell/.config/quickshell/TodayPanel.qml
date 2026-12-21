@@ -46,7 +46,7 @@ Item {
       Item {
         width: root.rec ? 22 : 0
         height: 1
-        Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        Behavior on width { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       }
       Text {
         id: time
