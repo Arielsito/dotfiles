@@ -66,11 +66,6 @@ Item {
     x: root.pad
     y: root.pad
     spacing: root.gap
-    BackButton {
-      mode: "power"
-      visible: Shell.back === "control"
-      anchors.verticalCenter: parent.verticalCenter
-    }
     Repeater {
       model: root.actions
       Item {

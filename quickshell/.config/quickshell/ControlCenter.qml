@@ -373,7 +373,8 @@ Item {
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
-          onClicked: Shell.toggle("power", Shell.output, "control")
+          // terminal: no way back
+          onClicked: Shell.toggle("power", Shell.output)
         }
       }
     }
