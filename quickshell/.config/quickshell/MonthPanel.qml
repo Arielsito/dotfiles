@@ -8,8 +8,8 @@ Item {
   readonly property int pad: 22
   readonly property int cellW: 38
   readonly property int cellH: 32
-  readonly property int side: 190
-  implicitWidth: 2 * pad + side + 49 + 7 * cellW
+  readonly property int side: 220
+  implicitWidth: 2 * pad + side + 60 + 7 * cellW
   implicitHeight: 2 * pad + Math.max(weather.implicitHeight, 30 + 24 + rows * cellH)
 
   // shown month
@@ -53,6 +53,23 @@ Item {
     font.pixelSize: Theme.fontSize
     font.weight: Font.DemiBold
     font.features: { "tnum": 1 }
+  }
+  // drop + percent
+  component Humidity: Row {
+    property int value
+    property color tint: Theme.dim
+    spacing: 2
+    Item {
+      anchors.verticalCenter: parent.verticalCenter
+      width: 12; height: 14
+      Glyph { anchors.centerIn: parent; name: "drop"; color: tint; scale: 0.72 }
+    }
+    Label {
+      anchors.verticalCenter: parent.verticalCenter
+      text: value + "%"
+      color: tint
+      font.pixelSize: Theme.fontLabel
+    }
   }
   // round button, like the power one
   component Button: Rectangle {
@@ -126,13 +143,12 @@ Item {
         font.pixelSize: Theme.fontLabel
         font.letterSpacing: 0.6
       }
-      Label {
+      Humidity {
         anchors.right: parent.right
+        anchors.verticalCenter: city.verticalCenter
         visible: Weather.ready
-        text: Weather.humidity + "% humidity"
-        color: Theme.occupied
-        font.pixelSize: Theme.fontLabel
-        font.weight: Font.Medium
+        value: Weather.humidity
+        tint: Theme.occupied
       }
     }
     Item { width: 1; height: 4 }
@@ -161,11 +177,9 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: modelData.max + "°"
           }
-          Label {
+          Humidity {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: modelData.humidity + "%"
-            color: Theme.dim
-            font.pixelSize: Theme.fontLabel
+            value: modelData.humidity
           }
         }
       }
@@ -175,7 +189,7 @@ Item {
   // calendar
   Item {
     id: cal
-    x: root.pad + root.side + 49
+    x: root.pad + root.side + 60
     y: root.pad
     width: 7 * root.cellW
     height: root.height - 2 * root.pad
