@@ -17,7 +17,10 @@ Item {
   readonly property int shown: Countdown.active ? Countdown.left : typed
   readonly property real minutes: shown / 60
 
-  function setMinutes(m) { digits = String(Math.max(0, Math.min(60, Math.round(m))) * 100); }
+  function setMinutes(m) {
+    const n = Math.max(0, Math.min(60, Math.round(m)));
+    digits = n ? String(n * 100) : "";
+  }
   function go() {
     if (Countdown.active)
       Countdown.toggle();
@@ -62,7 +65,7 @@ Item {
     }
   }
 
-  // ruler: lit up to the time, drag or wheel to set
+  // ruler
   Item {
     id: ruler
     x: root.pad
@@ -79,7 +82,7 @@ Item {
         height: index % 5 ? 26 : 36
         anchors.bottom: parent.bottom
         color: index <= root.minutes && root.shown > 0 ? Theme.accent : Theme.dim
-        Behavior on color { ColorAnimation { duration: Theme.quick } }
+        Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.quick } }
       }
     }
     MouseArea {
@@ -99,7 +102,7 @@ Item {
     color: Theme.accent
     font.pixelSize: 9
     opacity: root.shown > 0 ? 1 : 0
-    Behavior on x { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
+    Behavior on x { enabled: root.visible; NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
   }
 
   // pill button
@@ -156,7 +159,8 @@ Item {
     }
     Button {
       strong: true
-      opacity: Countdown.active || root.typed > 0 ? 1 : 0.4
+      enabled: Countdown.active || root.typed > 0
+      opacity: enabled ? 1 : 0.4
       label: !Countdown.active ? "Start Timer" : Countdown.paused ? "Resume" : "Pause"
       onClicked: root.go()
     }
@@ -178,8 +182,8 @@ Item {
     anchors.bottomMargin: root.pad - 8
     text: Countdown.format(root.shown)
     color: root.shown === 0 ? Theme.occupied : Countdown.paused ? Theme.muted : Theme.accent
-    Behavior on color { ColorAnimation { duration: Theme.fast } }
-    font.pixelSize: 56
+    Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
+    font.pixelSize: root.shown >= 3600 ? 40 : 56
     font.weight: Font.Bold
   }
 }

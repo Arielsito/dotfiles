@@ -5,10 +5,10 @@ import Quickshell
 Singleton {
   id: root
 
-  // none, launcher, themes, history, control, hub
+  // none, launcher, themes, history, control, hub, timer
   property string mode: "none"
   property string output: ""
-  // return mode
+  // return mode, kept until the next open (back arrows fade out with it)
   property string back: ""
 
   function toggle(m, out, from) {
@@ -27,15 +27,12 @@ Singleton {
   function close(m, home) {
     if (mode !== m)
       return;
-    if (home)
-      back = "";
-    leave();
+    leave(home);
   }
 
-  function leave() {
-    const b = back;
-    back = "";
-    // back on the hub: pinned, you were using it
+  function leave(home) {
+    const b = home || back === mode ? "" : back;
+    // pin hub on return
     if (b === "hub")
       Hub.pinned = true;
     mode = b || "none";
@@ -47,10 +44,8 @@ Singleton {
   Connections {
     target: Niri
     function onMoved() {
-      if (!handover.running) {
-        root.back = "";
+      if (!handover.running)
         root.mode = "none";
-      }
     }
   }
 }

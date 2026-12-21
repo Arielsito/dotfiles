@@ -21,7 +21,8 @@ Singleton {
     total = Math.max(0, seconds);
     left = total;
     paused = false;
-    tick.restart();
+    if (left > 0)
+      tick.restart();
   }
   function toggle() {
     if (active)
