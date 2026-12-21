@@ -105,7 +105,8 @@ Item {
         Glyph {
           anchors.centerIn: parent
           name: btn.modelData.icon
-          color: btn.p > 0.5 ? Theme.barBg : btn.lit ? btn.tint : Theme.fg
+          // never tint on its own fill
+          color: btn.p > 0.5 ? Theme.barBg : btn.p > 0 ? Theme.fg : btn.lit ? btn.tint : Theme.fg
           Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
         MouseArea {
@@ -126,12 +127,11 @@ Item {
 
   // caption: fades out, swaps, slides back in
   readonly property string label: !shown ? "" : shown.hold ? "Hold to " + shown.name.toLowerCase() : shown.name
-  readonly property color labelColor: shown?.danger ? Theme.rec : Theme.accent
   onLabelChanged: swap.restart()
   SequentialAnimation {
     id: swap
     NumberAnimation { target: caption; property: "opacity"; to: 0; duration: Theme.quick / 2 }
-    ScriptAction { script: { caption.text = root.label || " "; caption.color = root.labelColor; } }
+    ScriptAction { script: caption.text = root.label || " " }
     ParallelAnimation {
       NumberAnimation { target: caption; property: "opacity"; to: root.label ? 1 : 0; duration: Theme.quick; easing.type: Easing.OutCubic }
       NumberAnimation { target: caption; property: "shift"; from: 4; to: 0; duration: Theme.quick; easing.type: Easing.OutCubic }
@@ -144,6 +144,7 @@ Item {
     y: row.y + root.size + 16 + shift
     text: " "
     opacity: 0
+    color: Theme.muted
     font.family: Theme.font
     font.pixelSize: Theme.fontLabel
     font.weight: Font.Medium
