@@ -33,7 +33,7 @@ Item {
   property string asking: ""
 
   // scan only once the panel is fully out
-  readonly property bool scanning: opacity === 1 && Control.panel === kind
+  readonly property bool scanning: opacity === 1 && Control.panel === kind && (kind !== "bluetooth" || Control.btOn)
   onScanningChanged: {
     if (kind === "wifi" && Osd.wifiDev)
       Osd.wifiDev.scannerEnabled = scanning;
@@ -88,6 +88,16 @@ Item {
     Label {
       anchors.verticalCenter: parent.verticalCenter
       text: root.kind === "wifi" || root.kind === "bluetooth" ? "nearby" : "available"
+      color: Theme.muted
+      font.weight: Font.Medium
+      font.pixelSize: Theme.fontLabel
+    }
+    Label {
+      anchors.verticalCenter: parent.verticalCenter
+      text: "· Searching…"
+      opacity: root.kind === "bluetooth" && (Control.adapter?.discovering ?? false) ? 1 : 0
+      visible: opacity > 0
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
       color: Theme.muted
       font.weight: Font.Medium
       font.pixelSize: Theme.fontLabel

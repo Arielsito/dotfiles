@@ -32,7 +32,26 @@ Singleton {
   readonly property var adapter: Bluetooth.defaultAdapter
   readonly property bool btOn: adapter?.enabled ?? false
   readonly property var btDevice: (Bluetooth.devices?.values ?? []).find(d => d?.connected) ?? null
-  function toggleBt() { if (adapter) adapter.enabled = !adapter.enabled; }
+  // rfkill keeps it off across reboots
+  function toggleBt() {
+    if (btOn) {
+      adapter.enabled = false;
+      Quickshell.execDetached(["rfkill", "block", "bluetooth"]);
+    } else {
+      btUnblock.running = true;
+    }
+  }
+  Process {
+    id: btUnblock
+    command: ["rfkill", "unblock", "bluetooth"]
+    onExited: btPower.restart()
+  }
+  // the adapter needs a moment after unblocking
+  Timer {
+    id: btPower
+    interval: 400
+    onTriggered: if (root.adapter) root.adapter.enabled = true
+  }
 
   // power profile
   readonly property var profiles: PowerProfiles.hasPerformanceProfile
