@@ -46,7 +46,8 @@ Scope {
   Process {
     id: hold
     running: true
-    command: ["systemd-inhibit", "--what=sleep", "--mode=delay", "--who=quickshell", "--why=lock first", "sleep", "infinity"]
+    // dies with the shell
+    command: ["sh", "-c", "q=$PPID; exec systemd-inhibit --what=sleep --mode=delay --who=quickshell --why='lock first' tail --pid=$q -f /dev/null"]
   }
   Process {
     id: locker
@@ -56,7 +57,7 @@ Scope {
   }
   Process {
     running: true
-    command: ["dbus-monitor", "--system", "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'"]
+    command: ["sh", "-c", "q=$PPID; dbus-monitor --system \"type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'\" & m=$!; tail --pid=$q -f /dev/null; kill $m"]
     stdout: SplitParser {
       onRead: line => {
         if (line.includes("boolean true")) {
