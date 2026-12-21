@@ -20,7 +20,7 @@ Singleton {
   function toggle() { Shell.toggle("control"); }
   function close() { Shell.close("control"); }
 
-  // side panel: wifi, bluetooth, output, input
+  // side panel: wifi, bluetooth, output, input, power
   property string panel: ""
   function openPanel(p) { panel = panel === p ? "" : p; }
 
@@ -42,8 +42,37 @@ Singleton {
   readonly property int profileLevel: [0, 1, 2][PowerProfiles.profile] ?? 1
   function cycleProfile() {
     const i = profiles.indexOf(PowerProfiles.profile);
-    PowerProfiles.profile = profiles[(i + 1) % profiles.length];
+    setProfile(profiles[(i + 1) % profiles.length]);
   }
+  function setProfile(p) {
+    saved.autoProfile = false;
+    PowerProfiles.profile = p;
+  }
+  // automatic by battery: saver unplugged, balanced plugged
+  readonly property bool autoProfile: saved.autoProfile
+  function setAuto(on) {
+    saved.autoProfile = on;
+    if (on)
+      applyAuto();
+  }
+  function applyAuto() {
+    PowerProfiles.profile = UPower.onBattery ? PowerProfile.PowerSaver : PowerProfile.Balanced;
+  }
+  Connections {
+    target: UPower
+    function onOnBatteryChanged() {
+      if (saved.autoProfile)
+        root.applyAuto();
+    }
+  }
+  PersistentProperties {
+    id: saved
+    reloadableId: "control"
+    property bool autoProfile: false
+  }
+  // battery health
+  readonly property var battery: (UPower.devices?.values ?? []).find(d => d?.isLaptopBattery) ?? null
+  readonly property string batHealth: battery?.healthSupported ? Math.round(battery.healthPercentage) + "%" : ""
 
   // awake: Bar's IdleInhibitor follows this
   property bool awake: false

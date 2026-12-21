@@ -210,9 +210,11 @@ PanelWindow {
   // narrow screens
   readonly property real sideW: Math.round(Math.max(0, Math.min(control.implicitWidth * 2 / 3, (width - control.implicitWidth) / 2 - dropGap - Theme.barMargin)))
   property string sideShown: ""
-  readonly property bool sideLeft: sideShown === "wifi"
+  // wifi and power open left
+  function leftKind(k) { return k === "wifi" || k === "power"; }
+  readonly property bool sideLeft: leftKind(sideShown)
   readonly property bool sideWanted: controlling && Control.panel !== ""
-  readonly property bool sideOut: sideWanted && (Control.panel === "wifi") === sideLeft && sideShown !== ""
+  readonly property bool sideOut: sideWanted && leftKind(Control.panel) === sideLeft && sideShown !== ""
   property real sideT: sideOut ? 1 : 0
   Behavior on sideT { NumberAnimation { duration: Theme.base; easing.type: Easing.InOutCubic } }
   // content once full width
@@ -239,7 +241,7 @@ PanelWindow {
     if (!controlling || !Control.panel || Control.panel === sideShown)
       return;
     // same side: fade, swap
-    if (sideT > 0 && (Control.panel === "wifi") === sideLeft)
+    if (sideT > 0 && leftKind(Control.panel) === sideLeft)
       sideSwap.restart();
     else if (sideT === 0)
       sideShown = Control.panel;

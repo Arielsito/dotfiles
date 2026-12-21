@@ -130,6 +130,8 @@ Item {
     property string title
     property bool on
     property color tint: Theme.accent
+    // right click opens it
+    property string panel
     signal clicked()
     height: 52
     radius: 26
@@ -172,8 +174,9 @@ Item {
       id: sArea
       anchors.fill: parent
       hoverEnabled: true
+      acceptedButtons: Qt.LeftButton | Qt.RightButton
       cursorShape: Qt.PointingHandCursor
-      onClicked: small.clicked()
+      onClicked: e => e.button === Qt.RightButton ? (small.panel && Control.openPanel(small.panel)) : small.clicked()
     }
   }
 
@@ -294,7 +297,7 @@ Item {
       id: header
       width: parent.width
       height: 34
-      // battery: back to the bar
+      // battery: power panel
       Hover { anchors.fill: batRow; anchors.margins: -8; radius: 12; on: batArea.containsMouse }
       MouseArea {
         id: batArea
@@ -303,10 +306,30 @@ Item {
         anchors.margins: -8
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
-        onClicked: Shell.close("control")
+        onClicked: Control.openPanel("power")
+      }
+      // back to the hub
+      Rectangle {
+        id: back
+        visible: Shell.back === "hub"
+        anchors.verticalCenter: parent.verticalCenter
+        width: 34; height: 34; radius: 17
+        color: "transparent"
+        border.width: 1
+        border.color: Theme.dim
+        Hover { radius: 17; on: backArea.containsMouse }
+        Glyph { anchors.centerIn: parent; name: "chevron"; rotation: 180 }
+        MouseArea {
+          id: backArea
+          anchors.fill: parent
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: Shell.close("control")
+        }
       }
       Row {
         id: batRow
+        x: back.visible ? back.width + 12 : 0
         anchors.verticalCenter: parent.verticalCenter
         spacing: 8
         visible: Osd.hasBattery
@@ -396,6 +419,7 @@ Item {
         level: Control.profileLevel
         title: Control.profileName
         on: PowerProfiles.profile !== PowerProfile.Balanced
+        panel: "power"
         onClicked: Control.cycleProfile()
       }
       SmallTile {

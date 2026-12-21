@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Bluetooth
 import Quickshell.Networking
 import Quickshell.Services.Pipewire
+import Quickshell.Services.UPower
 
 // control center side list
 Item {
@@ -10,7 +11,7 @@ Item {
   property string kind
   readonly property int pad: 18
 
-  readonly property string title: ({ wifi: "Wi-Fi", bluetooth: "Bluetooth", output: "Sound output", input: "Microphone" })[kind] ?? ""
+  readonly property string title: ({ wifi: "Wi-Fi", bluetooth: "Bluetooth", output: "Sound output", input: "Microphone", power: "Power" })[kind] ?? ""
 
   // shown kind, stable order
   readonly property var items: {
@@ -22,6 +23,8 @@ Item {
       return (Bluetooth.devices?.values ?? [])
         .filter(d => d?.name && d.name !== d.address?.replace(/:/g, "-"))
         .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name));
+    if (kind === "power")
+      return Control.profiles.map(p => ({ profile: p })).concat([{ auto: true }]);
     if (kind === "output" || kind === "input")
       return (Pipewire.nodes?.values ?? [])
         .filter(n => n?.audio && !n.isStream && n.isSink === (kind === "output"));
@@ -69,6 +72,7 @@ Item {
   }
   // count
   Row {
+    visible: root.kind !== "power"
     anchors.right: parent.right
     anchors.rightMargin: root.pad
     anchors.verticalCenter: head.verticalCenter
@@ -123,7 +127,7 @@ Item {
     x: 8
     y: head.y + head.height + 12
     width: root.width - 16
-    height: root.height - y - 10
+    height: root.height - y - 10 - (root.kind === "power" ? battery.height + 12 : 0)
     clip: true
     spacing: 2
     boundsBehavior: Flickable.DragAndOvershootBounds
@@ -158,7 +162,8 @@ Item {
       id: row
       required property var modelData
       readonly property var it: modelData
-      readonly property bool active: !!(it && (root.kind === "wifi" || root.kind === "bluetooth" ? it.connected
+      readonly property bool active: !!(it && (root.kind === "power" ? (it.auto ? Control.autoProfile : PowerProfiles.profile === it.profile)
+                                   : root.kind === "wifi" || root.kind === "bluetooth" ? it.connected
                                    : it === (root.kind === "output" ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)))
       readonly property bool busy: !!(it && (root.kind === "wifi" ? it.stateChanging
                                  : root.kind === "bluetooth" ? it.pairing || it.state === BluetoothDeviceState.Connecting : false))
@@ -184,7 +189,9 @@ Item {
       function pick() {
         if (!it)
           return;
-        if (root.kind === "wifi") {
+        if (root.kind === "power") {
+          it.auto ? Control.setAuto(!Control.autoProfile) : Control.setProfile(it.profile);
+        } else if (root.kind === "wifi") {
           if (it.connected)
             return;
           if (it.known || it.security === WifiSecurityType.Open)
@@ -234,10 +241,17 @@ Item {
           tint: row.active ? Theme.accent : Theme.fg
           unlit: Theme.occupied
         }
-        Glyph {
-          visible: root.kind !== "wifi"
+        BatteryIcon {
+          visible: root.kind === "power" && !!row.it?.auto
           anchors.centerIn: parent
-          name: root.kind === "bluetooth" ? "bluetooth" : root.kind === "output" ? "speaker" : "mic"
+          level: Osd.batLevel
+          charging: Osd.plugged
+        }
+        Glyph {
+          visible: root.kind !== "wifi" && !(root.kind === "power" && row.it?.auto)
+          anchors.centerIn: parent
+          level: row.it?.profile ?? 1
+          name: root.kind === "power" ? "gauge" : root.kind === "bluetooth" ? "bluetooth" : root.kind === "output" ? "speaker" : "mic"
           on: root.kind === "bluetooth"
           color: row.active ? Theme.accent : Theme.occupied
         }
@@ -252,7 +266,8 @@ Item {
         spacing: 2
         Label {
           width: parent.width
-          text: root.kind === "wifi" || root.kind === "bluetooth" ? row.it?.name ?? "" : Control.nodeName(row.it)
+          text: root.kind === "power" ? (row.it?.auto ? "Automatic by battery" : ["Saver", "Balanced", "Performance"][row.it?.profile] ?? "")
+              : root.kind === "wifi" || root.kind === "bluetooth" ? row.it?.name ?? "" : Control.nodeName(row.it)
         }
         Label {
           width: parent.width
@@ -263,6 +278,8 @@ Item {
             const it = row.it;
             if (!it)
               return "";
+            if (root.kind === "power")
+              return it.auto ? (Control.autoProfile ? "Saver unplugged, Balanced plugged" : "Off") : row.active ? "In use" : "";
             if (row.busy)
               return "Connecting…";
             if (root.kind === "wifi")
@@ -352,6 +369,31 @@ Item {
           }
         }
       }
+    }
+  }
+
+  // battery details
+  Column {
+    id: battery
+    visible: root.kind === "power"
+    x: root.pad
+    anchors.bottom: parent.bottom
+    anchors.bottomMargin: root.pad
+    spacing: 4
+    Label {
+      text: "Battery"
+      color: Theme.muted
+      font.pixelSize: Theme.fontLabel
+    }
+    Label {
+      text: Osd.batPercent + (Control.batTime ? " · " + Control.batTime : "")
+    }
+    Label {
+      visible: Control.batHealth !== ""
+      text: "Health " + Control.batHealth
+      color: Theme.muted
+      font.weight: Font.Medium
+      font.pixelSize: Theme.fontSize
     }
   }
 }
