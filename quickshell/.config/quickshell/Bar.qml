@@ -49,7 +49,7 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading || controlling || hubbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling || (hubbing && Hub.pinned) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -73,6 +73,17 @@ PanelWindow {
   // hover grow
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
   property real grow: barHovered && !opened ? 1 : 0
+  // hub on hover
+  Timer {
+    interval: Theme.hubIn
+    running: root.barHovered && !root.opened && Shell.mode === "none"
+    onTriggered: Hub.peek(root.screen.name)
+  }
+  Timer {
+    interval: Theme.hubOut
+    running: root.hubbing && !Hub.pinned && !midHover.hovered
+    onTriggered: Hub.close()
+  }
   Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   property string content: "osd"
   property string latest: "osd"
@@ -387,15 +398,7 @@ PanelWindow {
       clip: true
 
       // only the content under the pointer holds its timer
-      // click clock
-      TapHandler {
-        enabled: !root.opened
-        onTapped: Hub.toggle(root.screen.name)
-      }
-      HoverHandler {
-        id: midHover
-        cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor
-      }
+      HoverHandler { id: midHover }
       Binding {
         target: Osd
         property: "hovered"
@@ -707,11 +710,6 @@ PanelWindow {
         y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
       }
 
-      MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: Shell.toggle("control", root.screen.name)
-      }
     }
   }
 }
