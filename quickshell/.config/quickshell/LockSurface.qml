@@ -9,8 +9,11 @@ Item {
   property bool curtain: false
   // 0 = only the bar clock, 1 = the whole lock
   property real t: 1
+  // after the bar has emptied
+  readonly property real late: Math.max(0, (t - 0.35) / 0.65)
   // the field only on the focused screen
-  readonly property bool main: !curtain && (!Niri.focusedOutput || Niri.focusedOutput === output)
+  readonly property bool here: !Niri.focusedOutput || Niri.focusedOutput === output
+  readonly property bool main: !curtain && here
 
   SystemClock { id: clock; precision: SystemClock.Minutes }
 
@@ -26,7 +29,7 @@ Item {
   }
   MultiEffect {
     anchors.fill: parent
-    opacity: root.t
+    opacity: root.late
     source: wall
     blurEnabled: true
     blur: 1
@@ -89,57 +92,109 @@ Item {
     font.pixelSize: Theme.fontSize
     font.weight: Font.DemiBold
   }
+  // frosted clock: the wallpaper, brighter, seen through the digits
   Item {
-    id: fly
-    readonly property real s0: big.width > 0 ? small.width / big.width : 1
-    width: big.width
-    height: big.height
-    x: Math.round((root.width - width) / 2)
-    y: (1 - root.t) * ((Theme.attached ? 0 : Theme.barMargin) + Theme.barHeight / 2 - height / 2) + root.t * (col.y + slot.y)
-    scale: s0 + (1 - s0) * root.t
-    Text {
-      id: big
-      anchors.centerIn: parent
-      opacity: Math.min(1, root.t * 1.6)
-      text: Qt.formatDateTime(clock.date, "hh:mm")
-      color: Qt.alpha(Theme.fg, 0.94)
-      font.family: Theme.lockFont
-      font.pixelSize: Math.round(root.height * 0.24)
-    }
-    Text {
-      id: bar
-      anchors.centerIn: parent
-      opacity: Math.max(0, 1 - root.t * 1.6)
-      text: big.text
-      color: Theme.fg
-      font.family: Theme.font
-      font.features: { "tnum": 1 }
-      // drawn big and scaled down, so it stays sharp
-      font.pixelSize: Math.max(1, Math.round(Theme.fontSize / fly.s0))
-      font.weight: Font.DemiBold
+    id: clockLayer
+    anchors.fill: parent
+    visible: false
+    layer.enabled: true
+    Item {
+      id: fly
+      readonly property real s0: big.width > 0 ? small.width / big.width : 1
+      width: big.width
+      height: big.height
+      x: Math.round((root.width - width) / 2)
+      y: (1 - root.t) * ((Theme.attached ? 0 : Theme.barMargin) + Theme.barHeight / 2 - height / 2) + root.t * (col.y + slot.y)
+      scale: s0 + (1 - s0) * root.t
+      Text {
+        id: big
+        anchors.centerIn: parent
+        opacity: Math.min(1, root.t * 1.6)
+        text: Qt.formatDateTime(clock.date, "hh:mm")
+        color: Qt.alpha(Theme.fg, 0.94)
+        font.family: Theme.lockFont
+        font.pixelSize: Math.round(root.height * 0.24)
+      }
+      Text {
+        id: bar
+        anchors.centerIn: parent
+        opacity: Math.max(0, 1 - root.t * 1.6)
+        text: big.text
+        color: Theme.fg
+        font.family: Theme.font
+        font.features: { "tnum": 1 }
+        // drawn big and scaled down, so it stays sharp
+        font.pixelSize: Math.max(1, Math.round(Theme.fontSize / fly.s0))
+        font.weight: Font.DemiBold
+      }
     }
   }
+  MultiEffect {
+    z: 1
+    anchors.fill: parent
+    source: wall
+    blurEnabled: true
+    blur: 1
+    blurMax: 64
+    brightness: 0.25
+    maskEnabled: true
+    maskSource: clockLayer
+    maskThresholdMin: 0.5
+    maskSpreadAtMin: 0.5
+    opacity: root.late
+  }
+  MultiEffect {
+    z: 1
+    anchors.fill: parent
+    source: clockLayer
+    opacity: 0.55 + 0.45 * (1 - root.late)
+  }
 
-  // password: the bar's island, only while typing; grows with each dot on the island spring
+  // the bar itself becomes the prompt: it shrinks to a lock, the dots grow it on the island spring
   Rectangle {
     id: pill
+    z: 2
     // a wrong password's dots linger through the shake
     property int ghost: 0
     readonly property int count: Lock.buffer.length || ghost
-    readonly property real goal: count ? Math.min(Theme.barHeight + count * 14, root.width - 2 * Theme.barMargin) : 0
-    property real w: 0
+    readonly property real rest: size + 24
+    readonly property real goal: count ? Math.min(size + count * 20, root.width - 2 * Theme.barMargin) : rest
+    // bigger than the bar, it grows into this
+    readonly property real size: Theme.barHeight + 10
+    property real w: rest
+    // between the bar's width and the prompt's
+    readonly property real shown: Lock.barWidth + (w - Lock.barWidth) * root.late
     property real vel: 0
     property real shake: 0
     property real shakeGoal: 0
     property real shakeVel: 0
-    visible: root.main && w > 0.5
-    x: Math.round((root.width - w) / 2 + shake)
-    y: Theme.barMargin
-    width: Math.round(w)
-    height: Theme.barHeight
+    visible: root.here
+    // overlaps the bar a little before it shrinks, so the two windows never show a gap
+    opacity: root.t >= 0.3 ? 1 : 0
+    x: Math.round((root.width - shown) / 2 + shake)
+    y: Theme.attached ? 0 : Theme.barMargin
+    width: Math.round(shown)
+    height: Theme.barHeight + (size - Theme.barHeight) * root.late
     radius: height / 2
     color: Theme.barBg
-    clip: true
+    // the bar's shadow, so the handoff matches
+    layer.enabled: true
+    layer.effect: MultiEffect {
+      shadowEnabled: true
+      shadowColor: Theme.shadow
+      shadowBlur: 0.8
+      shadowVerticalOffset: 2
+    }
+
+    Glyph {
+      anchors.centerIn: parent
+      name: "lock"
+      color: Theme.fg
+      opacity: pill.count || Lock.opening ? 0 : root.late
+      scale: pill.count || Lock.opening ? 0.6 : 1
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+    }
 
     Row {
       id: dots
@@ -153,12 +208,12 @@ Item {
           required property int index
           readonly property bool on: index < pill.count
           visible: width > 0.01
-          width: on ? 14 : 0
-          height: 7
+          width: on ? 20 : 0
+          height: 10
           Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
           Rectangle {
             anchors.centerIn: parent
-            width: 7; height: 7; radius: 3.5
+            width: 10; height: 10; radius: 5
             color: Theme.fg
             scale: parent.on ? 1 : 0
             Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
@@ -177,10 +232,7 @@ Item {
         for (let n = 0; n < 4; n++) {
           pill.vel += (k * (pill.goal - pill.w) - c * pill.vel) * dt / 4;
           pill.w += pill.vel * dt / 4;
-          if (pill.w <= 0 && pill.vel < 0) {
-            pill.w = 0;
-            pill.vel = 0;
-          }
+
           pill.shakeVel += (k * (pill.shakeGoal - pill.shake) - c * pill.shakeVel) * dt / 4;
           pill.shake += pill.shakeVel * dt / 4;
         }

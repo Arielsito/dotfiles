@@ -17,6 +17,10 @@ Singleton {
   readonly property bool checking: pam.active
   // a copy of the lock over the session: the clock flies between the bar and the center
   property bool curtain: false
+  // the bar's idle width, where the prompt starts and ends
+  property real barWidth: 200
+  // unlocking: no lock icon on the way out
+  property bool opening: false
   property real show: 1
   signal failed(int dots)
   // a check only counts for the lock it started in
@@ -29,6 +33,7 @@ Singleton {
       pam.abort();
     up.stop();
     open.stop();
+    opening = false;
     buffer = "";
     Shell.close(Shell.mode, true);
     if (locked) {
@@ -61,6 +66,7 @@ Singleton {
         return;
       if (result === PamResult.Success) {
         // the curtain maps under the lock first, then the lock opens
+        root.opening = true;
         root.curtain = true;
         open.restart();
       } else {
@@ -86,6 +92,7 @@ Singleton {
     easing.type: Easing.InOutCubic
     onFinished: {
       root.curtain = false;
+      root.opening = false;
       root.show = 1;
     }
   }

@@ -216,6 +216,10 @@ PanelWindow {
   readonly property real idleSpan: 2 * sideWidth + idleWidth
   readonly property real wholeSpan: idleSpan + (osdWidth - idleSpan) * split
   readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
+  // lock: the bar empties first, then the lock's copy of it shrinks to the prompt
+  readonly property real lockFade: Lock.locked ? 1 : Lock.curtain ? Math.min(1, Lock.show / 0.3) : 0
+  // lock: the prompt grows from this
+  Binding { target: Lock; property: "barWidth"; value: root.span; when: !root.opened && !Lock.curtain && !Lock.locked }
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: gooK * Math.sin(Math.PI * split)
   // hover grows it both ways
@@ -319,6 +323,8 @@ PanelWindow {
 
   Item {
     id: shape
+    // lock: the lock's copy takes over once the bar is empty
+    opacity: root.lockFade >= 1 ? 0 : 1
     // whole pixels
     x: Math.round((parent.width - width) / 2)
     y: Math.round(root.top - root.pad)
@@ -738,7 +744,7 @@ PanelWindow {
 
       Row {
         id: leftArea
-        opacity: Math.pow(1 - root.tuck, 3)
+        opacity: Math.pow(1 - root.tuck, 3) * (1 - root.lockFade)
         visible: opacity > 0
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2 + root.growShift) - shape.x - leftCircle.x
@@ -811,7 +817,7 @@ PanelWindow {
       StatusSplit {
         id: statusArea
         hideBattery: bigBat.visible
-        opacity: Math.pow(1 - root.tuck, 3)
+        opacity: Math.pow(1 - root.tuck, 3) * (1 - root.lockFade)
         visible: opacity > 0
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2 - root.growShift) - shape.x - rightCircle.x
