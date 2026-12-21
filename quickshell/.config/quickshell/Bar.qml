@@ -289,8 +289,8 @@ PanelWindow {
   // hover up to the screen's edge (idle or peeking hub)
   Item {
     id: topEdge
-    x: root.peeking ? shape.x + mid.x : shape.x + leftCircle.x
-    width: root.peeking ? mid.width : rightCircle.x + rightCircle.width - leftCircle.x
+    x: shape.x + (root.peeking ? Math.min(mid.x, leftCircle.x) : leftCircle.x)
+    width: (root.peeking ? Math.max(mid.x + mid.width, rightCircle.x + rightCircle.width) : rightCircle.x + rightCircle.width) - (x - shape.x)
     height: root.opened && !root.peeking ? 0 : Math.max(0, shape.y + mid.y)
     HoverHandler { id: topHover }
   }
@@ -550,7 +550,7 @@ PanelWindow {
           opacity: fade7.v
           signal: Osd.wifiSignal
           wifiOff: Osd.wifiOff
-          // rides the growing edge, or the island clips it
+          // clamped to mid
           x: Math.min((rightCircle.x + statusArea.x + statusArea.network.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.wifiX) * t, mid.width - stage.x - width - 40)
           y: Math.min((rightCircle.y + statusArea.y + statusArea.network.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.wifiY) * t, mid.height - stage.y - height - 10)
         }

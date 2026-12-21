@@ -8,7 +8,6 @@ Item {
   property date today
   property bool showTime: true
   readonly property alias day: center
-  readonly property int pad: 22
   readonly property int side: 260
   // bar draws wifi and battery
   property bool showStatus: true
