@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Widgets
 
 // power menu: circles; the risky ones need a hold
 Item {
@@ -93,21 +94,26 @@ Item {
           Behavior on border.color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
         Hover { radius: root.size / 2; on: area.containsMouse || root.sel === btn.index }
-        Rectangle {
-          anchors.centerIn: parent
-          width: parent.width
-          height: width
-          radius: width / 2
-          color: btn.tint
-          scale: btn.p
-          opacity: btn.p > 0 ? 1 : 0
-        }
         Glyph {
           anchors.centerIn: parent
           name: btn.modelData.icon
-          // never tint on its own fill
-          color: btn.p > 0.5 ? Theme.barBg : btn.p > 0 ? Theme.fg : btn.lit ? btn.tint : Theme.fg
+          color: btn.lit ? btn.tint : Theme.fg
           Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
+        }
+        // fill: the icon turns negative inside its radius
+        ClippingRectangle {
+          anchors.centerIn: parent
+          // even sizes stay centered on whole pixels
+          width: 2 * Math.round(root.size * btn.p / 2)
+          height: width
+          radius: width / 2
+          visible: width > 0
+          color: btn.tint
+          Glyph {
+            anchors.centerIn: parent
+            name: btn.modelData.icon
+            color: Theme.barBg
+          }
         }
         MouseArea {
           id: area
