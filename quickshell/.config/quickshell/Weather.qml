@@ -15,7 +15,7 @@ Singleton {
   property int humidity: 0
   property int code: 0
   property bool day: true
-  // next days: { date, max, code }
+  // next days: { date, max, code, humidity }
   property var days: []
 
   readonly property string text: describe(code)
@@ -56,14 +56,15 @@ Singleton {
         days = j.daily.time.slice(1, 4).map((t, i) => ({
           date: new Date(t + "T12:00"),
           max: Math.round(j.daily.temperature_2m_max[i + 1]),
-          code: j.daily.weather_code[i + 1]
+          code: j.daily.weather_code[i + 1],
+          humidity: Math.round(j.daily.relative_humidity_2m_mean[i + 1])
         }));
         ready = true;
       } catch (e) {}
     };
     xhr.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
       + "&current=temperature_2m,relative_humidity_2m,weather_code,is_day"
-      + "&daily=weather_code,temperature_2m_max&forecast_days=4&timezone=auto");
+      + "&daily=weather_code,temperature_2m_max,relative_humidity_2m_mean&forecast_days=4&timezone=auto");
     xhr.send();
   }
 

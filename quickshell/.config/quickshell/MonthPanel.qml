@@ -136,7 +136,7 @@ Item {
       }
     }
     Item { width: 1; height: 4 }
-    Rectangle { width: root.side; height: 1; color: Theme.dim }
+    Rectangle { width: root.side; height: 1; color: Qt.alpha(Theme.dim, 0.55) }
     Item { width: 1; height: 8 }
     // next days
     Row {
@@ -160,6 +160,12 @@ Item {
           Label {
             anchors.horizontalCenter: parent.horizontalCenter
             text: modelData.max + "°"
+          }
+          Label {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: modelData.humidity + "%"
+            color: Theme.dim
+            font.pixelSize: Theme.fontLabel
           }
         }
       }
