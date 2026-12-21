@@ -68,6 +68,8 @@ Item {
       MouseArea {
         id: dialArea
         anchors.centerIn: parent
+        // the numbers sit high in the dial
+        anchors.verticalCenterOffset: -2
         width: 5 * dial.step + 8
         height: parent.height + 12
         hoverEnabled: true
