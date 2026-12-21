@@ -52,7 +52,7 @@ Item {
     font.features: { "tnum": 1 }
   }
 
-  // dial: centered on the time, fades to the sides
+  // dial
   property real pos: minutes
   Behavior on pos { enabled: root.visible && !drag.pressed; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   function fade(off) { return Math.max(0, 1 - Math.pow(Math.abs(off) / 30, 1.6)); }
@@ -72,7 +72,7 @@ Item {
         readonly property bool here: m === Math.round(root.minutes) && root.shown > 0
         visible: m >= 0 && opacity > 0
         opacity: root.fade(off)
-        x: ruler.width / 2 + off * root.step
+        x: ruler.width / 2 + off * root.step - 1
         width: 2
         height: ruler.height
         Text {
@@ -94,7 +94,7 @@ Item {
         }
       }
     }
-    // drag turns the dial, wheel by a minute
+    // drag / wheel
     MouseArea {
       id: drag
       anchors.fill: parent
@@ -104,10 +104,10 @@ Item {
       property real startPos
       onPressed: e => { startX = e.x; startPos = root.pos; }
       onPositionChanged: e => {
-        root.pos = Math.max(0, startPos - (e.x - startX) / root.step);
+        root.pos = Math.max(0, Math.min(5999, startPos - (e.x - startX) / root.step));
         root.setMinutes(root.pos);
       }
-      onReleased: root.pos = Qt.binding(() => root.minutes)
+      onPressedChanged: if (!pressed) root.pos = Qt.binding(() => root.minutes)
       onWheel: e => root.setMinutes(Math.round(root.minutes) + (e.angleDelta.y > 0 ? 1 : -1))
     }
   }
