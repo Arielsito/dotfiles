@@ -4,8 +4,8 @@ import QtQuick
 Item {
   id: root
   readonly property int pad: 22
-  readonly property int step: 7
-  implicitWidth: 2 * pad + 60 * step
+  readonly property real step: 6.2
+  implicitWidth: Math.round(2 * pad + 60 * step)
   implicitHeight: 196
 
   // typed digits fill from the right (h h m m s s)
@@ -67,7 +67,9 @@ Item {
       model: 61
       Item {
         required property int index
-        readonly property int m: Math.round(root.pos) - 30 + index
+        // a tick keeps its minute, wraps at the faded edge
+        readonly property int base: Math.round(root.pos) - 30
+        readonly property int m: base + ((index - base) % 61 + 61) % 61
         readonly property real off: m - root.pos
         readonly property bool here: m === Math.round(root.minutes) && root.shown > 0
         visible: m >= 0 && opacity > 0
@@ -80,6 +82,7 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           text: parent.m
           color: parent.m <= root.minutes && root.shown > 0 ? Theme.fg : Theme.occupied
+          Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.base } }
           font.family: Theme.font
           font.pixelSize: Theme.fontLabel
           font.weight: Font.DemiBold
@@ -89,8 +92,10 @@ Item {
           anchors.bottom: parent.bottom
           width: 2
           radius: 1
-          height: parent.here ? 44 : parent.m % 5 ? 22 : 30
+          height: parent.here ? 40 : parent.m % 5 ? 20 : 26
           color: parent.here || parent.m <= root.minutes && root.shown > 0 ? Theme.accent : Theme.dim
+          Behavior on height { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+          Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.base } }
         }
       }
     }
