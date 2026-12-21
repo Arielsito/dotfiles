@@ -35,9 +35,9 @@ Singleton {
   function leave() {
     const b = back;
     back = "";
-    // unpin hub
+    // back on the hub: pinned, you were using it
     if (b === "hub")
-      Hub.pinned = false;
+      Hub.pinned = true;
     mode = b || "none";
   }
 
