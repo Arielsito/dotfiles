@@ -21,6 +21,27 @@ Item {
     return ps.find(p => p.isPlaying) ?? ps[0] ?? null;
   }
 
+  // round button, like the power one
+  component Button: Rectangle {
+    id: btn
+    property string icon
+    property bool ring: false
+    signal clicked()
+    width: 30; height: 30; radius: 15
+    color: "transparent"
+    border.width: ring ? 1 : 0
+    border.color: Theme.dim
+    Hover { radius: btn.radius; on: btnArea.containsMouse }
+    Glyph { anchors.centerIn: parent; name: btn.icon }
+    MouseArea {
+      id: btnArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: btn.clicked()
+    }
+  }
+
   component Label: Text {
     color: Theme.fg
     font.family: Theme.font
@@ -77,6 +98,32 @@ Item {
         color: Theme.muted
         font.weight: Font.Medium
       }
+      // controls
+      Row {
+        visible: !!root.player
+        x: -6
+        topPadding: 4
+        spacing: 2
+        // past 3 s, previous restarts the track
+        Button {
+          icon: "prev"
+          onClicked: {
+            const p = root.player;
+            if (p.canSeek && p.position > 3)
+              p.position = 0;
+            else
+              p.previous();
+          }
+        }
+        Button {
+          icon: root.player?.isPlaying ? "pause" : "play"
+          onClicked: root.player.togglePlaying()
+        }
+        Button {
+          icon: "next"
+          onClicked: root.player.next()
+        }
+      }
     }
   }
 
@@ -95,22 +142,18 @@ Item {
     spacing: 14
 
     // notifications
-    Item {
+    Row {
       anchors.right: parent.right
-      width: news.implicitWidth
-      height: news.implicitHeight
-      Hover { anchors.fill: newsArea; radius: 10; on: newsArea.containsMouse }
+      spacing: 10
       Label {
-        id: news
+        anchors.verticalCenter: parent.verticalCenter
         text: Notifs.fresh ? Notifs.fresh + " new" : "All caught up"
         color: Notifs.fresh ? Theme.fg : Theme.muted
       }
-      MouseArea {
-        id: newsArea
-        anchors.fill: parent
-        anchors.margins: -8
-        hoverEnabled: true
-        cursorShape: Qt.PointingHandCursor
+      Button {
+        width: 34; height: 34; radius: 17
+        ring: true
+        icon: "bell"
         onClicked: Shell.toggle("history", Shell.output)
       }
     }

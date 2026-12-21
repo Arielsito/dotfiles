@@ -270,6 +270,97 @@ Item {
     }
   }
 
+  // bell
+  Component {
+    id: bellIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        startX: 5.2; startY: 12.8
+        PathLine { x: 5.2; y: 8.6 }
+        PathArc { x: 12.8; y: 8.6; radiusX: 3.8; radiusY: 3.8 }
+        PathLine { x: 12.8; y: 12.8 }
+        PathMove { x: 3.8; y: 12.8 }
+        PathLine { x: 14.2; y: 12.8 }
+        PathMove { x: 7.6; y: 15.2 }
+        PathArc { x: 10.4; y: 15.2; radiusX: 1.4; radiusY: 1.4; direction: PathArc.Counterclockwise }
+        PathMove { x: 9; y: 3.4 }
+        PathLine { x: 9; y: 4.8 }
+      }
+    }
+  }
+
+  // media
+  Component {
+    id: playIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Solid {
+        startX: 6; startY: 3.8
+        PathLine { x: 14.5; y: 9 }
+        PathLine { x: 6; y: 14.2 }
+        PathLine { x: 6; y: 3.8 }
+      }
+    }
+  }
+  Component {
+    id: pauseIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Solid {
+        startX: 5; startY: 4
+        PathLine { x: 7.8; y: 4 }
+        PathLine { x: 7.8; y: 14 }
+        PathLine { x: 5; y: 14 }
+        PathLine { x: 5; y: 4 }
+        PathMove { x: 10.2; y: 4 }
+        PathLine { x: 13; y: 4 }
+        PathLine { x: 13; y: 14 }
+        PathLine { x: 10.2; y: 14 }
+        PathLine { x: 10.2; y: 4 }
+      }
+    }
+  }
+  Component {
+    id: nextIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Solid {
+        startX: 4; startY: 4.5
+        PathLine { x: 11.5; y: 9 }
+        PathLine { x: 4; y: 13.5 }
+        PathLine { x: 4; y: 4.5 }
+        PathMove { x: 12.2; y: 4.5 }
+        PathLine { x: 14.2; y: 4.5 }
+        PathLine { x: 14.2; y: 13.5 }
+        PathLine { x: 12.2; y: 13.5 }
+        PathLine { x: 12.2; y: 4.5 }
+      }
+    }
+  }
+  Component {
+    id: prevIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Solid {
+        startX: 14; startY: 4.5
+        PathLine { x: 6.5; y: 9 }
+        PathLine { x: 14; y: 13.5 }
+        PathLine { x: 14; y: 4.5 }
+        PathMove { x: 3.8; y: 4.5 }
+        PathLine { x: 5.8; y: 4.5 }
+        PathLine { x: 5.8; y: 13.5 }
+        PathLine { x: 3.8; y: 13.5 }
+        PathLine { x: 3.8; y: 4.5 }
+      }
+    }
+  }
+
   // power
   Component {
     id: powerIcon
@@ -398,6 +489,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
   }
 }
