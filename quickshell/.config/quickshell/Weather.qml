@@ -197,7 +197,7 @@ Singleton {
       return;
     }
     dirty = false;
-    writer.command = ["sh", "-c", "mkdir -p \"$(dirname \"$0\")\" && printf '%s' \"$1\" > \"$0.tmp\" && mv -f \"$0.tmp\" \"$0\"", file,
+    writer.command = ["sh", "-c", "umask 077; mkdir -p \"$(dirname \"$0\")\" && printf '%s' \"$1\" > \"$0.tmp\" && mv -f \"$0.tmp\" \"$0\"", file,
       JSON.stringify({ manual: manual, auto: auto, autoAt: autoAt, last: last })];
     writer.running = true;
   }
