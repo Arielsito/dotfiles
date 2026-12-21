@@ -14,17 +14,23 @@ Singleton {
   property string buffer: ""
   // optional line under the date, from settings later
   property string message: ""
-  property bool leaving: false
   readonly property bool checking: pam.active
+  // unlock: a copy of the lock above the session slides up
+  property bool curtain: false
+  property real lift: 0
   signal failed()
 
   function lock() {
-    leaving = false;
+    up.stop();
+    open.stop();
+    lift = 0;
+    curtain = false;
     buffer = "";
+    Shell.close(Shell.mode, true);
     locked = true;
   }
   function submit() {
-    if (buffer && !pam.active && !leaving)
+    if (buffer && !pam.active && !curtain)
       pam.start();
   }
 
@@ -34,26 +40,37 @@ Singleton {
     config: "password.conf"
     onResponseRequiredChanged: if (responseRequired) respond(root.buffer)
     onCompleted: result => {
+      root.buffer = "";
       if (result === PamResult.Success) {
-        root.leaving = true;
-        away.restart();
+        // the curtain maps under the lock first, then the lock opens
+        root.curtain = true;
+        open.restart();
       } else {
-        root.buffer = "";
         root.failed();
       }
     }
   }
-  // the content slides up, then the session opens
   Timer {
-    id: away
-    interval: Theme.morph
+    id: open
+    interval: 60
     onTriggered: {
       root.locked = false;
-      root.leaving = false;
-      root.buffer = "";
+      up.restart();
     }
   }
-
+  NumberAnimation {
+    id: up
+    target: root
+    property: "lift"
+    from: 0
+    to: 1
+    duration: Theme.morph
+    easing.type: Easing.InOutCubic
+    onFinished: {
+      root.curtain = false;
+      root.lift = 0;
+    }
+  }
   WlSessionLock {
     id: session
     locked: root.locked
@@ -63,6 +80,26 @@ Singleton {
       LockSurface {
         anchors.fill: parent
         output: surface.screen?.name ?? ""
+      }
+    }
+  }
+
+  Variants {
+    model: root.curtain ? Quickshell.screens : []
+    PanelWindow {
+      required property var modelData
+      screen: modelData
+      anchors { top: true; bottom: true; left: true; right: true }
+      exclusionMode: ExclusionMode.Ignore
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.namespace: "quickshell-unlock"
+      color: "transparent"
+      LockSurface {
+        width: parent.width
+        height: parent.height
+        y: -root.lift * parent.height
+        output: modelData.name
+        curtain: true
       }
     }
   }

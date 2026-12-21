@@ -147,11 +147,6 @@ Singleton {
     onTriggered: root.recSeconds++
   }
 
-  function lock() {
-    close();
-    Quickshell.execDetached(["swaylock", "-f", "-c", Theme.barBg.toString().slice(-6)]);
-  }
-
   // audio
   readonly property PwNode sink: Pipewire.defaultAudioSink
   readonly property PwNode source: Pipewire.defaultAudioSource
