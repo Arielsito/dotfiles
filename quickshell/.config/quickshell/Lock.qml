@@ -48,10 +48,11 @@ Singleton {
     config: "password.conf"
     onResponseRequiredChanged: if (responseRequired) respond(root.buffer)
     onCompleted: result => {
-      root.buffer = "";
       if (root.authSeq !== root.seq)
         return;
+      // a wrong one empties after its shake
       if (result === PamResult.Success) {
+        root.buffer = "";
         // the curtain maps under the lock first, then the lock opens
         root.curtain = true;
         open.restart();

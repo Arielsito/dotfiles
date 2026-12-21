@@ -62,91 +62,95 @@ Item {
       font.pixelSize: Theme.fontSize
     }
 
-    Item { width: 1; height: 44 }
-
-    // password pill, island style
-    Rectangle {
-      id: pill
-      anchors.horizontalCenter: parent.horizontalCenter
-      opacity: root.main ? 1 : 0
-      property real shake: 0
-      transform: Translate { x: pill.shake }
-      width: Math.max(120, dots.width + 36)
-      height: 36
-      radius: 18
-      color: Theme.barBg
-      border.width: 1
-      border.color: pill.wrong ? Theme.rec : Lock.checking ? Qt.alpha(Theme.accent, 0.6) : Theme.dim
-      Behavior on width { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
-      Behavior on border.color { ColorAnimation { duration: Theme.fast } }
-
-      Row {
-        id: dots
-        anchors.centerIn: parent
-        spacing: 7
-        Repeater {
-          model: Lock.buffer.length
-          Rectangle {
-            width: 7; height: 7; radius: 3.5
-            color: Theme.fg
-            scale: 0
-            Component.onCompleted: scale = 1
-            Behavior on scale { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutBack } }
-          }
-        }
-      }
-
-      // wrong password: a short shake, each step eased by the island's spring
-      property bool wrong: false
-      property var steps: []
-      property real goal: 0
-      property real vel: 0
-      Timer {
-        id: step
-        interval: 60
-        repeat: true
-        onTriggered: {
-          if (pill.steps.length) {
-            pill.goal = pill.steps[0];
-            pill.steps = pill.steps.slice(1);
-          } else {
-            stop();
-            pill.wrong = false;
-          }
-        }
-      }
-      FrameAnimation {
-        id: spring
-        running: step.running || Math.abs(pill.shake - pill.goal) > 0.1 || Math.abs(pill.vel) > 1
-        onTriggered: {
-          const dt = Math.min(frameTime, 1 / 30);
-          const k = Theme.stiffness, c = 2 * Theme.damping * Math.sqrt(k);
-          for (let n = 0; n < 4; n++) {
-            pill.vel += (k * (pill.goal - pill.shake) - c * pill.vel) * dt / 4;
-            pill.shake += pill.vel * dt / 4;
-          }
-        }
-      }
-      Connections {
-        target: Lock
-        function onFailed() {
-          pill.wrong = true;
-          pill.steps = [-14, 11, -7, 4, 0];
-          step.restart();
-        }
-      }
-    }
-
-    Item { width: 1; height: 12 }
-
     // privacy: only a count
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
-      opacity: root.main && Notifs.waiting.length > 0 ? 1 : 0
+      visible: Notifs.waiting.length > 0
+      topPadding: 10
       text: Notifs.waiting.length + (Notifs.waiting.length === 1 ? " notification" : " notifications")
       color: Theme.muted
       font.family: Theme.font
       font.pixelSize: Theme.fontLabel
+    }
+  }
+
+  // password: the bar's island, only while typing; grows with each dot on the island spring
+  Rectangle {
+    id: pill
+    readonly property real goal: Lock.buffer.length ? Theme.barHeight + Lock.buffer.length * 14 : 0
+    property real w: 0
+    property real vel: 0
+    property real shake: 0
+    property real shakeGoal: 0
+    property real shakeVel: 0
+    visible: root.main && w > 0.5
+    x: Math.round((root.width - w) / 2 + shake)
+    y: Theme.barMargin
+    width: Math.round(w)
+    height: Theme.barHeight
+    radius: height / 2
+    color: Theme.barBg
+    clip: true
+
+    Row {
+      id: dots
+      anchors.centerIn: parent
+      spacing: 7
+      opacity: Lock.checking ? 0.45 : 1
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      // fixed dots, so typing never rebuilds them
+      Repeater {
+        model: 128
+        Rectangle {
+          required property int index
+          readonly property bool on: index < Lock.buffer.length
+          visible: on || scale > 0.01
+          width: 7; height: 7; radius: 3.5
+          color: Theme.fg
+          scale: on ? 1 : 0
+          Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
+        }
+      }
+    }
+
+    // width and shake share the island's spring
+    FrameAnimation {
+      running: Math.abs(pill.w - pill.goal) > 0.3 || Math.abs(pill.vel) > 1 || step.running
+               || Math.abs(pill.shake - pill.shakeGoal) > 0.1 || Math.abs(pill.shakeVel) > 1
+      onTriggered: {
+        const dt = Math.min(frameTime, 1 / 30);
+        const k = Theme.stiffness, c = 2 * Theme.damping * Math.sqrt(k);
+        for (let n = 0; n < 4; n++) {
+          pill.vel += (k * (pill.goal - pill.w) - c * pill.vel) * dt / 4;
+          pill.w = Math.max(0, pill.w + pill.vel * dt / 4);
+          pill.shakeVel += (k * (pill.shakeGoal - pill.shake) - c * pill.shakeVel) * dt / 4;
+          pill.shake += pill.shakeVel * dt / 4;
+        }
+      }
+    }
+
+    // wrong password: a short shake, then it empties
+    property var steps: []
+    Timer {
+      id: step
+      interval: 60
+      repeat: true
+      onTriggered: {
+        if (pill.steps.length) {
+          pill.shakeGoal = pill.steps[0];
+          pill.steps = pill.steps.slice(1);
+        } else {
+          stop();
+          Lock.buffer = "";
+        }
+      }
+    }
+    Connections {
+      target: Lock
+      function onFailed() {
+        pill.steps = [-14, 11, -7, 4, 0];
+        step.restart();
+      }
     }
   }
 
