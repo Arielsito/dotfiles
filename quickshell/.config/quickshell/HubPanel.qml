@@ -144,6 +144,7 @@ Item {
     x: root.side
     today: root.today
     showTime: root.showTime
+    rec: Control.recording
   }
 
   // status

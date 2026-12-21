@@ -12,6 +12,10 @@ Item {
   property real batIn: 1
   readonly property real batX: col.x + batRow.x + ccBat.x
   readonly property real batY: col.y + header.y + batRow.y + ccBat.y
+  // bar draws the rec disc
+  property bool lendRec: false
+  readonly property real recX: col.x + smalls.x + recTile.x + recTile.disc.x + 8
+  readonly property real recY: col.y + smalls.y + recTile.y + recTile.disc.y + (52 - 36) / 2
 
   focus: true
   Keys.onEscapePressed: Control.panel ? Control.panel = "" : Control.close()
@@ -130,6 +134,8 @@ Item {
     property string title
     property bool on
     property color tint: Theme.accent
+    property bool lent: false
+    readonly property alias disc: lit
     // right click opens it
     property string panel
     signal clicked()
@@ -147,11 +153,12 @@ Item {
       spacing: 8
       // lit disc behind the icon while on
       Rectangle {
+        id: lit
         anchors.verticalCenter: parent.verticalCenter
         width: 36
         height: 36
         radius: 18
-        color: small.on ? small.tint : "transparent"
+        color: small.on && !small.lent ? small.tint : "transparent"
         Behavior on color { ColorAnimation { duration: Theme.fast } }
         Glyph {
           anchors.centerIn: parent
@@ -410,6 +417,7 @@ Item {
 
     // small tiles
     Grid {
+      id: smalls
       columns: 3
       spacing: root.gap
       readonly property real w: (col.width - 2 * root.gap) / 3
@@ -450,6 +458,8 @@ Item {
         onClicked: Control.screenshot()
       }
       SmallTile {
+        id: recTile
+        lent: root.lendRec
         width: parent.w
         icon: "record"
         title: Control.recording ? Control.recTime : "Record"

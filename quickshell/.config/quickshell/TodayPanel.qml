@@ -12,7 +12,11 @@ Item {
   // bar draws time
   property bool showTime: true
   readonly property int timeSize: 40
-  readonly property real timeX: col.x + head.x
+  readonly property real timeX: col.x + head.x + time.x
+  // rec dot lands left of the time
+  property bool rec: false
+  readonly property real recX: col.x + head.x + 6
+  readonly property real recY: col.y + head.y + time.y + time.height / 2
   readonly property real timeY: col.y + head.y
 
 
@@ -40,6 +44,11 @@ Item {
       id: head
       anchors.horizontalCenter: parent.horizontalCenter
       spacing: 10
+      Item {
+        width: root.rec ? 12 : 0
+        height: 1
+        Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      }
       Text {
         id: time
         text: Qt.formatDateTime(root.today, "hh:mm")

@@ -442,9 +442,9 @@ PanelWindow {
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(root.top + root.h / 2 - height / 2) - shape.y - mid.y
-        opacity: root.content === "hub" && !Control.recording ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
+        opacity: root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
         // rec
-        text: Control.recording ? Control.recTime : Qt.formatDateTime(clock.date, "hh:mm")
+        text: Qt.formatDateTime(clock.date, "hh:mm")
         leftPadding: Control.recording ? 14 : 0
         color: Theme.fg
         font.family: Theme.font
@@ -452,7 +452,8 @@ PanelWindow {
         font.pixelSize: Theme.fontSize
         font.weight: Font.DemiBold
         Rectangle {
-          visible: Control.recording
+          id: pillDot
+          visible: Control.recording && !bigDot.visible
           y: Math.round((parent.height - height) / 2)
           width: 8; height: 8; radius: 4
           color: Theme.rec
@@ -471,6 +472,26 @@ PanelWindow {
         x: Math.round(shape.parent.width / 2) - shape.x - mid.x
         y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
         height: root.osdH
+
+        // flying rec dot: pill -> hub time / cc record disc
+        Rectangle {
+          id: bigDot
+          readonly property real wh: fade7.v + fade4.v
+          readonly property real t: Control.recording && wh > 0 ? root.split : 0
+          readonly property real hx: hub.x + hub.day.x + hub.day.recX
+          readonly property real hy: hub.y + hub.day.y + hub.day.recY
+          readonly property real tx: wh > 0 ? (hx * fade7.v + (control.x + control.recX + 18) * fade4.v) / wh : hx
+          readonly property real ty: wh > 0 ? (hy * fade7.v + (control.y + control.recY + 18) * fade4.v) / wh : hy
+          readonly property real size: 8 + ((10 * fade7.v + 36 * fade4.v) / Math.max(wh, 0.001) - 8) * t
+          visible: t > 0 && opacity > 0
+          opacity: Math.min(1, wh)
+          width: size
+          height: size
+          radius: size / 2
+          color: Theme.rec
+          x: (clockText.x + pillDot.x + 4 - stage.x) * (1 - t) + tx * t - size / 2
+          y: (clockText.y + pillDot.y + 4 - stage.y) * (1 - t) + ty * t - size / 2
+        }
 
         OsdContent {
           id: osd
@@ -500,6 +521,7 @@ PanelWindow {
 
         ControlCenter {
           id: control
+          lendRec: bigDot.visible
           showBattery: false
           // battery labels
           Fader { id: landed; on: bigBat.t >= 0.99 }
@@ -526,7 +548,6 @@ PanelWindow {
           id: hub
           lendTimer: bigTimer.visible
           today: clock.date
-          showTime: Control.recording
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
           height: implicitHeight
@@ -559,12 +580,12 @@ PanelWindow {
         // growing time
         Text {
           id: bigClock
-          readonly property real t: (root.content === "hub" || fade7.v > 0) && !Control.recording ? root.split : 0
+          readonly property real t: root.content === "hub" || fade7.v > 0 ? root.split : 0
           visible: t > 0 && opacity > 0
           opacity: fade7.v
           scale: 1 + (hub.day.timeSize / Theme.fontSize - 1) * t
           transformOrigin: Item.TopLeft
-          x: (clockText.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
+          x: (clockText.x + clockText.leftPadding - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
           y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
           text: Qt.formatDateTime(clock.date, "hh:mm")
           color: Theme.fg
