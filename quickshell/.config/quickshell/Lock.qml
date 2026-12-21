@@ -36,7 +36,8 @@ Singleton {
       show = 1;
     } else if (!down.running) {
       // the curtain grows over the session, then the real lock takes over
-      show = 0;
+      if (!curtain)
+        show = 0;
       curtain = true;
       down.restart();
     }
@@ -127,6 +128,8 @@ Singleton {
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "quickshell-unlock"
+      // no keys reach the session while the lock comes in
+      WlrLayershell.keyboardFocus: down.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       color: "transparent"
       // clicks reach the session while it slides
       mask: Region {}

@@ -91,11 +91,11 @@ Item {
   }
   Item {
     id: fly
-    readonly property real s0: small.width / big.width
+    readonly property real s0: big.width > 0 ? small.width / big.width : 1
     width: big.width
     height: big.height
     x: Math.round((root.width - width) / 2)
-    y: (1 - root.t) * (Theme.barMargin + Theme.barHeight / 2 - height / 2) + root.t * (col.y + slot.y)
+    y: (1 - root.t) * ((Theme.attached ? 0 : Theme.barMargin) + Theme.barHeight / 2 - height / 2) + root.t * (col.y + slot.y)
     scale: s0 + (1 - s0) * root.t
     Text {
       id: big
@@ -115,7 +115,7 @@ Item {
       font.family: Theme.font
       font.features: { "tnum": 1 }
       // drawn big and scaled down, so it stays sharp
-      font.pixelSize: Math.round(Theme.fontSize / fly.s0)
+      font.pixelSize: Math.max(1, Math.round(Theme.fontSize / fly.s0))
       font.weight: Font.DemiBold
     }
   }
