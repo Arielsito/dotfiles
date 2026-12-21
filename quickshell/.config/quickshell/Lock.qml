@@ -18,7 +18,7 @@ Singleton {
   // unlock: a copy of the lock above the session slides up
   property bool curtain: false
   property real lift: 0
-  signal failed()
+  signal failed(int dots)
   // a check only counts for the lock it started in
   property int seq: 0
   property int authSeq: -1
@@ -29,11 +29,17 @@ Singleton {
       pam.abort();
     up.stop();
     open.stop();
-    lift = 0;
-    curtain = false;
     buffer = "";
     Shell.close(Shell.mode, true);
-    locked = true;
+    if (locked) {
+      curtain = false;
+      lift = 0;
+    } else if (!down.running) {
+      // the curtain drops over the session, then the real lock takes over
+      lift = 1;
+      curtain = true;
+      down.restart();
+    }
   }
   function submit() {
     if (locked && buffer && !pam.active && !curtain) {
@@ -48,16 +54,16 @@ Singleton {
     config: "password.conf"
     onResponseRequiredChanged: if (responseRequired) respond(root.buffer)
     onCompleted: result => {
+      const n = root.buffer.length;
+      root.buffer = "";
       if (root.authSeq !== root.seq)
         return;
-      // a wrong one empties after its shake
       if (result === PamResult.Success) {
-        root.buffer = "";
         // the curtain maps under the lock first, then the lock opens
         root.curtain = true;
         open.restart();
       } else {
-        root.failed();
+        root.failed(n);
       }
     }
   }
@@ -82,6 +88,23 @@ Singleton {
       root.lift = 0;
     }
   }
+  NumberAnimation {
+    id: down
+    target: root
+    property: "lift"
+    to: 0
+    duration: Theme.morph
+    easing.type: Easing.InOutCubic
+    onFinished: root.locked = true
+  }
+  Connections {
+    target: session
+    function onSecureChanged() {
+      if (session.secure)
+        root.curtain = false;
+    }
+  }
+
   WlSessionLock {
     id: session
     locked: root.locked

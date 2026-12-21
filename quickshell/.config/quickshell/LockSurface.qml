@@ -28,7 +28,7 @@ Item {
     blurEnabled: true
     blur: 1
     blurMax: 64
-    brightness: -0.35
+    brightness: -0.2
     layer.enabled: true
   }
 
@@ -77,7 +77,10 @@ Item {
   // password: the bar's island, only while typing; grows with each dot on the island spring
   Rectangle {
     id: pill
-    readonly property real goal: Lock.buffer.length ? Theme.barHeight + Lock.buffer.length * 14 : 0
+    // a wrong password's dots linger through the shake
+    property int ghost: 0
+    readonly property int count: Lock.buffer.length || ghost
+    readonly property real goal: count ? Math.min(Theme.barHeight + count * 14, root.width - 2 * Theme.barMargin) : 0
     property real w: 0
     property real vel: 0
     property real shake: 0
@@ -95,34 +98,43 @@ Item {
     Row {
       id: dots
       anchors.centerIn: parent
-      spacing: 7
       opacity: Lock.checking ? 0.45 : 1
       Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-      // fixed dots, so typing never rebuilds them
+      // fixed dots; each opens its slot smoothly and pushes the others
       Repeater {
-        model: 128
-        Rectangle {
+        model: root.main ? 128 : 0
+        Item {
           required property int index
-          readonly property bool on: index < Lock.buffer.length
-          visible: on || scale > 0.01
-          width: 7; height: 7; radius: 3.5
-          color: Theme.fg
-          scale: on ? 1 : 0
-          Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
+          readonly property bool on: index < pill.count
+          visible: width > 0.01
+          width: on ? 14 : 0
+          height: 7
+          Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+          Rectangle {
+            anchors.centerIn: parent
+            width: 7; height: 7; radius: 3.5
+            color: Theme.fg
+            scale: parent.on ? 1 : 0
+            Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
+          }
         }
       }
     }
 
     // width and shake share the island's spring
     FrameAnimation {
-      running: Math.abs(pill.w - pill.goal) > 0.3 || Math.abs(pill.vel) > 1 || step.running
-               || Math.abs(pill.shake - pill.shakeGoal) > 0.1 || Math.abs(pill.shakeVel) > 1
+      running: root.main && (Math.abs(pill.w - pill.goal) > 0.3 || Math.abs(pill.vel) > 1 || step.running
+               || Math.abs(pill.shake - pill.shakeGoal) > 0.1 || Math.abs(pill.shakeVel) > 1)
       onTriggered: {
         const dt = Math.min(frameTime, 1 / 30);
         const k = Theme.stiffness, c = 2 * Theme.damping * Math.sqrt(k);
         for (let n = 0; n < 4; n++) {
           pill.vel += (k * (pill.goal - pill.w) - c * pill.vel) * dt / 4;
-          pill.w = Math.max(0, pill.w + pill.vel * dt / 4);
+          pill.w += pill.vel * dt / 4;
+          if (pill.w <= 0 && pill.vel < 0) {
+            pill.w = 0;
+            pill.vel = 0;
+          }
           pill.shakeVel += (k * (pill.shakeGoal - pill.shake) - c * pill.shakeVel) * dt / 4;
           pill.shake += pill.shakeVel * dt / 4;
         }
@@ -141,13 +153,16 @@ Item {
           pill.steps = pill.steps.slice(1);
         } else {
           stop();
-          Lock.buffer = "";
+          pill.ghost = 0;
         }
       }
     }
     Connections {
       target: Lock
-      function onFailed() {
+      function onFailed(dots) {
+        if (!root.main)
+          return;
+        pill.ghost = dots;
         pill.steps = [-14, 11, -7, 4, 0];
         step.restart();
       }
