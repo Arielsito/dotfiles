@@ -57,9 +57,6 @@ Singleton {
   readonly property int quick: 120
   readonly property int fast: 150
   readonly property int base: 250
-  // hub hover
-  readonly property int hubIn: 150
-  readonly property int hubOut: 150
   readonly property int morph: 300
   readonly property int drum: 320
   readonly property int pulse: 1600

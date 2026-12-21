@@ -49,7 +49,7 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || powering || (hubbing && Hub.pinned) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || powering || hubbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -74,21 +74,10 @@ PanelWindow {
   readonly property bool powering: Shell.mode === "power" && Shell.output === screen.name
   readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing && !timing && !monthing && !powering
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
-  // hub on hover
-  readonly property bool peeking: hubbing && !Hub.pinned
-  // re-armed once the pointer leaves the bar
-  property bool armed: true
-  onBarHoveredChanged: if (!barHovered) armed = true
-  Timer {
-    interval: Theme.hubIn
-    running: root.armed && root.barHovered && !root.opened && Shell.mode === "none"
-    onTriggered: Hub.peek(root.screen.name)
-  }
-  Timer {
-    interval: Theme.hubOut
-    running: root.peeking && !midHover.hovered && !topHover.hovered
-    onTriggered: Hub.close()
-  }
+  // hover grows the pill, a click opens the hub
+  property real grow: barHovered && !opened ? 1 : 0
+  Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  function openHub() { if (!opened) Hub.toggle(screen.name); }
   property string content: "osd"
   property string latest: "osd"
   function pick() {
@@ -177,14 +166,12 @@ PanelWindow {
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
-  onOpenedChanged: {
-    fitWindow();
-    if (!opened && barHovered)
-      armed = false;
-  }
+  onOpenedChanged: fitWindow()
 
-  readonly property real h: Theme.barHeight
-  readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22)
+  readonly property real h: Theme.barHeight + 6 * grow
+  readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22 + 8 * grow)
+  // how far the side centers move on grow
+  readonly property real growShift: 4 * grow + (sideWidth - Math.max(Theme.barHeight, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22)) / 2
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -207,7 +194,7 @@ PanelWindow {
   readonly property real tuckX: 12 * tuck
   readonly property real tuckY: h / 2 * tuck
   readonly property real overlap: (h / 2) * (1 - split)
-  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing
+  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 8 * grow
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
@@ -231,7 +218,8 @@ PanelWindow {
   readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: gooK * Math.sin(Math.PI * split)
-  readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
+  // hover grows it both ways
+  readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin - 3 * grow
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
   // side panel room
@@ -319,13 +307,14 @@ PanelWindow {
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
 
-  // hover up to the screen's edge (idle or peeking hub)
+  // hover up to the screen's edge
   Item {
     id: topEdge
-    x: shape.x + (root.peeking ? Math.min(mid.x, leftCircle.x) : leftCircle.x)
-    width: (root.peeking ? Math.max(mid.x + mid.width, rightCircle.x + rightCircle.width) : rightCircle.x + rightCircle.width) - (x - shape.x)
-    height: root.opened && !root.peeking ? 0 : Math.max(0, shape.y + mid.y)
-    HoverHandler { id: topHover }
+    x: shape.x + leftCircle.x
+    width: rightCircle.x + rightCircle.width - leftCircle.x
+    height: root.opened ? 0 : Math.max(0, shape.y + mid.y)
+    HoverHandler { id: topHover; cursorShape: Qt.PointingHandCursor }
+    TapHandler { onTapped: root.openHub() }
   }
 
   Item {
@@ -433,7 +422,8 @@ PanelWindow {
       clip: true
 
       // only the content under the pointer holds its timer
-      HoverHandler { id: midHover }
+      HoverHandler { id: midHover; cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor }
+      TapHandler { enabled: !root.opened; onTapped: root.openHub() }
       Binding {
         target: Osd
         property: "hovered"
@@ -742,14 +732,15 @@ PanelWindow {
       height: root.h * (1 - root.tuck)
       clip: true
 
-      HoverHandler { id: leftHover }
+      HoverHandler { id: leftHover; cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor }
+      TapHandler { enabled: !root.opened; onTapped: root.openHub() }
 
       Row {
         id: leftArea
         opacity: Math.pow(1 - root.tuck, 3)
         visible: opacity > 0
         // pinned on screen
-        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2) - shape.x - leftCircle.x
+        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2 + root.growShift) - shape.x - leftCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
 
         Workspaces {
@@ -813,7 +804,8 @@ PanelWindow {
       height: root.h * (1 - root.tuck)
       clip: true
 
-      HoverHandler { id: statusHover }
+      HoverHandler { id: statusHover; cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor }
+      TapHandler { enabled: !root.opened; onTapped: root.openHub() }
 
       StatusSplit {
         id: statusArea
@@ -821,7 +813,7 @@ PanelWindow {
         opacity: Math.pow(1 - root.tuck, 3)
         visible: opacity > 0
         // pinned on screen
-        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2) - shape.x - rightCircle.x
+        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2 - root.growShift) - shape.x - rightCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
       }
 
