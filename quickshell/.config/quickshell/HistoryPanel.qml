@@ -40,8 +40,14 @@ Item {
   }
 
   // header
-  Text {
+  BackButton {
+    id: back
+    mode: "history"
     x: 22
+    y: 12
+  }
+  Text {
+    x: back.visible ? 22 + back.width + 12 : 22
     y: 18
     text: "Notifications"
     color: Theme.fg
