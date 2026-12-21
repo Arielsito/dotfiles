@@ -18,7 +18,7 @@ Singleton {
     return h ? h + ":" + mm : mm;
   }
   function start(seconds) {
-    total = Math.max(0, seconds);
+    total = Math.max(0, Math.min(359999, seconds));
     left = total;
     paused = false;
     if (left > 0)

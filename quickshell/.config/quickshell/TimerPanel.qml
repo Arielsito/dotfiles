@@ -4,8 +4,8 @@ import QtQuick
 Item {
   id: root
   readonly property int pad: 22
-  readonly property real step: 6.2
-  implicitWidth: Math.round(2 * pad + 60 * step)
+  readonly property real step: 6.8
+  implicitWidth: Math.round(2 * pad + 50 * step)
   implicitHeight: 196
 
   // typed digits fill from the right (h h m m s s)
@@ -55,23 +55,26 @@ Item {
   // dial
   property real pos: minutes
   Behavior on pos { enabled: root.visible && !drag.pressed; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-  function fade(off) { return Math.max(0, 1 - Math.pow(Math.abs(off) / 30, 1.6)); }
+  function fade(off) { return Math.max(0, 1 - Math.pow(Math.abs(off) / 25, 1.6)); }
 
   Item {
     id: ruler
     x: root.pad
     y: root.pad
-    width: 60 * root.step
+    width: 50 * root.step
     height: 66
     Repeater {
-      model: 61
+      model: 51
       Item {
+        id: tick
         required property int index
         // stable minute per tick
-        readonly property int base: Math.round(root.pos) - 30
-        readonly property int m: base + ((index - base) % 61 + 61) % 61
+        readonly property int base: Math.round(root.pos) - 25
+        readonly property int m: base + ((index - base) % 51 + 51) % 51
+        // no fades on a wrapped tick
+        readonly property bool eased: root.visible && !drag.pressed && Math.abs(off) < 20
         readonly property real off: m - root.pos
-        readonly property bool here: m === Math.round(root.minutes) && root.shown > 0
+        readonly property bool here: m === Math.round(root.pos) && root.shown > 0
         visible: m >= 0 && opacity > 0
         opacity: root.fade(off)
         x: ruler.width / 2 + off * root.step - 1
@@ -81,8 +84,7 @@ Item {
           visible: parent.m % 10 === 0
           anchors.horizontalCenter: parent.horizontalCenter
           text: parent.m
-          color: parent.m <= root.minutes && root.shown > 0 ? Theme.fg : Theme.occupied
-          Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.base } }
+          color: parent.m <= root.pos + 0.5 && root.shown > 0 ? Theme.fg : Theme.occupied
           font.family: Theme.font
           font.pixelSize: Theme.fontLabel
           font.weight: Font.DemiBold
@@ -93,9 +95,8 @@ Item {
           width: 2
           radius: 1
           height: parent.here ? 40 : parent.m % 5 ? 20 : 26
-          color: parent.here || parent.m <= root.minutes && root.shown > 0 ? Theme.accent : Theme.dim
-          Behavior on height { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-          Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.base } }
+          color: parent.here || parent.m <= root.pos + 0.5 && root.shown > 0 ? Theme.accent : Theme.dim
+          Behavior on height { enabled: tick.eased; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
         }
       }
     }
@@ -123,7 +124,7 @@ Item {
     property string label
     property bool strong: false
     signal clicked()
-    width: text.implicitWidth + 36
+    width: text.implicitWidth + 30
     height: 40
     radius: 20
     color: strong ? Qt.alpha(Theme.accent, 0.16) : "transparent"
@@ -150,7 +151,7 @@ Item {
     x: root.pad
     anchors.bottom: parent.bottom
     anchors.bottomMargin: root.pad + 4
-    spacing: 10
+    spacing: 8
     // back to the hub
     Rectangle {
       visible: Shell.back === "hub"
@@ -195,7 +196,7 @@ Item {
     text: Countdown.format(root.shown)
     color: root.shown === 0 ? Theme.occupied : Countdown.paused ? Theme.muted : Theme.accent
     Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
-    font.pixelSize: root.shown >= 3600 ? 34 : 52
+    font.pixelSize: root.shown >= 3600 ? 30 : 48
     font.weight: Font.DemiBold
   }
 }
