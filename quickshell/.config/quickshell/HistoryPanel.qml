@@ -44,7 +44,8 @@ Item {
     id: back
     mode: "history"
     x: 22
-    y: 12
+    // centered on the title's letters
+    y: 10
   }
   Text {
     x: back.visible ? 22 + back.width + 12 : 22
