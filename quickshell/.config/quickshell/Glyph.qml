@@ -359,6 +359,22 @@ Item {
     }
   }
 
+  // timer
+  Component {
+    id: timerIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        PathAngleArc { centerX: 9; centerY: 10.2; radiusX: 6; radiusY: 6; startAngle: 0; sweepAngle: 360 }
+        PathMove { x: 9; y: 10.2 }
+        PathLine { x: 9; y: 7 }
+        PathMove { x: 7.2; y: 2.4 }
+        PathLine { x: 10.8; y: 2.4 }
+      }
+    }
+  }
+
   // power
   Component {
     id: powerIcon
@@ -487,6 +503,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
   }
 }

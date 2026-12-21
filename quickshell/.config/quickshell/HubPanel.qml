@@ -165,6 +165,7 @@ Item {
 
     // wifi, battery
     Item {
+      id: sys
       anchors.horizontalCenter: parent.horizontalCenter
       width: icons.implicitWidth
       height: icons.implicitHeight
@@ -198,6 +199,42 @@ Item {
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: Shell.toggle("control", Shell.output, "hub")
+      }
+
+      // timer: icon, or the countdown; grows left
+      Item {
+        anchors.right: parent.left
+        anchors.rightMargin: 18
+        anchors.verticalCenter: parent.verticalCenter
+        width: Countdown.running ? count.implicitWidth : 18
+        height: 18
+        Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        Hover { anchors.fill: timerArea; radius: 10; on: timerArea.containsMouse }
+        Glyph {
+          anchors.centerIn: parent
+          name: "timer"
+          color: Theme.muted
+          opacity: Countdown.running ? 0 : 1
+          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        }
+        Label {
+          id: count
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          text: Countdown.text
+          color: Theme.accent
+          font.features: { "tnum": 1 }
+          opacity: Countdown.running ? 1 : 0
+          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        }
+        // Timer page comes later
+        MouseArea {
+          id: timerArea
+          anchors.fill: parent
+          anchors.margins: -8
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+        }
       }
     }
   }
