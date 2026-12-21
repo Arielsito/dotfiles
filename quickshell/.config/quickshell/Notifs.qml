@@ -49,6 +49,10 @@ Singleton {
     lastGroup[app] = { key: key, time: now };
   }
   readonly property bool open: Shell.mode === "history"
+  // new since the history was last open
+  property real seenAt: Date.now()
+  onOpenChanged: seenAt = Date.now()
+  readonly property int fresh: history.filter(n => (times[n.id] ?? 0) > seenAt).length
 
   // focus
   readonly property bool focusMode: saved.focus

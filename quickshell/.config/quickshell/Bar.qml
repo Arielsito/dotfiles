@@ -117,7 +117,7 @@ PanelWindow {
   onHubbingChanged: {
     pick();
     if (hubbing)
-      today.forceActiveFocus();
+      hub.forceActiveFocus();
   }
   onNotifyingChanged: pick()
   Connections {
@@ -156,7 +156,7 @@ PanelWindow {
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
-                                  : content === "hub" ? today.implicitHeight
+                                  : content === "hub" ? hub.implicitHeight
                                   : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
   Behavior on osdHeight {
@@ -175,7 +175,7 @@ PanelWindow {
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
-                        : content === "hub" ? today.implicitWidth
+                        : content === "hub" ? hub.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * appPad
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
   Behavior on osdWidth {
@@ -491,8 +491,8 @@ PanelWindow {
           visible: opacity > 0
         }
 
-        TodayPanel {
-          id: today
+        HubPanel {
+          id: hub
           today: clock.date
           showTime: Control.recording
           anchors.horizontalCenter: parent.horizontalCenter
@@ -509,10 +509,10 @@ PanelWindow {
           readonly property real t: (root.content === "hub" || fade7.v > 0) && !Control.recording ? root.split : 0
           visible: t > 0 && opacity > 0
           opacity: fade7.v
-          scale: 1 + (today.timeSize / Theme.fontSize - 1) * t
+          scale: 1 + (hub.day.timeSize / Theme.fontSize - 1) * t
           transformOrigin: Item.TopLeft
-          x: (clockText.x - stage.x) * (1 - t) + (today.x + today.timeX) * t
-          y: (clockText.y - stage.y) * (1 - t) + (today.y + today.timeY) * t
+          x: (clockText.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
+          y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
           text: Qt.formatDateTime(clock.date, "hh:mm")
           color: Theme.fg
           font.family: Theme.font

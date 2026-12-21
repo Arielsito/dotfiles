@@ -8,9 +8,6 @@ Item {
   implicitWidth: 300
   implicitHeight: col.implicitHeight + 2 * pad
 
-  focus: true
-  Keys.onEscapePressed: Hub.close()
-
   property date today
   // bar draws time
   property bool showTime: true
@@ -18,19 +15,6 @@ Item {
   readonly property real timeX: col.x + head.x
   readonly property real timeY: col.y + head.y
 
-
-  // time + date: back to the bar
-  Hover { anchors.fill: headArea; radius: 14; on: headArea.containsMouse }
-  MouseArea {
-    id: headArea
-    x: col.x + head.x - 10
-    y: col.y - 8
-    width: head.width + 20
-    height: head.height + 16
-    hoverEnabled: true
-    cursorShape: Qt.PointingHandCursor
-    onClicked: Hub.close()
-  }
 
   Column {
     id: col
