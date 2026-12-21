@@ -3,16 +3,14 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// idle: dim, lock, screen off, suspend; Awake (IdleInhibitor) pauses it all
+// idle: dim, lock, screen off, suspend (on battery); Awake (IdleInhibitor) pauses it all
 Scope {
   id: root
   readonly property int minute: 60
 
-  function lock() { Quickshell.execDetached(["sh", "-c", "pgrep -x swaylock >/dev/null || exec swaylock -f"]); }
-
   // dim
   IdleMonitor {
-    timeout: 8 * root.minute
+    timeout: Theme.idleDim * root.minute
     respectInhibitors: true
     enabled: Osd.hasBacklight && Osd.brightness > 0
     onIsIdleChanged: Quickshell.execDetached(isIdle
@@ -22,26 +20,27 @@ Scope {
 
   // lock
   IdleMonitor {
-    timeout: 10 * root.minute
+    timeout: Theme.idleLock * root.minute
     respectInhibitors: true
-    onIsIdleChanged: if (isIdle) root.lock()
+    onIsIdleChanged: if (isIdle) Lock.lock()
   }
 
   // screen off; niri wakes it on input
   IdleMonitor {
-    timeout: 12 * root.minute
+    timeout: Theme.idleOff * root.minute
     respectInhibitors: true
     onIsIdleChanged: if (isIdle) Quickshell.execDetached(["niri", "msg", "action", "power-off-monitors"])
   }
 
-  // suspend
+  // suspend, only on battery
   IdleMonitor {
-    timeout: 30 * root.minute
+    timeout: Theme.idleSuspend * root.minute
     respectInhibitors: true
+    enabled: Osd.hasBattery && !Osd.plugged
     onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
   }
 
-  // lock before sleep
+  // lock before sleep: hold it until the lock is on screen
   property bool sleeping: false
   Process {
     id: hold
@@ -49,11 +48,13 @@ Scope {
     // dies with the shell
     command: ["sh", "-c", "q=$PPID; exec systemd-inhibit --what=sleep --mode=delay --who=quickshell --why='lock first' tail --pid=$q -f /dev/null"]
   }
-  Process {
-    id: locker
-    command: ["sh", "-c", "pgrep -x swaylock >/dev/null || swaylock -f </dev/null >/dev/null 2>&1"]
-    // swaylock -f returns once the screen is locked
-    onExited: if (root.sleeping) hold.running = false
+  function release() {
+    if (sleeping && Lock.secure)
+      hold.running = false;
+  }
+  Connections {
+    target: Lock
+    function onSecureChanged() { root.release(); }
   }
   Process {
     running: true
@@ -62,7 +63,8 @@ Scope {
       onRead: line => {
         if (line.includes("boolean true")) {
           root.sleeping = true;
-          locker.running = true;
+          Lock.lock();
+          root.release();
         } else if (line.includes("boolean false")) {
           root.sleeping = false;
           hold.running = true;

@@ -13,7 +13,7 @@ Item {
   implicitHeight: 2 * pad + size + 16 + caption.height
 
   readonly property var actions: [
-    { icon: "lock", name: "Lock", cmd: ["sh", "-c", "command -v swaylock >/dev/null && exec swaylock -f || loginctl lock-session"] },
+    { icon: "lock", name: "Lock", lock: true },
     { icon: "moon", name: "Suspend", cmd: ["systemctl", "suspend"] },
     { icon: "snow", name: "Hibernate", cmd: ["systemctl", "hibernate"], hidden: !Control.canHibernate },
     { icon: "logout", name: "Log out", cmd: ["niri", "msg", "action", "quit", "--skip-confirmation"], hold: true },
@@ -27,7 +27,10 @@ Item {
 
   function run(i) {
     Shell.close("power", true);
-    Quickshell.execDetached(actions[i].cmd);
+    if (actions[i].lock)
+      Lock.lock();
+    else
+      Quickshell.execDetached(actions[i].cmd);
   }
   function press(i) {
     if (actions[i].hold)

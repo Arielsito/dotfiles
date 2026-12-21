@@ -38,6 +38,8 @@ Singleton {
   readonly property color shadow: "#99000000"
 
   readonly property string font: "Inter Variable"
+  // lock clock; falls back while Instrument Serif isn't installed
+  readonly property string lockFont: Qt.fontFamilies().indexOf("Instrument Serif") >= 0 ? "Instrument Serif" : "Noto Serif"
   // text sizes
   readonly property int fontTiny: 10
   readonly property int fontSmall: 11
@@ -62,6 +64,11 @@ Singleton {
   readonly property int pulse: 1600
   // hold to confirm
   readonly property int hold: 900
+  // idle, minutes
+  readonly property int idleDim: 8
+  readonly property int idleLock: 10
+  readonly property int idleOff: 12
+  readonly property int idleSuspend: 30
   readonly property int rebound: 450
   // list rows: cascade in, clear-all stagger
   readonly property int cascade: 40
