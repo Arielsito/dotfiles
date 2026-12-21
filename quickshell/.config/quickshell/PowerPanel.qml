@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import QtQuick.Shapes
 
 // power menu: circles; the risky ones need a hold
@@ -39,6 +40,8 @@ Item {
   onVisibleChanged: {
     sel = -1;
     held = -1;
+    if (visible)
+      up.reload();
   }
   onActiveFocusChanged: if (!activeFocus) held = -1
 
@@ -139,7 +142,17 @@ Item {
   }
 
   // caption: fades out, swaps, slides back in
-  readonly property string label: !shown ? "" : shown.hold ? "Hold to " + shown.name.toLowerCase() : shown.name
+  readonly property string label: !shown ? uptime : shown.hold ? "Hold to " + shown.name.toLowerCase() : shown.name
+  // idle caption: time since boot
+  property string uptime: ""
+  FileView {
+    id: up
+    path: "/proc/uptime"
+    onLoaded: {
+      const m = Math.floor(parseFloat(text()) / 60);
+      root.uptime = "Up " + (m >= 60 ? Math.floor(m / 60) + " h " : "") + m % 60 + " min";
+    }
+  }
   onLabelChanged: swap.restart()
   SequentialAnimation {
     id: swap
