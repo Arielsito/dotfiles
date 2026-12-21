@@ -109,7 +109,7 @@ Singleton {
     recSeconds = 0;
     const out = Shell.output || Niri.focusedOutput;
     const name = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss") + ".mp4";
-    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; exec wf-recorder ${1:+-o "$1"} -f "$d/$2"', "rec", out, name];
+    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; v=; [ -e /dev/dri/renderD128 ] && v="-c h264_vaapi -d /dev/dri/renderD128"; exec wf-recorder $v ${1:+-o "$1"} -f "$d/$2"', "rec", out, name];
     rec.running = true;
   }
   Process { id: rec }

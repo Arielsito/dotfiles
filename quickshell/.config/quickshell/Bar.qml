@@ -457,12 +457,6 @@ PanelWindow {
           y: Math.round((parent.height - height) / 2)
           width: 8; height: 8; radius: 4
           color: Theme.rec
-          SequentialAnimation on opacity {
-            running: Control.recording && clockText.opacity > 0
-            loops: Animation.Infinite
-            NumberAnimation { from: 1; to: 0.45; duration: Theme.pulse / 2; easing.type: Easing.InOutSine }
-            NumberAnimation { to: 1; duration: Theme.pulse / 2; easing.type: Easing.InOutSine }
-          }
         }
       }
 
