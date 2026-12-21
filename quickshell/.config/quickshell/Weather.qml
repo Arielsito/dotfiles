@@ -120,17 +120,19 @@ Singleton {
   function useAuto() {
     manual = null;
     ready = false;
+    fetchSeq++;
     last = null;
     save();
     auto ? fetch() : locate();
   }
 
-  // city search: one request per 3-letter prefix, fuzzy ranking on every key
+  // city search
   property var matches: []
   property var pool: ({})
   property string query: ""
+  property var inFlight: ({})
   function plain(t) { return (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
-  // subsequence match, rewards runs and prefixes; -1 when it doesn't match
+  // fuzzy score
   function fuzzy(q, t) {
     let i = 0, run = 0, score = 0;
     for (let k = 0; k < t.length && i < q.length; k++) {
@@ -165,7 +167,13 @@ Singleton {
       rank();
       return;
     }
+    if (inFlight[key])
+      return;
+    inFlight[key] = true;
     get("https://geocoding-api.open-meteo.com/v1/search?count=50&name=" + encodeURIComponent(key), j => {
+      delete inFlight[key];
+      if (!j)
+        return;
       const p = Object.assign({}, pool);
       p[key] = (j?.results ?? []).map(r => ({
         city: r.name,
