@@ -57,7 +57,7 @@ Scope {
   }
   Process {
     running: true
-    command: ["sh", "-c", "q=$PPID; dbus-monitor --system \"type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'\" & m=$!; tail --pid=$q -f /dev/null; kill $m"]
+    command: ["sh", "-c", "q=$PPID; dbus-monitor --system \"type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'\" & m=$!; tail --pid=$q -f /dev/null & t=$!; trap 'kill $m $t 2>/dev/null' EXIT TERM INT; wait $t"]
     stdout: SplitParser {
       onRead: line => {
         if (line.includes("boolean true")) {
