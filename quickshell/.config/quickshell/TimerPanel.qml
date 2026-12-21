@@ -5,7 +5,7 @@ Item {
   id: root
   readonly property int pad: 22
   readonly property int step: 7
-  implicitWidth: 2 * pad + 60 * step + 1
+  implicitWidth: 2 * pad + 60 * step
   implicitHeight: 196
 
   // typed digits fill from the right (h h m m s s)
@@ -18,8 +18,8 @@ Item {
   readonly property real minutes: shown / 60
 
   function setMinutes(m) {
-    const n = Math.max(0, Math.min(60, Math.round(m)));
-    digits = n ? String(n * 100) : "";
+    const n = Math.max(0, Math.min(5999, Math.round(m)));
+    digits = n ? String(Math.floor(n / 60) * 10000 + n % 60 * 100) : "";
   }
   function go() {
     if (Countdown.active)
@@ -52,57 +52,64 @@ Item {
     font.features: { "tnum": 1 }
   }
 
-  // ruler labels
-  Repeater {
-    model: 7
-    Label {
-      required property int index
-      x: root.pad + index * 10 * root.step - width / 2
-      y: root.pad
-      text: index * 10
-      font.pixelSize: Theme.fontLabel
-      color: index * 10 <= root.minutes && root.shown > 0 ? Theme.fg : Theme.occupied
-    }
-  }
+  // dial: centered on the time, fades to the sides
+  property real pos: minutes
+  Behavior on pos { enabled: root.visible && !drag.pressed; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  function fade(off) { return Math.max(0, 1 - Math.pow(Math.abs(off) / 30, 1.6)); }
 
-  // ruler
   Item {
     id: ruler
     x: root.pad
-    y: root.pad + 24
-    width: 60 * root.step + 1
-    height: 40
+    y: root.pad
+    width: 60 * root.step
+    height: 66
     Repeater {
       model: 61
-      Rectangle {
+      Item {
         required property int index
-        x: index * root.step
+        readonly property int m: Math.round(root.pos) - 30 + index
+        readonly property real off: m - root.pos
+        readonly property bool here: m === Math.round(root.minutes) && root.shown > 0
+        visible: m >= 0 && opacity > 0
+        opacity: root.fade(off)
+        x: ruler.width / 2 + off * root.step
         width: 2
-        radius: 1
-        height: index % 5 ? 26 : 36
-        anchors.bottom: parent.bottom
-        color: index <= root.minutes && root.shown > 0 ? Theme.accent : Theme.dim
-        Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.quick } }
+        height: ruler.height
+        Text {
+          visible: parent.m % 10 === 0
+          anchors.horizontalCenter: parent.horizontalCenter
+          text: parent.m
+          color: parent.m <= root.minutes && root.shown > 0 ? Theme.fg : Theme.occupied
+          font.family: Theme.font
+          font.pixelSize: Theme.fontLabel
+          font.weight: Font.DemiBold
+          font.features: { "tnum": 1 }
+        }
+        Rectangle {
+          anchors.bottom: parent.bottom
+          width: 2
+          radius: 1
+          height: parent.here ? 44 : parent.m % 5 ? 22 : 30
+          color: parent.here || parent.m <= root.minutes && root.shown > 0 ? Theme.accent : Theme.dim
+        }
       }
     }
+    // drag turns the dial, wheel by a minute
     MouseArea {
+      id: drag
       anchors.fill: parent
       enabled: !Countdown.active
-      cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-      onPressed: e => root.setMinutes(e.x / root.step)
-      onPositionChanged: e => { if (pressed) root.setMinutes(e.x / root.step); }
+      cursorShape: enabled ? Qt.SizeHorCursor : Qt.ArrowCursor
+      property real startX
+      property real startPos
+      onPressed: e => { startX = e.x; startPos = root.pos; }
+      onPositionChanged: e => {
+        root.pos = Math.max(0, startPos - (e.x - startX) / root.step);
+        root.setMinutes(root.pos);
+      }
+      onReleased: root.pos = Qt.binding(() => root.minutes)
       onWheel: e => root.setMinutes(Math.round(root.minutes) + (e.angleDelta.y > 0 ? 1 : -1))
     }
-  }
-  // caret
-  Text {
-    x: root.pad + Math.min(60, root.minutes) * root.step + 1 - width / 2
-    y: ruler.y + ruler.height + 2
-    text: "▲"
-    color: Theme.accent
-    font.pixelSize: 9
-    opacity: root.shown > 0 ? 1 : 0
-    Behavior on x { enabled: root.visible; NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
   }
 
   // pill button
@@ -165,7 +172,7 @@ Item {
       onClicked: root.go()
     }
     Button {
-      visible: Countdown.active || root.digits !== ""
+      visible: Countdown.active
       label: "Reset"
       onClicked: {
         Countdown.cancel();
@@ -183,7 +190,7 @@ Item {
     text: Countdown.format(root.shown)
     color: root.shown === 0 ? Theme.occupied : Countdown.paused ? Theme.muted : Theme.accent
     Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
-    font.pixelSize: root.shown >= 3600 ? 40 : 56
-    font.weight: Font.Bold
+    font.pixelSize: root.shown >= 3600 ? 40 : 52
+    font.weight: Font.DemiBold
   }
 }
