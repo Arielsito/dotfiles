@@ -6,7 +6,9 @@ Item {
   readonly property int pad: 22
   readonly property real step: 6.8
   // widens only when the time doesn't fit
-  implicitWidth: Math.round(2 * pad + Math.max(50 * step, controls.width + 16 + time.implicitWidth * time.scale))
+  implicitWidth: Math.round(2 * pad + Math.max(50 * step, controls.width + 16 + time.implicitWidth * timeScale))
+  // smaller past one hour
+  readonly property real timeScale: shown >= 3600 ? 0.75 : 1
   implicitHeight: 196
 
   // typed digits fill from the right (h h m m s s)
@@ -197,8 +199,7 @@ Item {
     anchors.right: parent.right
     anchors.rightMargin: root.pad
     anchors.verticalCenter: controls.verticalCenter
-    // smaller past one hour
-    scale: root.shown >= 3600 ? 0.75 : 1
+    scale: root.timeScale
     transformOrigin: Item.Right
     Behavior on scale { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     text: Countdown.format(root.shown)
