@@ -14,7 +14,7 @@ Scope {
   IdleMonitor {
     timeout: 8 * root.minute
     respectInhibitors: true
-    enabled: Osd.hasBacklight
+    enabled: Osd.hasBacklight && Osd.brightness > 0
     onIsIdleChanged: Quickshell.execDetached(isIdle
       ? ["brightnessctl", "-q", "-c", "backlight", "-s", "set", Math.max(1, Math.round(Osd.brightness * 30)) + "%"]
       : ["brightnessctl", "-q", "-c", "backlight", "-r"])
@@ -41,7 +41,8 @@ Scope {
     onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
   }
 
-  // lock before any sleep (lid, menu, idle): hold sleep until swaylock is up
+  // lock before sleep
+  property bool sleeping: false
   Process {
     id: hold
     running: true
@@ -49,19 +50,22 @@ Scope {
   }
   Process {
     id: locker
-    command: ["sh", "-c", "pgrep -x swaylock >/dev/null || swaylock -f"]
+    command: ["sh", "-c", "pgrep -x swaylock >/dev/null || swaylock -f </dev/null >/dev/null 2>&1"]
     // swaylock -f returns once the screen is locked
-    onExited: hold.running = false
+    onExited: if (root.sleeping) hold.running = false
   }
   Process {
     running: true
     command: ["dbus-monitor", "--system", "type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'"]
     stdout: SplitParser {
       onRead: line => {
-        if (line.includes("boolean true"))
+        if (line.includes("boolean true")) {
+          root.sleeping = true;
           locker.running = true;
-        else if (line.includes("boolean false"))
+        } else if (line.includes("boolean false")) {
+          root.sleeping = false;
           hold.running = true;
+        }
       }
     }
   }
