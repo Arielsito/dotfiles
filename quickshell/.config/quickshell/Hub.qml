@@ -26,4 +26,8 @@ Singleton {
     target: "hub"
     function toggle(): void { root.toggle(); }
   }
+  IpcHandler {
+    target: "month"
+    function toggle(): void { Shell.toggle("month"); }
+  }
 }
