@@ -8,10 +8,29 @@ include "binds.kdl"
 
 
 animations {
-    // Uncomment to turn off all animations.
-    // off
+  // Uncomment to turn off all animations.
+  // off
 
-    // Slow down all animations by this factor. Values below 1 speed them up instead.
-    // slowdown 3.0
+  workspace-switch {
+    spring damping-ratio=0.80 stiffness=300 epsilon=0.0001
+  }
+
+  horizontal-view-movement {
+    spring damping-ratio=0.85 stiffness=350 epsilon=0.0001
+  }
+
+  window-movement {
+    spring damping-ratio=0.85 stiffness=350 epsilon=0.0001
+  }
+
+  window-open {
+    duration-ms 400
+    curve "ease-out-expo"
+  }
+
+  window-close {
+    duration-ms 250
+    curve "ease-out-quad"
+  }
 }
 
