@@ -9,7 +9,7 @@ Item {
   readonly property int cellH: 32
   readonly property int side: 190
   implicitWidth: 2 * pad + side + 49 + 7 * cellW
-  implicitHeight: 2 * pad + 30 + 24 + rows * cellH
+  implicitHeight: 2 * pad + Math.max(weather.implicitHeight, 30 + 24 + rows * cellH)
 
   // shown month
   property int year: today.getFullYear()
@@ -77,6 +77,7 @@ Item {
 
   // weather
   Column {
+    id: weather
     x: root.pad
     y: root.pad
     width: root.side
@@ -236,9 +237,10 @@ Item {
       }
 
       Repeater {
-        model: root.rows * 7
+        model: 42
         Item {
           required property int index
+          visible: index < root.rows * 7
           readonly property date d: new Date(root.year, root.month, 1 - root.lead + index)
           readonly property bool inMonth: d.getMonth() === root.month
           readonly property bool isToday: d.toDateString() === root.todayKey
