@@ -53,7 +53,7 @@ Singleton {
         humidity = Math.round(j.current.relative_humidity_2m);
         code = j.current.weather_code;
         day = j.current.is_day === 1;
-        days = j.daily.time.slice(1, 3).map((t, i) => ({
+        days = j.daily.time.slice(1, 4).map((t, i) => ({
           date: new Date(t + "T12:00"),
           max: Math.round(j.daily.temperature_2m_max[i + 1]),
           code: j.daily.weather_code[i + 1]
@@ -63,12 +63,13 @@ Singleton {
     };
     xhr.open("GET", "https://api.open-meteo.com/v1/forecast?latitude=" + lat + "&longitude=" + lon
       + "&current=temperature_2m,relative_humidity_2m,weather_code,is_day"
-      + "&daily=weather_code,temperature_2m_max&forecast_days=3&timezone=auto");
+      + "&daily=weather_code,temperature_2m_max&forecast_days=4&timezone=auto");
     xhr.send();
   }
 
   Timer {
-    interval: 30 * 60 * 1000
+    // retry soon until the first answer
+    interval: root.ready ? 30 * 60 * 1000 : 30 * 1000
     running: true
     repeat: true
     triggeredOnStart: true

@@ -9,7 +9,7 @@ Item {
   readonly property int cellH: 32
   readonly property int side: 190
   implicitWidth: 2 * pad + side + 49 + 7 * cellW
-  implicitHeight: 2 * pad + 30 + 24 + 6 * cellH
+  implicitHeight: 2 * pad + 30 + 24 + rows * cellH
 
   // shown month
   property int year: today.getFullYear()
@@ -26,8 +26,17 @@ Item {
     if (n)
       go(n);
   }
+  readonly property string todayKey: today.toDateString()
+  readonly property int lead: (new Date(year, month, 1).getDay() + 6) % 7
+  readonly property int rows: Math.ceil((lead + new Date(year, month + 1, 0).getDate()) / 7)
+
   // back on today each time it opens
-  onVisibleChanged: if (!visible) { year = today.getFullYear(); month = today.getMonth(); }
+  onVisibleChanged: if (visible) {
+    slide.stop();
+    grid.shift = 0;
+    year = today.getFullYear();
+    month = today.getMonth();
+  }
 
   focus: true
   Keys.onEscapePressed: Shell.close("month")
@@ -121,7 +130,7 @@ Item {
         anchors.right: parent.right
         visible: Weather.ready
         text: Weather.humidity + "% humidity"
-        color: Theme.muted
+        color: Theme.occupied
         font.pixelSize: Theme.fontLabel
         font.weight: Font.Medium
       }
@@ -129,16 +138,16 @@ Item {
     Item { width: 1; height: 8 }
     // next days
     Row {
-      spacing: 34
       Repeater {
         model: Weather.days
         Column {
           required property var modelData
+          width: root.side / 3
           spacing: 6
           Label {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDate(modelData.date, "ddd").toUpperCase()
-            color: Theme.muted
+            color: Theme.occupied
             font.pixelSize: Theme.fontLabel
           }
           Glyph {
@@ -173,7 +182,7 @@ Item {
     height: root.height - 2 * root.pad
 
     WheelHandler {
-      onWheel: e => root.go(e.angleDelta.y > 0 ? -1 : 1)
+      onWheel: e => { if (e.angleDelta.y) root.go(e.angleDelta.y > 0 ? -1 : 1); }
     }
 
     // month, arrows
@@ -204,7 +213,7 @@ Item {
           horizontalAlignment: Text.AlignHCenter
           verticalAlignment: Text.AlignVCenter
           text: modelData
-          color: Theme.muted
+          color: Theme.occupied
           font.pixelSize: Theme.fontLabel
         }
       }
@@ -215,7 +224,7 @@ Item {
       id: grid
       y: 54
       width: parent.width
-      height: 6 * root.cellH
+      height: root.rows * root.cellH
       property real shift: 0
       transform: Translate { x: grid.shift * 18 }
       opacity: 1 - Math.abs(grid.shift)
@@ -226,14 +235,13 @@ Item {
         NumberAnimation { target: grid; property: "shift"; to: 0; duration: Theme.base; easing.type: Easing.OutCubic }
       }
 
-      readonly property int lead: (new Date(root.year, root.month, 1).getDay() + 6) % 7
       Repeater {
-        model: 42
+        model: root.rows * 7
         Item {
           required property int index
-          readonly property date d: new Date(root.year, root.month, 1 - grid.lead + index)
+          readonly property date d: new Date(root.year, root.month, 1 - root.lead + index)
           readonly property bool inMonth: d.getMonth() === root.month
-          readonly property bool isToday: d.toDateString() === root.today.toDateString()
+          readonly property bool isToday: d.toDateString() === root.todayKey
           x: (index % 7) * root.cellW
           y: Math.floor(index / 7) * root.cellH
           width: root.cellW
