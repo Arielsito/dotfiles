@@ -145,6 +145,8 @@ PanelWindow {
 
   readonly property real h: Theme.barHeight + 6 * grow
   readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22 + 8 * grow)
+  // how far the side centers move on grow
+  readonly property real growShift: 4 * grow + (sideWidth - Math.max(Theme.barHeight, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22)) / 2
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -160,6 +162,8 @@ PanelWindow {
   // all content fades in over the last 40% of the morph
   readonly property real contentIn: Math.max(0, (split - 0.6) / 0.4)
   readonly property real tuck: Math.min(1, hide * 2.5)
+  readonly property real tuckX: 12 * tuck
+  readonly property real tuckY: h / 2 * tuck
   readonly property real overlap: (h / 2) * (1 - split)
   readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 8 * grow
   property real osdWidth: content === "themes" ? picker.implicitWidth
@@ -182,7 +186,8 @@ PanelWindow {
   readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: gooK * Math.sin(Math.PI * split)
-  readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin
+  // hover grows it both ways
+  readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin - 3 * grow
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
   // side panel room
@@ -279,10 +284,11 @@ PanelWindow {
 
   Item {
     id: shape
-    anchors.horizontalCenter: parent.horizontalCenter
-    y: root.top - root.pad
-    height: Math.max(root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0), mid.y + mid.height + root.pad)
-    width: root.span + 2 * root.padX
+    // whole pixels
+    x: Math.round((parent.width - width) / 2)
+    y: Math.round(root.top - root.pad)
+    height: Math.ceil(Math.max(root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0), mid.y + mid.height + root.pad))
+    width: 2 * Math.ceil((root.span + 2 * root.padX) / 2)
 
     layer.enabled: true
     layer.effect: MultiEffect {
@@ -407,7 +413,7 @@ PanelWindow {
         id: clockText
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
-        y: Math.round(shape.y + root.pad + root.h / 2 - height / 2) - shape.y - mid.y
+        y: Math.round(root.top + root.h / 2 - height / 2) - shape.y - mid.y
         opacity: root.content === "clock" && !Control.recording ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
         // rec
         text: Control.recording ? Control.recTime : Qt.formatDateTime(clock.date, "hh:mm")
@@ -634,8 +640,8 @@ PanelWindow {
     // left circle
     Item {
       id: leftCircle
-      x: root.padX + 12 * root.tuck
-      y: root.pad + root.h / 2 * root.tuck
+      x: root.padX + root.tuckX
+      y: root.pad + root.tuckY
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
       clip: true
@@ -645,9 +651,9 @@ PanelWindow {
       Row {
         id: leftArea
         opacity: Math.pow(1 - root.tuck, 3)
-        // pinned on screen
-        x: Math.round(shape.x + leftCircle.x + (leftCircle.width - width) / 2) - shape.x - leftCircle.x
-        y: Math.round(shape.y + leftCircle.y + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
+        // pinned, still on grow
+        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2 + root.growShift) - shape.x - leftCircle.x
+        y: Math.round(0.01 + root.top + root.tuckY + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
 
         Workspaces {
           anchors.verticalCenter: parent.verticalCenter
@@ -684,8 +690,8 @@ PanelWindow {
     // right piece
     Item {
       id: rightCircle
-      x: shape.width - root.padX - width - 12 * root.tuck
-      y: root.pad + root.h / 2 * root.tuck
+      x: shape.width - root.padX - width - root.tuckX
+      y: root.pad + root.tuckY
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
       clip: true
@@ -696,9 +702,9 @@ PanelWindow {
         id: statusArea
         hideBattery: bigBat.visible
         opacity: Math.pow(1 - root.tuck, 3)
-        // pinned on screen
-        x: Math.round(shape.x + rightCircle.x + (rightCircle.width - width) / 2) - shape.x - rightCircle.x
-        y: Math.round(shape.y + rightCircle.y + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
+        // pinned, still on grow
+        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2 - root.growShift) - shape.x - rightCircle.x
+        y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
       }
 
       MouseArea {
