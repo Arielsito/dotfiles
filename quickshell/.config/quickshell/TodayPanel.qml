@@ -16,14 +16,14 @@ Item {
   readonly property real timeY: col.y + head.y
 
 
-  // time: back to the bar
-  Hover { anchors.fill: timeArea; radius: 12; on: timeArea.containsMouse }
+  // time + date: back to the bar
+  Hover { anchors.fill: timeArea; radius: 14; on: timeArea.containsMouse }
   MouseArea {
     id: timeArea
-    x: root.timeX - 8
-    y: root.timeY - 4
-    width: time.width + 16
-    height: time.height + 8
+    x: root.timeX - 10
+    y: root.timeY - 8
+    width: head.width + 20
+    height: head.height + 16
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
     onClicked: Hub.close()

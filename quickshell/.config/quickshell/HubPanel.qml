@@ -9,12 +9,6 @@ Item {
   property bool showTime: true
   readonly property alias day: center
   readonly property int side: 260
-  // bar draws wifi and battery
-  property bool showStatus: true
-  readonly property real wifiX: status.x + iconsBox.x + wifi.x
-  readonly property real wifiY: status.y + iconsBox.y + wifi.y
-  readonly property real batX: status.x + iconsBox.x + bat.x
-  readonly property real batY: status.y + iconsBox.y + bat.y
   implicitWidth: 2 * side + center.implicitWidth
   implicitHeight: center.implicitHeight
 
@@ -144,7 +138,6 @@ Item {
 
   // status
   Column {
-    id: status
     x: root.side + center.width + Math.round((root.side - width) / 2)
     anchors.verticalCenter: parent.verticalCenter
     spacing: 14
@@ -168,7 +161,6 @@ Item {
 
     // wifi, battery
     Item {
-      id: iconsBox
       anchors.horizontalCenter: parent.horizontalCenter
       width: icons.implicitWidth
       height: icons.implicitHeight
@@ -177,15 +169,11 @@ Item {
         id: icons
         spacing: 10
         WifiIcon {
-          id: wifi
-          opacity: root.showStatus ? 1 : 0
           anchors.verticalCenter: parent.verticalCenter
           signal: Osd.wifiSignal
           wifiOff: Osd.wifiOff
         }
         BatteryIcon {
-          id: bat
-          opacity: root.showStatus ? 1 : 0
           anchors.verticalCenter: parent.verticalCenter
           visible: Osd.hasBattery
           level: Osd.batLevel

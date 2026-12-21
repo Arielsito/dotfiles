@@ -501,7 +501,6 @@ PanelWindow {
 
         HubPanel {
           id: hub
-          showStatus: false
           today: clock.date
           showTime: Control.recording
           anchors.horizontalCenter: parent.horizontalCenter
@@ -540,29 +539,6 @@ PanelWindow {
           charging: Osd.plugged
           x: (rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (control.x + control.batX) * t
           y: (rightCircle.y + statusArea.y + statusArea.battery.y - mid.y - stage.y) * (1 - t) + (control.y + control.batY) * t
-        }
-
-        // borrowed from the pill
-        WifiIcon {
-          id: hubWifi
-          readonly property real t: root.content === "hub" || fade7.v > 0 ? root.split : 0
-          visible: t > 0 && opacity > 0
-          opacity: fade7.v
-          signal: Osd.wifiSignal
-          wifiOff: Osd.wifiOff
-          // clamped to mid
-          x: Math.min((rightCircle.x + statusArea.x + statusArea.network.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.wifiX) * t, mid.width - stage.x - width - 40)
-          y: Math.min((rightCircle.y + statusArea.y + statusArea.network.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.wifiY) * t, mid.height - stage.y - height - 10)
-        }
-        BatteryIcon {
-          id: hubBat
-          readonly property real t: hubWifi.t
-          visible: Osd.hasBattery && t > 0 && opacity > 0
-          opacity: fade7.v
-          level: Osd.batLevel
-          charging: Osd.plugged
-          x: Math.min((rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.batX) * t, mid.width - stage.x - width - 12)
-          y: Math.min((rightCircle.y + statusArea.y + statusArea.battery.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.batY) * t, mid.height - stage.y - height - 10)
         }
 
         NotifContent {
@@ -729,8 +705,7 @@ PanelWindow {
 
       StatusSplit {
         id: statusArea
-        hideBattery: bigBat.visible || hubBat.visible
-        hideNetwork: hubWifi.visible
+        hideBattery: bigBat.visible
         opacity: Math.pow(1 - root.tuck, 3)
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2) - shape.x - rightCircle.x
