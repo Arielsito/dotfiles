@@ -91,8 +91,9 @@ Item {
           radius: width / 2
           color: btn.lit ? Qt.alpha(btn.tint, 0.14) : "transparent"
           border.width: 1
-          border.color: Theme.dim
+          border.color: btn.lit ? Qt.alpha(btn.tint, 0.6) : Theme.dim
           Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
+          Behavior on border.color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
         Glyph {
           anchors.centerIn: parent
