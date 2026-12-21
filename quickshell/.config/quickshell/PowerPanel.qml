@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell
-import Quickshell.Io
 
 // power menu: circles; the risky ones need a hold
 Item {
@@ -11,11 +10,10 @@ Item {
   implicitWidth: 2 * pad + row.width
   implicitHeight: 2 * pad + size + 16 + caption.height
 
-  property bool canHibernate: false
   readonly property var actions: [
     { icon: "lock", name: "Lock", cmd: ["sh", "-c", "command -v swaylock >/dev/null && exec swaylock -f || loginctl lock-session"] },
     { icon: "moon", name: "Suspend", cmd: ["systemctl", "suspend"] },
-    { icon: "snow", name: "Hibernate", cmd: ["systemctl", "hibernate"], hidden: !canHibernate },
+    { icon: "snow", name: "Hibernate", cmd: ["systemctl", "hibernate"], hidden: !Control.canHibernate },
     { icon: "logout", name: "Log out", cmd: ["niri", "msg", "action", "quit", "--skip-confirmation"], hold: true },
     { icon: "reboot", name: "Reboot", cmd: ["systemctl", "reboot"], hold: true },
     { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true }
@@ -36,19 +34,18 @@ Item {
       run(i);
   }
 
-  Process {
-    running: true
-    command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "CanHibernate"]
-    stdout: StdioCollector { onStreamFinished: root.canHibernate = text.includes("\"yes\"") }
-  }
-
-  onVisibleChanged: if (visible) {
+  // a hold never survives closing or losing focus
+  onVisibleChanged: {
     sel = -1;
     held = -1;
   }
+  onActiveFocusChanged: if (!activeFocus) held = -1
 
   focus: true
-  Keys.onEscapePressed: Shell.close("power")
+  Keys.onEscapePressed: {
+    held = -1;
+    Shell.close("power");
+  }
   Keys.onPressed: e => {
     if (e.isAutoRepeat)
       return;
@@ -87,7 +84,7 @@ Item {
         // hold progress
         property real p: 0
         onHoldingChanged: holding ? fill.restart() : (fill.stop(), empty.restart())
-        NumberAnimation { id: fill; target: btn; property: "p"; to: 1; duration: 900; onFinished: root.run(btn.index) }
+        NumberAnimation { id: fill; target: btn; property: "p"; to: 1; duration: Theme.hold; onFinished: if (btn.holding && root.visible) root.run(btn.index) }
         NumberAnimation { id: empty; target: btn; property: "p"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic }
 
         Rectangle {
@@ -96,7 +93,7 @@ Item {
           color: "transparent"
           border.width: 1
           border.color: btn.modelData.hold && (area.containsMouse || root.sel === btn.index) ? Qt.alpha(Theme.rec, 0.6) : Theme.dim
-          Behavior on border.color { ColorAnimation { duration: Theme.fast } }
+          Behavior on border.color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
         Hover { radius: root.size / 2; on: area.containsMouse || root.sel === btn.index }
         Rectangle {
@@ -122,6 +119,8 @@ Item {
           onPressed: root.press(btn.index)
           onReleased: root.held = -1
           onCanceled: root.held = -1
+          // dragging off cancels
+          onContainsMouseChanged: if (!containsMouse && root.held === btn.index) root.held = -1
         }
       }
     }

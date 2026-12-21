@@ -63,6 +63,8 @@ Singleton {
   readonly property int morph: 300
   readonly property int drum: 320
   readonly property int pulse: 1600
+  // hold to confirm
+  readonly property int hold: 900
   readonly property int rebound: 450
   // list rows: cascade in, clear-all stagger
   readonly property int cascade: 40

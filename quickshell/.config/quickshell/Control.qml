@@ -32,9 +32,17 @@ Singleton {
   readonly property var adapter: Bluetooth.defaultAdapter
   readonly property bool btOn: adapter?.enabled ?? false
   readonly property var btDevice: (Bluetooth.devices?.values ?? []).find(d => d?.connected) ?? null
+  property bool canHibernate: false
+  Process {
+    running: true
+    command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1", "org.freedesktop.login1.Manager", "CanHibernate"]
+    stdout: StdioCollector { onStreamFinished: root.canHibernate = text.includes("\"yes\"") }
+  }
+
   // rfkill keeps it off across reboots
   function toggleBt() {
     if (btOn) {
+      btPower.stop();
       adapter.enabled = false;
       Quickshell.execDetached(["rfkill", "block", "bluetooth"]);
     } else {
