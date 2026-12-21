@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Effects
 
 // month: weather | calendar
 Item {
@@ -115,9 +116,7 @@ Item {
       color: Theme.muted
       font.weight: Font.Medium
     }
-    Item { width: 1; height: 6 }
-    Rectangle { width: root.side; height: 1; color: Theme.dim }
-    Item { width: 1; height: 4 }
+    Item { width: 1; height: 8 }
     Item {
       width: root.side
       height: city.height
@@ -136,6 +135,8 @@ Item {
         font.weight: Font.Medium
       }
     }
+    Item { width: 1; height: 4 }
+    Rectangle { width: root.side; height: 1; color: Theme.dim }
     Item { width: 1; height: 8 }
     // next days
     Row {
@@ -163,15 +164,6 @@ Item {
         }
       }
     }
-  }
-
-  // divider
-  Rectangle {
-    x: root.pad + root.side + 24
-    y: root.pad
-    width: 1
-    height: root.height - 2 * root.pad
-    color: Theme.dim
   }
 
   // calendar
@@ -248,19 +240,28 @@ Item {
           y: Math.floor(index / 7) * root.cellH
           width: root.cellW
           height: root.cellH
-          // today ring
+          // today ring, glowing
           Rectangle {
             visible: parent.isToday
             anchors.centerIn: parent
             width: 28; height: 28; radius: 14
-            color: Qt.alpha(Theme.accent, 0.12)
+            color: Qt.alpha(Theme.fg, 0.08)
             border.width: 1.5
-            border.color: Theme.accent
+            border.color: Theme.fg
+            layer.enabled: visible
+            layer.effect: MultiEffect {
+              shadowEnabled: true
+              shadowColor: Theme.fg
+              shadowBlur: 1
+              shadowOpacity: 0.7
+              shadowHorizontalOffset: 0
+              shadowVerticalOffset: 0
+            }
           }
           Label {
             anchors.centerIn: parent
             text: parent.d.getDate()
-            color: parent.isToday ? Theme.accent : !parent.inMonth ? Theme.dim : index % 7 > 4 ? Theme.muted : Theme.fg
+            color: parent.isToday ? Theme.fg : !parent.inMonth ? Theme.dim : index % 7 > 4 ? Theme.danger : Theme.fg
           }
         }
       }

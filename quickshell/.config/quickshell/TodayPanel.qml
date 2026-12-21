@@ -63,11 +63,13 @@ Item {
     // week dial: opens the month
     Item {
       id: dial
-      Hover { anchors.fill: parent; anchors.margins: -6; radius: 14; on: dialArea.containsMouse }
+      // centered on the visible days
+      Hover { anchors.fill: dialArea; radius: 14; on: dialArea.containsMouse }
       MouseArea {
         id: dialArea
-        anchors.fill: parent
-        anchors.margins: -6
+        anchors.centerIn: parent
+        width: 5 * dial.step + 8
+        height: parent.height + 12
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: Shell.toggle("month", Shell.output, "hub")
