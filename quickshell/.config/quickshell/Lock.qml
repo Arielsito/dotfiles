@@ -15,9 +15,9 @@ Singleton {
   // optional line under the date, from settings later
   property string message: ""
   readonly property bool checking: pam.active
-  // unlock: a copy of the lock above the session slides up
+  // a copy of the lock over the session: the clock flies between the bar and the center
   property bool curtain: false
-  property real lift: 0
+  property real show: 1
   signal failed(int dots)
   // a check only counts for the lock it started in
   property int seq: 0
@@ -33,10 +33,10 @@ Singleton {
     Shell.close(Shell.mode, true);
     if (locked) {
       curtain = false;
-      lift = 0;
+      show = 1;
     } else if (!down.running) {
-      // the curtain drops over the session, then the real lock takes over
-      lift = 1;
+      // the curtain grows over the session, then the real lock takes over
+      show = 0;
       curtain = true;
       down.restart();
     }
@@ -78,22 +78,22 @@ Singleton {
   NumberAnimation {
     id: up
     target: root
-    property: "lift"
-    from: 0
-    to: 1
-    duration: Theme.morph
+    property: "show"
+    from: 1
+    to: 0
+    duration: Theme.lockMorph
     easing.type: Easing.InOutCubic
     onFinished: {
       root.curtain = false;
-      root.lift = 0;
+      root.show = 1;
     }
   }
   NumberAnimation {
     id: down
     target: root
-    property: "lift"
-    to: 0
-    duration: Theme.morph
+    property: "show"
+    to: 1
+    duration: Theme.lockMorph
     easing.type: Easing.InOutCubic
     onFinished: root.locked = true
   }
@@ -133,9 +133,9 @@ Singleton {
       LockSurface {
         width: parent.width
         height: parent.height
-        y: -root.lift * parent.height
         output: modelData.name
         curtain: true
+        t: root.show
       }
     }
   }

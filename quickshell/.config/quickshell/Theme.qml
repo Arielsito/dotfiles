@@ -64,6 +64,8 @@ Singleton {
   readonly property int pulse: 1600
   // hold to confirm
   readonly property int hold: 900
+  // lock: the clock flying between the bar and the center
+  readonly property int lockMorph: 480
   // idle, minutes
   readonly property int idleDim: 8
   readonly property int idleLock: 10

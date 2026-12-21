@@ -442,7 +442,8 @@ PanelWindow {
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(root.top + root.h / 2 - height / 2) - shape.y - mid.y
-        opacity: root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
+        // lock: the lock's copy flies in its place
+        opacity: Lock.curtain || Lock.locked ? 0 : root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
         // rec
         text: Qt.formatDateTime(clock.date, "hh:mm")
         leftPadding: Control.recording ? 14 : 0

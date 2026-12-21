@@ -7,6 +7,8 @@ Item {
   property string output
   // the unlock copy: no field, no input
   property bool curtain: false
+  // 0 = only the bar clock, 1 = the whole lock
+  property real t: 1
   // the field only on the focused screen
   readonly property bool main: !curtain && (!Niri.focusedOutput || Niri.focusedOutput === output)
 
@@ -24,6 +26,7 @@ Item {
   }
   MultiEffect {
     anchors.fill: parent
+    opacity: root.t
     source: wall
     blurEnabled: true
     blur: 1
@@ -34,15 +37,17 @@ Item {
 
   // centerpiece: clock, date, message, then the field
   Column {
+    id: col
     anchors.centerIn: parent
+    opacity: Math.max(0, root.t * 2 - 1)
     spacing: 0
 
-    Text {
+    // the clock's place; the clock itself flies
+    Item {
+      id: slot
       anchors.horizontalCenter: parent.horizontalCenter
-      text: Qt.formatDateTime(clock.date, "hh:mm")
-      color: Qt.alpha(Theme.fg, 0.94)
-      font.family: Theme.lockFont
-      font.pixelSize: Math.round(root.height * 0.24)
+      width: big.width
+      height: big.height
     }
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
@@ -71,6 +76,47 @@ Item {
       color: Theme.muted
       font.family: Theme.font
       font.pixelSize: Theme.fontLabel
+    }
+  }
+
+  // the clock: the bar's sans clock grows into the serif one
+  Text {
+    id: small
+    visible: false
+    text: big.text
+    font.family: Theme.font
+    font.features: { "tnum": 1 }
+    font.pixelSize: Theme.fontSize
+    font.weight: Font.DemiBold
+  }
+  Item {
+    id: fly
+    readonly property real s0: small.width / big.width
+    width: big.width
+    height: big.height
+    x: Math.round((root.width - width) / 2)
+    y: (1 - root.t) * (Theme.barMargin + Theme.barHeight / 2 - height / 2) + root.t * (col.y + slot.y)
+    scale: s0 + (1 - s0) * root.t
+    Text {
+      id: big
+      anchors.centerIn: parent
+      opacity: Math.min(1, root.t * 1.6)
+      text: Qt.formatDateTime(clock.date, "hh:mm")
+      color: Qt.alpha(Theme.fg, 0.94)
+      font.family: Theme.lockFont
+      font.pixelSize: Math.round(root.height * 0.24)
+    }
+    Text {
+      id: bar
+      anchors.centerIn: parent
+      opacity: Math.max(0, 1 - root.t * 1.6)
+      text: big.text
+      color: Theme.fg
+      font.family: Theme.font
+      font.features: { "tnum": 1 }
+      // drawn big and scaled down, so it stays sharp
+      font.pixelSize: Math.round(Theme.fontSize / fly.s0)
+      font.weight: Font.DemiBold
     }
   }
 
