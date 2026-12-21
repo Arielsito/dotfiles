@@ -120,7 +120,7 @@ Item {
         Button {
           id: playBtn
           property real p: root.player?.isPlaying ? 1 : 0
-          Behavior on p { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+          Behavior on p { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
           onClicked: root.player?.togglePlaying()
           Glyph { anchors.centerIn: parent; name: "pause"; opacity: playBtn.p; scale: 0.6 + 0.4 * playBtn.p }
           Glyph { anchors.centerIn: parent; name: "play"; opacity: 1 - playBtn.p; scale: 1 - 0.4 * playBtn.p }

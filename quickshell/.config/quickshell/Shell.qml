@@ -8,7 +8,7 @@ Singleton {
   // none, launcher, themes, history, control, hub
   property string mode: "none"
   property string output: ""
-  // where closing returns: "hub" when opened from it
+  // return mode
   property string back: ""
 
   function toggle(m, out, from) {
@@ -35,7 +35,7 @@ Singleton {
   function leave() {
     const b = back;
     back = "";
-    // back on the hub, the hover rule applies
+    // unpin hub
     if (b === "hub")
       Hub.pinned = false;
     mode = b || "none";
