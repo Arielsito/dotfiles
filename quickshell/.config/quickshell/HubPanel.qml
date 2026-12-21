@@ -9,6 +9,10 @@ Item {
   property bool showTime: true
   readonly property alias day: center
   readonly property int side: 260
+  // shared countdown
+  property bool lendTimer: false
+  readonly property real timerX: status.x + sys.x + slot.x + count.x
+  readonly property real timerY: status.y + sys.y + slot.y + count.y
   implicitWidth: 2 * side + center.implicitWidth
   implicitHeight: center.implicitHeight
 
@@ -144,6 +148,7 @@ Item {
 
   // status
   Column {
+    id: status
     // same edge margin as now playing
     x: root.width - playing.x - width
     anchors.verticalCenter: parent.verticalCenter
@@ -207,6 +212,7 @@ Item {
 
       // timer
       Item {
+        id: slot
         anchors.right: parent.left
         anchors.rightMargin: 18
         anchors.verticalCenter: parent.verticalCenter
@@ -228,8 +234,9 @@ Item {
           text: Countdown.text
           color: Countdown.paused ? Theme.muted : Theme.accent
           font.features: { "tnum": 1 }
-          opacity: Countdown.active ? 1 : 0
-          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+          // lent: the bar's countdown flies here instead
+          opacity: Countdown.active && !root.lendTimer ? 1 : 0
+          Behavior on opacity { enabled: !root.lendTimer; NumberAnimation { duration: Theme.fast } }
         }
         MouseArea {
           id: timerArea

@@ -7,6 +7,7 @@ Item {
   property real gap: 9
   property bool gapFirst: false
   default property alias content: holder.data
+  readonly property real inset: holder.x
 
   property real t: shown ? 1 : 0
   Behavior on t { NumberAnimation { duration: Theme.drum; easing.type: Easing.OutCubic } }

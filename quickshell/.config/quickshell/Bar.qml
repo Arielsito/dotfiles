@@ -524,6 +524,7 @@ PanelWindow {
 
         HubPanel {
           id: hub
+          lendTimer: bigTimer.visible
           today: clock.date
           showTime: Control.recording
           anchors.horizontalCenter: parent.horizontalCenter
@@ -567,6 +568,22 @@ PanelWindow {
           y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
           text: Qt.formatDateTime(clock.date, "hh:mm")
           color: Theme.fg
+          font.family: Theme.font
+          font.features: { "tnum": 1 }
+          font.pixelSize: Theme.fontSize
+          font.weight: Font.DemiBold
+        }
+
+        // flying countdown: left pill <-> hub
+        Text {
+          id: bigTimer
+          readonly property real t: (root.content === "hub" || fade7.v > 0) && Countdown.active ? root.split : 0
+          visible: t > 0 && opacity > 0
+          opacity: fade7.v
+          x: (leftCircle.x + leftArea.x + pillTimer.x + pillTimer.inset + pillCount.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.timerX) * t
+          y: (leftCircle.y + leftArea.y + pillTimer.y + pillCount.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.timerY) * t
+          text: Countdown.text
+          color: Countdown.paused ? Theme.muted : Theme.accent
           font.family: Theme.font
           font.features: { "tnum": 1 }
           font.pixelSize: Theme.fontSize
@@ -707,6 +724,26 @@ PanelWindow {
         Workspaces {
           anchors.verticalCenter: parent.verticalCenter
           output: root.screen.name
+        }
+
+        // timer
+        Reveal {
+          id: pillTimer
+          anchors.verticalCenter: parent.verticalCenter
+          shown: Countdown.active
+          full: pillCount.implicitWidth
+          gapFirst: true
+          Text {
+            id: pillCount
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: bigTimer.visible ? 0 : 1
+            text: Countdown.text
+            color: Countdown.paused ? Theme.muted : Theme.accent
+            font.family: Theme.font
+            font.features: { "tnum": 1 }
+            font.pixelSize: Theme.fontSize
+            font.weight: Font.DemiBold
+          }
         }
 
         // screen sharing
