@@ -51,6 +51,7 @@ Item {
 
   // now playing
   Row {
+    id: playing
     x: Math.round((root.side - width) / 2)
     anchors.verticalCenter: parent.verticalCenter
     spacing: 14
@@ -142,7 +143,8 @@ Item {
 
   // status
   Column {
-    x: root.side + center.width + Math.round((root.side - width) / 2)
+    // same edge margin as now playing
+    x: root.width - playing.x - width
     anchors.verticalCenter: parent.verticalCenter
     spacing: 14
 
