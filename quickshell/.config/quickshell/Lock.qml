@@ -36,7 +36,7 @@ Singleton {
     locked = true;
   }
   function submit() {
-    if (buffer && !pam.active && !curtain) {
+    if (locked && buffer && !pam.active && !curtain) {
       authSeq = seq;
       pam.start();
     }
