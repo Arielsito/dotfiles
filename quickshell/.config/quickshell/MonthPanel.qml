@@ -28,7 +28,7 @@ Item {
       go(n);
   }
   readonly property string todayKey: today.toDateString()
-  readonly property int lead: (new Date(year, month, 1).getDay() + 6) % 7
+  readonly property int lead: new Date(year, month, 1).getDay()
   readonly property int rows: Math.ceil((lead + new Date(year, month + 1, 0).getDate()) / 7)
 
   // back on today each time it opens
@@ -197,7 +197,7 @@ Item {
     Row {
       y: 30
       Repeater {
-        model: ["M", "T", "W", "T", "F", "S", "S"]
+        model: ["S", "M", "T", "W", "T", "F", "S"]
         Label {
           required property string modelData
           required property int index
@@ -245,13 +245,13 @@ Item {
             visible: parent.isToday
             anchors.centerIn: parent
             width: 28; height: 28; radius: 14
-            color: Qt.alpha(Theme.fg, 0.08)
+            color: Qt.alpha(Theme.accent, 0.12)
             border.width: 1.5
-            border.color: Theme.fg
+            border.color: Theme.accent
             layer.enabled: visible
             layer.effect: MultiEffect {
               shadowEnabled: true
-              shadowColor: Theme.fg
+              shadowColor: Theme.accent
               shadowBlur: 1
               shadowOpacity: 0.7
               shadowHorizontalOffset: 0
@@ -261,7 +261,7 @@ Item {
           Label {
             anchors.centerIn: parent
             text: parent.d.getDate()
-            color: parent.isToday ? Theme.fg : !parent.inMonth ? Theme.dim : index % 7 > 4 ? Theme.danger : Theme.fg
+            color: parent.isToday ? Theme.fg : !parent.inMonth ? Theme.dim : index % 7 === 0 || index % 7 === 6 ? Theme.danger : Theme.fg
           }
         }
       }
