@@ -24,7 +24,7 @@ Item {
         .filter(d => d?.name && d.name !== d.address?.replace(/:/g, "-"))
         .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name));
     if (kind === "power")
-      return Control.profiles.map(p => ({ profile: p })).concat([{ auto: true }]);
+      return Control.profiles.map(p => ({ profile: p })).concat(Osd.hasBattery ? [{ auto: true }] : []);
     if (kind === "output" || kind === "input")
       return (Pipewire.nodes?.values ?? [])
         .filter(n => n?.audio && !n.isStream && n.isSink === (kind === "output"));
@@ -127,7 +127,7 @@ Item {
     x: 8
     y: head.y + head.height + 12
     width: root.width - 16
-    height: root.height - y - 10 - (root.kind === "power" ? battery.height + 12 : 0)
+    height: root.height - y - 10 - (battery.visible ? battery.height + 12 : 0)
     clip: true
     spacing: 2
     boundsBehavior: Flickable.DragAndOvershootBounds
@@ -246,6 +246,7 @@ Item {
           anchors.centerIn: parent
           level: Osd.batLevel
           charging: Osd.plugged
+          muted: !row.active
         }
         Glyph {
           visible: root.kind !== "wifi" && !(root.kind === "power" && row.it?.auto)
@@ -266,11 +267,12 @@ Item {
         spacing: 2
         Label {
           width: parent.width
-          text: root.kind === "power" ? (row.it?.auto ? "Automatic by battery" : ["Saver", "Balanced", "Performance"][row.it?.profile] ?? "")
+          text: root.kind === "power" ? (row.it?.auto ? "Automatic by battery" : Control.profileNames[row.it?.profile] ?? "")
               : root.kind === "wifi" || root.kind === "bluetooth" ? row.it?.name ?? "" : Control.nodeName(row.it)
         }
         Label {
           width: parent.width
+          visible: text !== ""
           color: row.active ? Theme.accent : Theme.muted
           font.weight: Font.Normal
           font.pixelSize: Theme.fontSize
@@ -375,10 +377,10 @@ Item {
   // battery details
   Column {
     id: battery
-    visible: root.kind === "power"
+    visible: root.kind === "power" && Osd.hasBattery
     x: root.pad
     anchors.bottom: parent.bottom
-    anchors.bottomMargin: root.pad
+    anchors.bottomMargin: root.pad + 4
     spacing: 4
     Label {
       text: "Battery"

@@ -38,7 +38,8 @@ Singleton {
   readonly property var profiles: PowerProfiles.hasPerformanceProfile
     ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
     : [PowerProfile.PowerSaver, PowerProfile.Balanced]
-  readonly property string profileName: ["Saver", "Balanced", "Performance"][PowerProfiles.profile] ?? "Balanced"
+  readonly property var profileNames: ["Saver", "Balanced", "Performance"]
+  readonly property string profileName: profileNames[PowerProfiles.profile] ?? "Balanced"
   readonly property int profileLevel: [0, 1, 2][PowerProfiles.profile] ?? 1
   function cycleProfile() {
     const i = profiles.indexOf(PowerProfiles.profile);
@@ -48,7 +49,7 @@ Singleton {
     saved.autoProfile = false;
     PowerProfiles.profile = p;
   }
-  // automatic by battery: saver unplugged, balanced plugged
+  // auto profile
   readonly property bool autoProfile: saved.autoProfile
   function setAuto(on) {
     saved.autoProfile = on;

@@ -201,7 +201,7 @@ Item {
         onClicked: Shell.toggle("control", Shell.output, "hub")
       }
 
-      // timer: icon, or the countdown; grows left
+      // timer
       Item {
         anchors.right: parent.left
         anchors.rightMargin: 18
@@ -227,7 +227,6 @@ Item {
           opacity: Countdown.running ? 1 : 0
           Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
-        // Timer page comes later
         MouseArea {
           id: timerArea
           anchors.fill: parent

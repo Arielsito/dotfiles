@@ -9,7 +9,8 @@ Item {
   width: 25
   height: 12
 
-  readonly property color fill: level < 0.15 && !charging ? Theme.danger : Theme.accent
+  property bool muted: false
+  readonly property color fill: muted ? Theme.occupied : level < 0.15 && !charging ? Theme.danger : Theme.accent
 
   Rectangle {
     id: body

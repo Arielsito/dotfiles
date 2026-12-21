@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// one countdown; the Timer page comes later
+// countdown
 Singleton {
   id: root
   property int left: 0
@@ -13,10 +13,14 @@ Singleton {
     const mm = String(m).padStart(h ? 2 : 1, "0") + ":" + String(s).padStart(2, "0");
     return h ? h + ":" + mm : mm;
   }
-  function start(seconds) { left = Math.max(0, seconds); }
+  function start(seconds) {
+    left = Math.max(0, seconds);
+    tick.restart();
+  }
   function cancel() { left = 0; }
 
   Timer {
+    id: tick
     interval: 1000
     repeat: true
     running: root.running
