@@ -19,8 +19,14 @@ Singleton {
   property bool curtain: false
   property real lift: 0
   signal failed()
+  // a check only counts for the lock it started in
+  property int seq: 0
+  property int authSeq: -1
 
   function lock() {
+    seq++;
+    if (pam.active)
+      pam.abort();
     up.stop();
     open.stop();
     lift = 0;
@@ -30,8 +36,10 @@ Singleton {
     locked = true;
   }
   function submit() {
-    if (buffer && !pam.active && !curtain)
+    if (buffer && !pam.active && !curtain) {
+      authSeq = seq;
       pam.start();
+    }
   }
 
   PamContext {
@@ -41,6 +49,8 @@ Singleton {
     onResponseRequiredChanged: if (responseRequired) respond(root.buffer)
     onCompleted: result => {
       root.buffer = "";
+      if (root.authSeq !== root.seq)
+        return;
       if (result === PamResult.Success) {
         // the curtain maps under the lock first, then the lock opens
         root.curtain = true;
@@ -94,6 +104,8 @@ Singleton {
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "quickshell-unlock"
       color: "transparent"
+      // clicks reach the session while it slides
+      mask: Region {}
       LockSurface {
         width: parent.width
         height: parent.height
