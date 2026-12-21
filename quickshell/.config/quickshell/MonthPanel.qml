@@ -10,7 +10,8 @@ Item {
   readonly property int cellH: 32
   readonly property int side: 220
   implicitWidth: 2 * pad + side + 60 + 7 * cellW
-  implicitHeight: 2 * pad + Math.max(weather.implicitHeight, 30 + 24 + rows * cellH)
+  // fixed: six weeks, the most a month needs
+  implicitHeight: 2 * pad + Math.max(weather.implicitHeight, 30 + 24 + 6 * cellH)
 
   // shown month
   property int year: today.getFullYear()
@@ -29,7 +30,6 @@ Item {
   }
   readonly property string todayKey: today.toDateString()
   readonly property int lead: new Date(year, month, 1).getDay()
-  readonly property int rows: Math.ceil((lead + new Date(year, month + 1, 0).getDate()) / 7)
 
   // back on today each time it opens
   onVisibleChanged: if (visible) {
@@ -237,7 +237,7 @@ Item {
       id: grid
       y: 54
       width: parent.width
-      height: root.rows * root.cellH
+      height: 6 * root.cellH
       property real shift: 0
       transform: Translate { x: grid.shift * 18 }
       opacity: 1 - Math.abs(grid.shift)
@@ -252,7 +252,6 @@ Item {
         model: 42
         Item {
           required property int index
-          visible: index < root.rows * 7
           readonly property date d: new Date(root.year, root.month, 1 - root.lead + index)
           readonly property bool inMonth: d.getMonth() === root.month
           readonly property bool isToday: d.toDateString() === root.todayKey
