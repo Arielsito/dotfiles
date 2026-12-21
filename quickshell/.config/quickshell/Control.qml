@@ -183,4 +183,8 @@ Singleton {
       root.panel = p;
     }
   }
+  IpcHandler {
+    target: "power"
+    function toggle(): void { Shell.toggle("power"); }
+  }
 }

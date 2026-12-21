@@ -368,12 +368,12 @@ Item {
         border.color: Theme.dim
         Hover { radius: 17; on: powerArea.containsMouse }
         Glyph { anchors.centerIn: parent; name: "power" }
-        // power menu, later
         MouseArea {
           id: powerArea
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
+          onClicked: Shell.toggle("power", Shell.output, "control")
         }
       }
     }

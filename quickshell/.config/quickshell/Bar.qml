@@ -49,7 +49,7 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || (hubbing && Hub.pinned) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || powering || (hubbing && Hub.pinned) ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -71,7 +71,8 @@ PanelWindow {
   readonly property bool hubbing: Hub.open && Shell.output === screen.name
   readonly property bool timing: Shell.mode === "timer" && Shell.output === screen.name
   readonly property bool monthing: Shell.mode === "month" && Shell.output === screen.name
-  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing && !timing && !monthing
+  readonly property bool powering: Shell.mode === "power" && Shell.output === screen.name
+  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing && !timing && !monthing && !powering
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
   // hub on hover
   readonly property bool peeking: hubbing && !Hub.pinned
@@ -103,6 +104,8 @@ PanelWindow {
       content = "timer";
     else if (monthing)
       content = "month";
+    else if (powering)
+      content = "power";
     else if (notifying && (latest === "app" || !Osd.active))
       content = "app";
     else if (Osd.active)
@@ -139,6 +142,11 @@ PanelWindow {
     if (monthing)
       month.forceActiveFocus();
   }
+  onPoweringChanged: {
+    pick();
+    if (powering)
+      power.forceActiveFocus();
+  }
   onNotifyingChanged: pick()
   Connections {
     target: Osd
@@ -165,7 +173,7 @@ PanelWindow {
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
-  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing || timing || monthing
+  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing || timing || monthing || powering
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
@@ -183,6 +191,7 @@ PanelWindow {
                                   : content === "hub" ? hub.implicitHeight
                                   : content === "timer" ? timer.implicitHeight
                                   : content === "month" ? month.implicitHeight
+                                  : content === "power" ? power.implicitHeight
                                   : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
   Behavior on osdHeight {
@@ -205,6 +214,7 @@ PanelWindow {
                         : content === "hub" ? hub.implicitWidth
                         : content === "timer" ? timer.implicitWidth
                         : content === "month" ? month.implicitWidth
+                        : content === "power" ? power.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * appPad
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
   Behavior on osdWidth {
@@ -280,8 +290,8 @@ PanelWindow {
   }
 
   // droplet: critical and osd during a mode
-  readonly property bool critDrop: Notifs.critical && (picking || controlling || hubbing || timing || monthing)
-  readonly property string dropKind: !(picking || reading || controlling || hubbing || timing || monthing) ? ""
+  readonly property bool critDrop: Notifs.critical && (picking || controlling || hubbing || timing || monthing || powering)
+  readonly property string dropKind: !(picking || reading || controlling || hubbing || timing || monthing || powering) ? ""
                                    : Osd.active && (latest === "osd" || !critDrop) ? "osd"
                                    : critDrop ? "app" : ""
   readonly property bool dropping: dropKind !== ""
@@ -551,6 +561,16 @@ PanelWindow {
           visible: opacity > 0
         }
 
+        PowerPanel {
+          id: power
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          Fader { id: fade10; on: root.content === "power" }
+          opacity: fade10.v * root.contentIn
+          visible: opacity > 0
+        }
+
         // growing time
         Text {
           id: bigClock
@@ -628,7 +648,7 @@ PanelWindow {
         readonly property real r: Math.min(parent.height / 2, root.corner)
         // pill: fixed inset
         readonly property real inset: r < parent.height / 2 ? r : 13
-        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing || root.timing || root.monthing)
+        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing || root.timing || root.monthing || root.powering)
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
         y: inset - height / 2

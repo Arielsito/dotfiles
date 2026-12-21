@@ -533,6 +533,46 @@ Item {
     }
   }
 
+  // log out: door and arrow
+  Component {
+    id: logoutIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        startX: 8; startY: 3
+        PathLine { x: 5.2; y: 3 }
+        PathArc { x: 3.6; y: 4.6; radiusX: 1.6; radiusY: 1.6; direction: PathArc.Counterclockwise }
+        PathLine { x: 3.6; y: 13.4 }
+        PathArc { x: 5.2; y: 15; radiusX: 1.6; radiusY: 1.6; direction: PathArc.Counterclockwise }
+        PathLine { x: 8; y: 15 }
+        PathMove { x: 8.4; y: 9 }
+        PathLine { x: 15.4; y: 9 }
+        PathMove { x: 12.4; y: 6 }
+        PathLine { x: 15.4; y: 9 }
+        PathLine { x: 12.4; y: 12 }
+      }
+    }
+  }
+
+  // reboot: circular arrow
+  Component {
+    id: rebootIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        PathAngleArc { centerX: 9; centerY: 9.6; radiusX: 6.2; radiusY: 6.2; startAngle: -60; sweepAngle: -300 }
+      }
+      Solid {
+        startX: 12.1; startY: 1.6
+        PathLine { x: 13.9; y: 5.9 }
+        PathLine { x: 9.4; y: 5.6 }
+        PathLine { x: 12.1; y: 1.6 }
+      }
+    }
+  }
+
   // chevron
   Component {
     id: chevronIcon
@@ -554,6 +594,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon })[root.name] ?? null
   }
 }
