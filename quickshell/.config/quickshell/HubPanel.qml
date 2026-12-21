@@ -206,7 +206,7 @@ Item {
         anchors.right: parent.left
         anchors.rightMargin: 18
         anchors.verticalCenter: parent.verticalCenter
-        width: Countdown.running ? count.implicitWidth : 18
+        width: Countdown.active ? count.implicitWidth : 18
         height: 18
         Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
         Hover { anchors.fill: timerArea; radius: 10; on: timerArea.containsMouse }
@@ -214,7 +214,7 @@ Item {
           anchors.centerIn: parent
           name: "timer"
           color: Theme.muted
-          opacity: Countdown.running ? 0 : 1
+          opacity: Countdown.active ? 0 : 1
           Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
         Label {
@@ -222,9 +222,9 @@ Item {
           anchors.right: parent.right
           anchors.verticalCenter: parent.verticalCenter
           text: Countdown.text
-          color: Theme.accent
+          color: Countdown.paused ? Theme.muted : Theme.accent
           font.features: { "tnum": 1 }
-          opacity: Countdown.running ? 1 : 0
+          opacity: Countdown.active ? 1 : 0
           Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
         MouseArea {
@@ -233,6 +233,7 @@ Item {
           anchors.margins: -8
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
+          onClicked: Shell.toggle("timer", Shell.output, "hub")
         }
       }
     }
