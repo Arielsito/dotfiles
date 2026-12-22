@@ -30,7 +30,10 @@ ListView {
     const it = currentItem;
     if (!it || moving)
       return;
-    const to = it.y + it.height > contentY + height ? it.y + it.height - height : it.y < contentY ? it.y : contentY;
+    // clear of the edge fades, within the content
+    const lo = originY, hi = Math.max(lo, originY + contentHeight - height);
+    const to = it.y + it.height + fadeH > contentY + height ? Math.min(hi, it.y + it.height + fadeH - height)
+             : it.y - fadeH < contentY ? Math.max(lo, it.y - fadeH) : contentY;
     if (scroll.running ? to === scroll.to : to === contentY)
       return;
     scroll.to = to;
@@ -40,6 +43,28 @@ ListView {
   boundsBehavior: Flickable.StopAtBounds
   // rows past the last one never peek into the panel's padding
   clip: true
+
+  // edges fade into the panel while there's more to scroll
+  property color fade: Theme.barBg
+  readonly property int fadeH: 24
+  Repeater {
+    model: 2
+    Rectangle {
+      required property int index
+      readonly property bool head: index === 0
+      parent: list
+      z: 2
+      width: list.width
+      height: list.fadeH
+      y: head ? 0 : list.height - height
+      opacity: (head ? list.contentY > list.originY + 1 : !list.atYEnd && list.contentHeight > list.height) ? 1 : 0
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      gradient: Gradient {
+        GradientStop { position: 0; color: head ? list.fade : "transparent" }
+        GradientStop { position: 1; color: head ? "transparent" : list.fade }
+      }
+    }
+  }
   // only the keyboard animates the scroll; the wheel takes over at once
   NumberAnimation { id: scroll; target: list; property: "contentY"; duration: Theme.morph; easing.type: Easing.OutCubic }
   onMovementStarted: scroll.stop()
