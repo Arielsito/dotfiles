@@ -30,6 +30,8 @@ Singleton {
   function close() {
     Shell.close("themes");
   }
+  // thumbnails ready before the first open
+  Component.onCompleted: list.running = true
 
   function move(step) {
     if (images.length)

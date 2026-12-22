@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Widgets
 
 PanelWindow {
   id: root
@@ -217,14 +218,16 @@ PanelWindow {
   readonly property real wholeSpan: idleSpan + (osdWidth - idleSpan) * split
   readonly property real span: splitSpan + (wholeSpan - splitSpan) * whole
   // lock: the bar empties first, then the lock's copy of it shrinks to the prompt
-  readonly property real lockFade: Lock.locked ? 1 : Lock.curtain ? Math.min(1, Lock.show / 0.3) : 0
+  // on the way out it waits for the copy's bounce, then refills
+  readonly property real lockFade: Lock.locked ? 1 : Lock.curtain ? Math.min(1, Lock.show / (Lock.opening ? 0.1 : 0.3)) : 0
   // lock: the prompt grows from this
   Binding {
     target: Lock
     property: "barWidth"
-    value: root.span
+    // the resting width, even while a morph is still closing
+    value: root.idleSpan
     restoreMode: Binding.RestoreNone
-    when: (!Niri.focusedOutput || Niri.focusedOutput === screen.name) && !root.opened && !Lock.curtain && !Lock.locked
+    when: (!Niri.focusedOutput || Niri.focusedOutput === screen.name) && !Lock.curtain && !Lock.locked
   }
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: gooK * Math.sin(Math.PI * split)
@@ -330,17 +333,20 @@ PanelWindow {
   Item {
     id: shape
     // lock: the lock's copy takes over once the bar is empty
-    opacity: root.lockFade >= 1 ? 0 : 1
+    // overlaps the copy's pill only a moment, so the two windows never leave a gap and its bounce stays visible
+    opacity: Lock.locked || (Lock.curtain && Lock.show >= (Lock.opening ? 0.12 : 0.4)) ? 0 : 1
     // whole pixels
     x: Math.round((parent.width - width) / 2)
     y: Math.round(root.top - root.pad)
     height: Math.ceil(Math.max(root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0), mid.y + mid.height + root.pad))
-    width: 2 * Math.ceil((root.span + 2 * root.padX) / 2)
+    // never narrower than the springing middle, like the height
+    width: 2 * Math.ceil(Math.max(root.span / 2 + root.padX, Math.max(-mid.edge[0], mid.edge[1]) + root.pad))
 
     layer.enabled: true
     layer.effect: IslandShadow {}
 
     ShaderEffect {
+      id: goo
       anchors.fill: parent
       fragmentShader: Qt.resolvedUrl("shaders/goo.frag.qsb")
 
@@ -377,6 +383,7 @@ PanelWindow {
         snap: root.split === 0
         // group opening: follow directly
         follow: history.resizing ? 3 : -1
+        damping: root.content === "osd" ? Theme.bounce : Theme.damping
       }
       readonly property var edge: springs.edge
       x: shape.width / 2 + edge[0]
@@ -408,7 +415,7 @@ PanelWindow {
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(root.top + root.h / 2 - height / 2) - shape.y - mid.y
         // lock: the lock's copy flies in its place
-        opacity: Lock.locked || (Lock.curtain && Lock.show > 0) ? 0 : root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
+        opacity: (Lock.locked ? 0 : Lock.curtain ? 1 - Math.min(1, Lock.show / 0.04) : 1) * (root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split))
         // rec
         text: Qt.formatDateTime(clock.date, "hh:mm")
         leftPadding: Control.recording ? 14 : 0
@@ -441,14 +448,25 @@ PanelWindow {
           visible: opacity > 0
         }
 
-        ThemePicker {
-          id: picker
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade2; on: root.content === "themes" }
-          opacity: fade2.v * root.contentIn
-          visible: opacity > 0
+        // the strip reaches the island's edges: clipped to its rounded shape, not a box
+        ClippingRectangle {
+          x: -stage.x
+          y: -stage.y
+          width: mid.width
+          height: mid.height
+          radius: goo.radB
+          color: "transparent"
+          visible: picker.opacity > 0
+          ThemePicker {
+            id: picker
+            x: Math.round(stage.x - width / 2)
+            y: stage.y
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade2; on: root.content === "themes" }
+            opacity: fade2.v * root.contentIn
+            visible: opacity > 0
+          }
         }
 
         NoticeContent {
