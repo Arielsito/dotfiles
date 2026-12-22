@@ -225,6 +225,8 @@ Item {
       Rectangle {
         required property int index
         anchors.verticalCenter: parent.verticalCenter
+        // fractional heights: whole-pixel centering made them twitch
+        anchors.alignWhenCentered: false
         width: 3
         radius: 1.5
         height: 4 + 18 * root.amp * (0.5 + 0.25 * Math.sin(root.clock * (5 + 1.7 * index) + 1.3 * index) + 0.25 * Math.sin(root.clock * (8.3 - 0.9 * index) + 2.1 * index))
