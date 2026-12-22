@@ -136,6 +136,20 @@ Item {
       }
     }
   }
+  // soft shadow under the digits; the clock layers above cover the copy it draws
+  MultiEffect {
+    z: 3
+    anchors.fill: parent
+    source: clockLayer
+    autoPaddingEnabled: false
+    shadowEnabled: true
+    shadowColor: Theme.shadow
+    blurMax: 32
+    shadowBlur: 1
+    shadowVerticalOffset: Math.round(fly.height * 0.02)
+    opacity: root.late
+    visible: root.late > 0
+  }
   // reuses the cached background blur
   MultiEffect {
     z: 3
