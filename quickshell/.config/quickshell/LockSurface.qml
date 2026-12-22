@@ -161,26 +161,36 @@ Item {
     readonly property int count: Lock.buffer.length || ghost
     // bigger than the bar, it grows into this
     readonly property real size: Theme.barHeight + 10
-    readonly property real goal: count ? Math.min(size + count * 20, root.width - 2 * Theme.barMargin) : size + 24
+    readonly property real goal: count ? Math.min(size + count * 20, root.width - 2 * Theme.barMargin) : size + 20
     property real shakeGoal: 0
-    // the bar's spring: both edges and the shake
+    // the bar morphs into the prompt on the island spring, bounce included; back to the bar as soon as it unlocks
+    // the unlock copy starts as the prompt, then heads for the bar
+    property bool born: false
+    Component.onCompleted: born = true
+    readonly property bool prompt: !root.curtain || (root.t >= 0.3 && !(Lock.opening && born))
+    // like the bar: the goal moves on the morph curve and the spring follows it
+    property real m: prompt ? 1 : 0
+    Behavior on m { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
+    property real gwide: goal
+    Behavior on gwide { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+    readonly property real topY: Theme.attached ? 0 : Theme.barMargin
+    readonly property real gw: Lock.barWidth + (gwide - Lock.barWidth) * m
+    readonly property real gy: topY + Theme.osdDrop * m
+    readonly property real gh: Theme.barHeight + (size - Theme.barHeight) * m
     EdgeSpring {
       id: spring
-      goal: [-pill.goal / 2, pill.goal / 2, pill.shakeGoal]
+      goal: [-pill.gw / 2, pill.gw / 2, pill.gy, pill.gy + pill.gh, pill.shakeGoal]
     }
-    // between the bar's edges and the prompt's
-    readonly property real edgeL: -Lock.barWidth / 2 + (spring.edge[0] + Lock.barWidth / 2) * root.late
-    readonly property real edgeR: Lock.barWidth / 2 + (spring.edge[1] - Lock.barWidth / 2) * root.late
-    readonly property real mid: Math.round(root.width / 2) + spring.edge[2]
+    readonly property real mid: Math.round(root.width / 2) + spring.edge[4]
     visible: root.here
     // overlaps the bar a little before it shrinks, so the two windows never show a gap
     opacity: root.t >= 0.3 ? 1 : 0
     // whole pixels, both edges rounded together
-    x: Math.round(mid + edgeL)
-    width: Math.round(mid + edgeR) - x
+    x: Math.round(mid + spring.edge[0])
+    width: Math.round(mid + spring.edge[1]) - x
     // drops like the island does when it opens
-    y: Math.round((Theme.attached ? 0 : Theme.barMargin) + Theme.osdDrop * root.late)
-    height: Math.round(Theme.barHeight + (size - Theme.barHeight) * root.late)
+    y: Math.round(spring.edge[2])
+    height: Math.round(spring.edge[3]) - y
     radius: height / 2
     color: Theme.barBg
     layer.enabled: true
