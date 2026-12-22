@@ -8,9 +8,9 @@ QtObject {
   property bool snap: false
   // an edge that follows its goal directly
   property int follow: -1
-  property var edge: []
-  property var vel: []
-  property var was: []
+  property var edge: goal
+  property var vel: goal.map(() => 0)
+  property var was: goal
   property real wasAt: 0
   readonly property bool running: springs.running
 
@@ -20,7 +20,7 @@ QtObject {
     vel = goal.map(() => 0);
   }
   onGoalChanged: {
-    if (snap && !springs.running) {
+    if ((snap || edge.length !== goal.length) && !springs.running) {
       edge = goal;
       was = goal;
       vel = goal.map(() => 0);

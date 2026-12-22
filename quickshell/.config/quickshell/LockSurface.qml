@@ -179,6 +179,8 @@ Item {
     readonly property real gh: Theme.barHeight + (size - Theme.barHeight) * m
     EdgeSpring {
       id: spring
+      // other screens just follow
+      snap: !root.here
       goal: [-pill.gw / 2, pill.gw / 2, pill.gy, pill.gy + pill.gh, pill.shakeGoal]
     }
     readonly property real mid: Math.round(root.width / 2) + spring.edge[4]
