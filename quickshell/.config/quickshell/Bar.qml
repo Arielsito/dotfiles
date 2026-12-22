@@ -185,7 +185,7 @@ PanelWindow {
     enabled: root.split > 0 && !history.resizing
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
-  readonly property real osdDrop: 5
+  readonly property real osdDrop: Theme.osdDrop
   readonly property real hide: whole * split
   // all content fades in over the last 40% of the morph
   readonly property real contentIn: Math.max(0, (split - 0.6) / 0.4)
@@ -338,12 +338,7 @@ PanelWindow {
     width: 2 * Math.ceil((root.span + 2 * root.padX) / 2)
 
     layer.enabled: true
-    layer.effect: MultiEffect {
-      shadowEnabled: true
-      shadowColor: Theme.shadow
-      shadowBlur: 0.8
-      shadowVerticalOffset: 2
-    }
+    layer.effect: IslandShadow {}
 
     ShaderEffect {
       anchors.fill: parent
@@ -374,58 +369,16 @@ PanelWindow {
     Item {
       id: mid
       // bounce: one spring per edge
-      readonly property var goal: [-root.midW / 2, root.midW / 2, root.pad + root.osdDrop * root.split,
-                                   root.pad + root.osdDrop * root.split + root.h + (root.osdHeight - root.h) * root.split]
-      property var edge: goal
-      property var vel: [0, 0, 0, 0]
-      property var was: goal
-      property real wasAt: 0
-      Component.onCompleted: {
-        edge = goal.slice();
-        was = goal.slice();
-      }
-      onGoalChanged: {
-        // closed: snap
-        if (root.split === 0 && !springs.running) {
-          edge = goal;
-          was = goal;
-          vel = [0, 0, 0, 0];
-        } else if (!springs.running) {
-          wasAt = Date.now() / 1000;
-          springs.start();
-        }
-      }
-      FrameAnimation {
+      EdgeSpring {
         id: springs
-        onTriggered: {
-          const now = Date.now() / 1000;
-          const dt = Math.min(Math.max(now - mid.wasAt, 1 / 240), 1 / 30);
-          const k = Theme.stiffness, c = 2 * Theme.damping * Math.sqrt(k);
-          const g = mid.goal, e = mid.edge.slice(), v = mid.vel.slice();
-          let moving = false;
-          for (let i = 0; i < 4; i++) {
-            // damped against the goal's speed
-            const gv = (g[i] - mid.was[i]) / dt;
-            for (let n = 0; n < 4; n++) {
-              v[i] += (k * (g[i] - e[i]) + c * (gv - v[i])) * dt / 4;
-              e[i] += v[i] * dt / 4;
-            }
-            // group opening: follow directly
-            if ((i === 3 && history.resizing) || (Math.abs(g[i] - e[i]) < 0.05 && Math.abs(v[i]) < 1)) {
-              e[i] = g[i];
-              v[i] = 0;
-            } else {
-              moving = true;
-            }
-          }
-          mid.was = g;
-          mid.wasAt = now;
-          mid.edge = e;
-          mid.vel = v;
-          if (!moving)
-            stop();
-        }
+        goal: [-root.midW / 2, root.midW / 2, root.pad + root.osdDrop * root.split,
+               root.pad + root.osdDrop * root.split + root.h + (root.osdHeight - root.h) * root.split]
+        // closed: snap
+        snap: root.split === 0
+        // group opening: follow directly
+        follow: history.resizing ? 3 : -1
       }
+      readonly property var edge: springs.edge
       x: shape.width / 2 + edge[0]
       y: edge[2]
       width: edge[1] - edge[0]

@@ -61,12 +61,7 @@ PanelWindow {
     transformOrigin: Item.Top
 
     layer.enabled: true
-    layer.effect: MultiEffect {
-      shadowEnabled: true
-      shadowColor: Theme.shadow
-      shadowBlur: 0.8
-      shadowVerticalOffset: 2
-    }
+    layer.effect: IslandShadow {}
 
     // input
     Rectangle {

@@ -64,6 +64,8 @@ Singleton {
   readonly property int pulse: 1600
   // hold to confirm
   readonly property int hold: 900
+  // how far the island drops when it opens
+  readonly property real osdDrop: 5
   // lock: the clock flying between the bar and the center
   readonly property int lockMorph: 480
   // idle, minutes
