@@ -23,18 +23,40 @@ Singleton {
     apps: { prefix: "", name: "Apps", color: Theme.accent, hint: "Search apps" },
     run: { prefix: ">", name: "Run", color: Theme.red, hint: "Run a command" },
     files: { prefix: "/", name: "Files", color: Theme.yellow, hint: "Search files" },
-    web: { prefix: "?", name: "Web", color: Theme.cyan, hint: "Search the web" }
+    web: { prefix: "?", name: "Web", color: Theme.cyan, hint: "Search the web" },
+    clip: { prefix: "", name: "Clipboard", color: Theme.blue, hint: "Search the clipboard" }
   })
 
   function toggle() {
     Shell.toggle("launcher");
   }
 
+  // clipboard: opens straight into its mode, or leaves it
+  property string startMode: "apps"
+  function clipboard() {
+    if (open && mode === "clip")
+      close();
+    else if (open)
+      setMode("clip");
+    else {
+      startMode = "clip";
+      Shell.toggle("launcher");
+    }
+  }
+  function setMode(m) {
+    mode = m;
+    query = "";
+    selected = 0;
+  }
+
   onOpenChanged: {
     if (!open)
       return;
     output = Shell.output;
-    mode = "apps";
+    mode = startMode;
+    startMode = "apps";
+    if (mode === "clip")
+      loadClips();
     query = "";
     selected = 0;
     files = [];
@@ -52,12 +74,16 @@ Singleton {
 
   readonly property var results: {
     const q = query.trim();
+    if (mode === "clip" && !q)
+      return clips;
     if (!q)
       return [];
     switch (mode) {
     case "apps": {
       const v = isMath(q) ? (calc(q) ?? (qalcResult || null)) : null;
       const apps = searchApps(q.toLowerCase());
+      if (q.length >= 3 && "clipboard".startsWith(q.toLowerCase()))
+        apps.unshift({ kind: "clip", name: "Clipboard history", detail: "Mod+V", action: () => setMode("clip"), stay: true });
       return v === null ? apps : [{ kind: "calc", name: String(v), detail: "Copy result", action: () => Quickshell.execDetached(["wl-copy", String(v)]) }, ...apps];
     }
     case "run":
@@ -69,6 +95,10 @@ Singleton {
         detail: p.slice(0, p.lastIndexOf("/")).replace(home, "~"),
         action: () => Quickshell.execDetached(["xdg-open", p])
       }));
+    case "clip": {
+      const l = q.toLowerCase();
+      return clips.filter(c => c.text.toLowerCase().includes(l));
+    }
     case "web":
       return [{ kind: "web", name: q, detail: "Search the web", action: () => Quickshell.execDetached(["xdg-open", "https://duckduckgo.com/?q=" + encodeURIComponent(q)]) }];
     }
@@ -92,6 +122,8 @@ Singleton {
       usageFile.setText(JSON.stringify(usage));
     } else {
       r.action();
+      if (r.stay)
+        return;
     }
     close();
   }
@@ -285,6 +317,124 @@ Singleton {
     }
   }
 
+  // clipboard: cliphist; ids go as arguments, never inside the script
+  property var clips: []
+  property bool clipsLoaded: false
+  property var thumbs: ({})
+  property string clipText: ""
+  property bool wipeArmed: false
+  readonly property var clipSel: mode === "clip" ? results[selected] ?? null : null
+  readonly property string pick: 'printf "%s\\t\\n" "$1" | cliphist decode'
+
+  onSelectedChanged: wipeArmed = false
+  onModeChanged: {
+    wipeArmed = false;
+    if (mode === "clip")
+      loadClips();
+  }
+  function loadClips() {
+    if (clipList.running)
+      return;
+    clipsLoaded = false;
+    clipList.running = true;
+  }
+  onClipSelChanged: {
+    clipText = "";
+    if (clipSel && !clipSel.image)
+      decoder.createObject(root, { id_: clipSel.id }).running = true;
+  }
+  function clipCopy(id) {
+    Quickshell.execDetached(["sh", "-c", pick + ' | wl-copy', "sh", id]);
+  }
+  function clipDelete() {
+    const c = clipSel;
+    if (!c)
+      return;
+    Quickshell.execDetached(["sh", "-c", 'printf "%s\\t\\n" "$1" | cliphist delete; rm -f "$2"', "sh", c.id, thumbPath(c.id)]);
+    clips = clips.filter(x => x.id !== c.id);
+    const t = Object.assign({}, thumbs);
+    delete t[c.id];
+    thumbs = t;
+    selected = Math.min(selected, Math.max(0, results.length - 1));
+  }
+  // twice: the first only arms it
+  function clipWipe() {
+    if (!wipeArmed) {
+      wipeArmed = true;
+      return;
+    }
+    Quickshell.execDetached(["sh", "-c", 'cliphist wipe; rm -f "$1"/qs-clip-*', "sh", runDir]);
+    clips = [];
+    // ids start over after a wipe
+    thumbs = {};
+    wipeArmed = false;
+  }
+  // private to the user, unlike /tmp
+  readonly property string runDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
+  function thumbPath(id) { return runDir + "/qs-clip-" + id; }
+  function thumb(id) {
+    if (thumbs[id] !== undefined)
+      return;
+    const t = Object.assign({}, thumbs);
+    t[id] = "";
+    thumbs = t;
+    thumber.createObject(root, { id_: id }).running = true;
+  }
+
+  Process {
+    id: clipList
+    command: ["cliphist", "list"]
+    property bool got: false
+    onRunningChanged: if (running) got = false
+    // empty or missing: the empty state, once it has really ended
+    onExited: Qt.callLater(() => {
+      if (!got)
+        root.clips = [];
+      root.clipsLoaded = true;
+    })
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (!text)
+          return;
+        clipList.got = true;
+        root.clips = text.split("\n").filter(l => l.includes("\t")).map(l => {
+          const i = l.indexOf("\t");
+          const t = l.slice(i + 1);
+          const c = { kind: "clip", id: l.slice(0, i), text: t, name: t, image: /^\[\[ binary data .*(png|jpe?g|webp|gif|bmp)/i.test(t) };
+          c.action = () => root.clipCopy(c.id);
+          return c;
+        });
+      }
+    }
+  }
+  // one per selection: a late answer for another entry is dropped
+  Component {
+    id: decoder
+    Process {
+      property string id_
+      command: ["sh", "-c", root.pick, "sh", id_]
+      stdout: StdioCollector { onStreamFinished: if (root.clipSel?.id === id_) root.clipText = text }
+      // later than the stream's last read
+      onExited: destroy(1000)
+    }
+  }
+  Component {
+    id: thumber
+    Process {
+      property string id_
+      readonly property string path: root.thumbPath(id_)
+      command: ["sh", "-c", 'umask 077; [ -s "$2" ] || { ' + root.pick + ' > "$2.$$" && mv -f "$2.$$" "$2"; }', "sh", id_, path]
+      onExited: code => {
+        if (code === 0) {
+          const t = Object.assign({}, root.thumbs);
+          t[id_] = "file://" + path;
+          root.thumbs = t;
+        }
+        destroy();
+      }
+    }
+  }
+
   // usage
   FileView {
     id: usageFile
@@ -304,5 +454,6 @@ Singleton {
   IpcHandler {
     target: "launcher"
     function toggle(): void { root.toggle(); }
+    function clipboard(): void { root.clipboard(); }
   }
 }

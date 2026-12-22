@@ -38,6 +38,7 @@ Singleton {
   readonly property color shadow: "#99000000"
 
   readonly property string font: "Inter Variable"
+  readonly property string mono: "Iosevka Nerd Font Mono"
   // lock clock; falls back while DM Serif Display isn't installed
   readonly property string lockFont: Qt.fontFamilies().indexOf("DM Serif Display") >= 0 ? "DM Serif Display" : "Noto Serif"
   // text sizes

@@ -21,6 +21,11 @@ PanelWindow {
 
   readonly property int inputW: 680
   readonly property int inputH: 64
+  // clipboard: two panes, wider
+  readonly property bool clipping: Launcher.mode === "clip"
+  readonly property int clipW: 960
+  readonly property int clipRowH: 40
+  readonly property int clipRows: 9
 
   screen: Quickshell.screens.find(s => s.name === Launcher.output) ?? Quickshell.screens[0]
   visible: Launcher.open || shown > 0
@@ -52,7 +57,7 @@ PanelWindow {
 
   Item {
     id: box
-    width: win.inputW + 40
+    width: win.clipW + 40
     height: list.y + list.height + 30
     x: Math.round((parent.width - width) / 2)
     y: Math.round(parent.height * 0.28) - 20
@@ -66,7 +71,7 @@ PanelWindow {
     // input
     Rectangle {
       id: pill
-      x: 20
+      x: (box.width - width) / 2
       y: 20
       width: win.inputW
       height: win.inputH
@@ -180,6 +185,11 @@ PanelWindow {
             Launcher.move(1);
           } else if (e.key === Qt.Key_Up || (ctrl && e.key === Qt.Key_K)) {
             Launcher.move(-1);
+          } else if (ctrl && e.key === Qt.Key_D && win.clipping) {
+            if (e.modifiers & Qt.ShiftModifier)
+              Launcher.clipWipe();
+            else
+              Launcher.clipDelete();
           } else if (e.key === Qt.Key_Backspace && !text && Launcher.mode !== "apps") {
             Launcher.mode = "apps";
             Launcher.query = "";
@@ -192,12 +202,20 @@ PanelWindow {
     }
 
     // results
+    // width: one spring per edge, content holds still
+    EdgeSpring {
+      id: edges
+      goal: [-(win.clipping ? win.clipW : win.inputW) / 2, (win.clipping ? win.clipW : win.inputW) / 2]
+      snap: win.shown === 0
+    }
     Rectangle {
       id: list
-      x: 20
+      x: box.width / 2 + edges.edge[0]
       y: pill.y + pill.height + 10
-      width: win.inputW
-      height: Launcher.runResult ? Math.min(outText.implicitHeight, win.maxRows * win.rowHeight) + 32
+      width: edges.edge[1] - edges.edge[0]
+      // clipboard: grows once the list is read, no empty strip first
+      height: win.clipping ? (Launcher.results.length ? win.clipRows * win.clipRowH + 16 : Launcher.clipsLoaded ? 64 : 0)
+            : Launcher.runResult ? Math.min(outText.implicitHeight, win.maxRows * win.rowHeight) + 32
             : Launcher.results.length ? Math.min(Launcher.results.length, win.maxRows) * win.rowHeight + 16 : 0
       radius: 22
       color: Theme.barBg
@@ -213,7 +231,7 @@ PanelWindow {
 
       // command output
       Flickable {
-        visible: Launcher.runResult !== null
+        visible: Launcher.runResult !== null && !win.clipping
         anchors.fill: parent
         anchors.margins: 16
         contentHeight: outText.implicitHeight
@@ -231,12 +249,21 @@ PanelWindow {
         }
       }
 
+      // frozen while it fades out, so it never shows clipboard rows
+      Binding {
+        target: view
+        property: "model"
+        value: Launcher.results
+        when: !win.clipping
+        restoreMode: Binding.RestoreNone
+      }
       ListView {
         id: view
-        visible: Launcher.runResult === null
+        opacity: win.clipping ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+        visible: Launcher.runResult === null && opacity > 0
         anchors.fill: parent
         anchors.margins: 8
-        model: Launcher.results
         currentIndex: Launcher.selected
         boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 120
@@ -258,7 +285,7 @@ PanelWindow {
           id: row
           required property var modelData
           required property int index
-          readonly property color kindColor: modelData.kind === "calc" ? Launcher.calcColor : win.mode.color
+          readonly property color kindColor: modelData.kind === "calc" ? Launcher.calcColor : modelData.kind === "clip" ? Launcher.modes.clip.color : win.mode.color
           width: view.width
           height: win.rowHeight
 
@@ -330,6 +357,17 @@ PanelWindow {
             }
           }
         }
+      }
+
+      ClipPane {
+        // pinned where the widened panel ends up
+        x: box.width / 2 - win.clipW / 2 - list.x
+        width: win.clipW
+        height: list.height
+        rowH: win.clipRowH
+        opacity: win.clipping ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+        visible: opacity > 0
       }
     }
   }

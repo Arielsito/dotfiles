@@ -91,4 +91,25 @@ Item {
       PathLine { x: 14.5; y: 8 }
     }
   }
+
+  // clip: a board with its clip
+  Shape {
+    visible: root.mode === "clip"
+    anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
+    ShapePath {
+      strokeColor: root.color
+      strokeWidth: 1.6
+      fillColor: "transparent"
+      joinStyle: ShapePath.RoundJoin
+      PathSvg { path: "M5.5 3.5 h-1 a1.8 1.8 0 0 0 -1.8 1.8 v8 a1.8 1.8 0 0 0 1.8 1.8 h7 a1.8 1.8 0 0 0 1.8 -1.8 v-8 a1.8 1.8 0 0 0 -1.8 -1.8 h-1" }
+    }
+    ShapePath {
+      strokeColor: root.color
+      strokeWidth: 1.6
+      fillColor: "transparent"
+      joinStyle: ShapePath.RoundJoin
+      PathSvg { path: "M6.2 2.2 h3.6 a0.8 0.8 0 0 1 0.8 0.8 v1 a0.8 0.8 0 0 1 -0.8 0.8 h-3.6 a0.8 0.8 0 0 1 -0.8 -0.8 v-1 a0.8 0.8 0 0 1 0.8 -0.8 z" }
+    }
+  }
 }
