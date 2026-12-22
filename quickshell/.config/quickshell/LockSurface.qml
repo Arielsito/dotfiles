@@ -10,7 +10,9 @@ Item {
   // 0 = only the bar clock, 1 = the whole lock
   property real t: 1
   // the clock follows its own curve
-  readonly property real ft: curtain ? Lock.fly : 1
+  // warming up: drawn faintly with the clock wobbling, so the gpu is awake before anything moves
+  property bool warm: false
+  readonly property real ft: warm ? 0.97 + 0.03 * Lock.wob : curtain ? Lock.fly : 1
   // after the bar has emptied
   readonly property real late: Math.max(0, (t - 0.35) / 0.65)
   // the field only on the focused screen
@@ -59,14 +61,6 @@ Item {
     }
     Text {
       anchors.horizontalCenter: parent.horizontalCenter
-      text: Qt.formatDate(clock.date, "dddd, MMMM d")
-      color: Qt.alpha(Theme.fg, 0.7)
-      font.family: Theme.font
-      font.pixelSize: Theme.fontLarge
-      font.weight: Font.Medium
-    }
-    Text {
-      anchors.horizontalCenter: parent.horizontalCenter
       visible: !!Lock.message
       topPadding: 6
       text: Lock.message
@@ -88,14 +82,19 @@ Item {
   }
 
   // the clock: the bar's sans clock grows into the serif one
-  Text {
+  // measured without a window, the copy is built hidden
+  TextMetrics {
     id: small
-    visible: false
     text: big.text
     font.family: Theme.font
     font.features: { "tnum": 1 }
     font.pixelSize: Theme.fontSize
     font.weight: Font.DemiBold
+  }
+  TextMetrics {
+    id: bigM
+    text: big.text
+    font: big.font
   }
   // frosted clock: the wallpaper, brighter, seen through the digits
   Item {
@@ -105,7 +104,7 @@ Item {
     layer.enabled: true
     Item {
       id: fly
-      readonly property real s0: big.width > 0 ? small.width / big.width : 1
+      readonly property real s0: bigM.advanceWidth > 0 ? small.advanceWidth / bigM.advanceWidth : 1
       width: big.width
       height: big.height
       x: Math.round((root.width - width) / 2)
@@ -118,7 +117,7 @@ Item {
         text: Qt.formatDateTime(clock.date, "hh:mm")
         color: Qt.alpha(Theme.fg, 0.94)
         font.family: Theme.lockFont
-        font.pixelSize: Math.round(root.height * 0.24)
+        font.pixelSize: Math.round(root.height * 0.3)
         // exact curves; the default glyph cache shows corners this big
         renderType: Text.CurveRendering
       }
@@ -141,7 +140,6 @@ Item {
   MultiEffect {
     z: 3
     anchors.fill: parent
-    visible: root.late > 0
     source: bgBlur
     autoPaddingEnabled: false
     brightness: 0.45
@@ -156,7 +154,8 @@ Item {
     anchors.fill: parent
     source: clockLayer
     autoPaddingEnabled: false
-    opacity: 0.55 + 0.45 * (1 - root.late)
+    // takes over from the bar clock in a blink, both ways
+    opacity: (0.55 + 0.45 * (1 - root.late)) * (root.curtain && !root.warm ? Math.min(1, root.t / 0.04) : 1)
   }
 
   // the bar itself becomes the prompt: it shrinks to a lock, the dots grow it on the island spring
@@ -175,7 +174,7 @@ Item {
     property bool born: false
     Component.onCompleted: born = true
     // the unlock copy stays the prompt until the lock is gone, then heads for the bar
-    readonly property bool prompt: !root.curtain || (root.t >= 0.3 && !(Lock.opening && !Lock.locked))
+    readonly property bool prompt: !root.curtain || (!root.warm && root.t >= 0.4 && !(Lock.opening && !Lock.locked))
     // like the bar: the goal moves on the morph curve and the spring follows it
     property real m: prompt ? 1 : 0
     Behavior on m { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
@@ -188,13 +187,15 @@ Item {
     EdgeSpring {
       id: spring
       // other screens just follow; a new copy starts exactly on its goal
-      snap: !root.here || !pill.born
+      snap: !root.here || !pill.born || root.warm
+      damping: Theme.bounce
       goal: [-pill.gw / 2, pill.gw / 2, pill.gy, pill.gy + pill.gh, pill.shakeGoal]
     }
     readonly property real mid: Math.round(root.width / 2) + spring.edge[4]
     visible: root.here
     // overlaps the bar a little before it shrinks, so the two windows never show a gap
-    opacity: root.t >= 0.3 ? 1 : 0
+    // and on the way back it stays until its bounce is over
+    opacity: root.t >= (Lock.opening ? 0.1 : 0.3) ? 1 : 0
     // whole pixels, both edges rounded together
     x: Math.round(mid + spring.edge[0])
     width: Math.round(mid + spring.edge[1]) - x

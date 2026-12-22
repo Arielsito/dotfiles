@@ -8,6 +8,7 @@ QtObject {
   property bool snap: false
   // an edge that follows its goal directly
   property int follow: -1
+  property real damping: Theme.damping
   property var edge: goal
   property var vel: goal.map(() => 0)
   property var was: goal
@@ -34,7 +35,7 @@ QtObject {
     onTriggered: {
       const now = Date.now() / 1000;
       const dt = Math.min(Math.max(now - root.wasAt, 1 / 240), 1 / 30);
-      const k = Theme.stiffness, c = 2 * Theme.damping * Math.sqrt(k);
+      const k = Theme.stiffness, c = 2 * root.damping * Math.sqrt(k);
       const g = root.goal, e = root.edge.slice(), v = root.vel.slice();
       let moving = false;
       for (let i = 0; i < g.length; i++) {

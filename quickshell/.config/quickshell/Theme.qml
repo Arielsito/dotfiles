@@ -80,6 +80,8 @@ Singleton {
   // island edges
   readonly property real stiffness: 1600
   readonly property real damping: 1.4
+  // osd and lock prompt
+  readonly property real bounce: 0.5
 
   // history group window
   readonly property int groupWindow: 3600000

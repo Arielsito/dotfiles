@@ -38,17 +38,20 @@ Singleton {
     flyIn.stop();
     flyOut.stop();
     open.stop();
+    drawn.stop();
     opening = false;
     held = 0;
     buffer = "";
     Shell.close(Shell.mode, true);
     if (locked) {
       settle.stop();
+      warming = false;
       curtain = false;
       show = 1;
       fly = 1;
     } else if (instant) {
       settle.stop();
+      warming = false;
       down.stop();
       curtain = false;
       show = 1;
@@ -56,10 +59,12 @@ Singleton {
       locked = true;
     } else if (!down.running && !settle.running) {
       // the curtain grows over the session, then the real lock takes over
-      if (!curtain)
+      if (!curtain) {
         show = 0;
         fly = 0;
+      }
       curtain = true;
+      warming = true;
       settle.restart();
     }
   }
@@ -94,15 +99,23 @@ Singleton {
       }
     }
   }
+  // the lock goes shortly after the copy behind it has drawn its first frame: niri needs a moment to take it
+  function reveal() {
+    open.stop();
+    drawn.stop();
+    locked = false;
+    up.restart();
+    flyOut.restart();
+  }
   Timer {
     id: open
-    // the copy's layers are ready before the lock goes
-    interval: 150
-    onTriggered: {
-      root.locked = false;
-      up.restart();
-      flyOut.restart();
-    }
+    interval: 600
+    onTriggered: root.reveal()
+  }
+  Timer {
+    id: drawn
+    interval: 80
+    onTriggered: root.reveal()
   }
   NumberAnimation {
     id: up
@@ -120,33 +133,47 @@ Singleton {
       root.fly = 1;
     }
   }
-  // the curtain is on screen, matching the bar, before anything moves
+  // an idle gpu takes ~200ms over its first heavy frame and the motion would skip ahead:
+  // the curtain warms it up invisibly first, then everything starts from the bar
+  property bool warming: false
+  property real wob: 0
+  SequentialAnimation on wob {
+    running: root.warming
+    loops: Animation.Infinite
+    NumberAnimation { to: 1; duration: 80 }
+    NumberAnimation { to: 0; duration: 80 }
+  }
   Timer {
     id: settle
-    interval: 60
+    interval: 250
     onTriggered: {
+      root.warming = false;
       down.restart();
       flyIn.restart();
     }
   }
-  NumberAnimation {
+  // the clock waits at the bar while it empties, then leaves it fast and settles into the center with a light spring
+  SequentialAnimation {
     id: flyIn
-    target: root
-    property: "fly"
-    to: 1
-    duration: Theme.lockMorph
-    easing.type: Easing.OutBack
-    easing.overshoot: 1.2
+    PauseAnimation { duration: Theme.lockMorph / 4 }
+    NumberAnimation {
+      target: root
+      property: "fly"
+      to: 1
+      duration: Theme.lockMorph * 3 / 4
+      easing.type: Easing.OutBack
+      easing.overshoot: 0.8
+    }
   }
+  // and back: it lands in the bar first, then the bar fills
   NumberAnimation {
     id: flyOut
     target: root
     property: "fly"
     from: 1
     to: 0
-    duration: Theme.lockMorph
-    easing.type: Easing.InBack
-    easing.overshoot: 1.2
+    duration: Theme.lockMorph * 3 / 4
+    easing.type: Easing.InCubic
   }
   NumberAnimation {
     id: down
@@ -188,17 +215,28 @@ Singleton {
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "quickshell-unlock"
       // no keys reach the session while the lock comes in
-      WlrLayershell.keyboardFocus: settle.running || down.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+      // tied to the phase, not the timers: a grab that drops for a moment stalls niri's next frame
+      WlrLayershell.keyboardFocus: root.curtain && !root.opening ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       color: "transparent"
       // clicks reach the session only on the way out
       mask: root.opening ? none : null
       Region { id: none }
+      Connections {
+        target: copy.Window.window
+        function onFrameSwapped() {
+          if (open.running && !drawn.running)
+            drawn.start();
+        }
+      }
       LockSurface {
+        id: copy
         width: parent.width
         height: parent.height
         output: modelData.name
         curtain: true
-        t: root.show
+        warm: root.warming
+        opacity: root.warming ? 0.002 : 1
+        t: root.warming ? 1 : root.show
       }
     }
   }
