@@ -44,15 +44,18 @@ Item {
 
   // the quantizer reads local files only: remote art is fetched first
   readonly property string artUrl: player?.trackArtUrl ?? ""
-  readonly property string artPath: "/tmp/qs-art-" + Qt.md5(artUrl)
   property string artFile: ""
+  function artPath(url) { return "/tmp/qs-art-" + Qt.md5(url); }
   function loadArt() {
-    fetch.running = false;
-    if (artUrl.startsWith("http")) {
+    // between tracks the url is empty: keep the last color
+    if (!artUrl)
+      return;
+    if (!artUrl.startsWith("http"))
+      artFile = artUrl;
+    else if (!fetch.running) {
       fetch.url = artUrl;
       fetch.running = true;
-    } else
-      artFile = artUrl;
+    }
   }
   onArtUrlChanged: loadArt()
   Component.onCompleted: loadArt()
@@ -60,11 +63,13 @@ Item {
     id: fetch
     property string url
     // cached or written whole (one bar per screen); shortcut: never pruned, prune if /tmp grows
-    command: ["sh", "-c", '[ -s "$1" ] || { curl -sfLo "$1.$$" "$2" && mv -f "$1.$$" "$1"; }', "sh", root.artPath, url]
+    command: ["sh", "-c", '[ -s "$1" ] || { curl -sfLo "$1.$$" "$2" && mv -f "$1.$$" "$1"; }', "sh", root.artPath(url), url]
     onExited: code => {
+      // the track changed meanwhile: fetch the current one
       if (url !== root.artUrl)
-        return;
-      root.artFile = code === 0 ? "file://" + root.artPath : "";
+        Qt.callLater(root.loadArt);
+      else if (code === 0)
+        root.artFile = "file://" + root.artPath(url);
     }
   }
 
@@ -116,10 +121,14 @@ Item {
       source: root.artFile
       depth: 0
       rescaleSize: 32
+      // the art's average, a bit livelier and never too dark or light; kept while the next one is read
+      onColorsChanged: {
+        const c = colors?.[0];
+        if (c)
+          glow.tint = Qt.hsla(Math.max(0, c.hslHue), Math.min(1, c.hslSaturation * 1.3), Math.max(0.4, Math.min(0.7, c.hslLightness)), 1);
+      }
     }
-    // the art's average, a bit livelier and never too dark or light
-    readonly property color avg: quant.colors?.length ? quant.colors[0] : Theme.accent
-    property color tint: Qt.hsla(Math.max(0, avg.hslHue), Math.min(1, avg.hslSaturation * 1.3), Math.max(0.4, Math.min(0.7, avg.hslLightness)), 1)
+    property color tint: Theme.accent
     Behavior on tint { ColorAnimation { duration: Theme.base } }
     Shape {
       anchors.fill: parent
