@@ -30,6 +30,13 @@ Item {
     fillColor: root.color
     fillRule: ShapePath.OddEvenFill
   }
+  // media: filled, rounded corners
+  component Rounded: ShapePath {
+    strokeColor: root.color
+    strokeWidth: 1.6
+    fillColor: root.color
+    joinStyle: ShapePath.RoundJoin
+  }
 
   // bluetooth, struck through when off
   Component {
@@ -297,11 +304,11 @@ Item {
     Shape {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
-      Solid {
-        startX: 6; startY: 3.8
-        PathLine { x: 14.5; y: 9 }
-        PathLine { x: 6; y: 14.2 }
-        PathLine { x: 6; y: 3.8 }
+      Rounded {
+        startX: 6.8; startY: 5
+        PathLine { x: 13.6; y: 9 }
+        PathLine { x: 6.8; y: 13 }
+        PathLine { x: 6.8; y: 5 }
       }
     }
   }
@@ -310,17 +317,17 @@ Item {
     Shape {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
-      Solid {
-        startX: 5; startY: 4
-        PathLine { x: 7.8; y: 4 }
-        PathLine { x: 7.8; y: 14 }
-        PathLine { x: 5; y: 14 }
-        PathLine { x: 5; y: 4 }
-        PathMove { x: 10.2; y: 4 }
-        PathLine { x: 13; y: 4 }
-        PathLine { x: 13; y: 14 }
-        PathLine { x: 10.2; y: 14 }
-        PathLine { x: 10.2; y: 4 }
+      Rounded {
+        startX: 5.8; startY: 4.8
+        PathLine { x: 7; y: 4.8 }
+        PathLine { x: 7; y: 13.2 }
+        PathLine { x: 5.8; y: 13.2 }
+        PathLine { x: 5.8; y: 4.8 }
+        PathMove { x: 11; y: 4.8 }
+        PathLine { x: 12.2; y: 4.8 }
+        PathLine { x: 12.2; y: 13.2 }
+        PathLine { x: 11; y: 13.2 }
+        PathLine { x: 11; y: 4.8 }
       }
     }
   }
@@ -329,15 +336,15 @@ Item {
     Shape {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
-      Solid {
-        startX: 2; startY: 4.5
-        PathLine { x: 9; y: 9 }
-        PathLine { x: 2; y: 13.5 }
-        PathLine { x: 2; y: 4.5 }
-        PathMove { x: 9; y: 4.5 }
-        PathLine { x: 16; y: 9 }
-        PathLine { x: 9; y: 13.5 }
-        PathLine { x: 9; y: 4.5 }
+      Rounded {
+        startX: 2.8; startY: 5.4
+        PathLine { x: 8.4; y: 9 }
+        PathLine { x: 2.8; y: 12.6 }
+        PathLine { x: 2.8; y: 5.4 }
+        PathMove { x: 9.6; y: 5.4 }
+        PathLine { x: 15.2; y: 9 }
+        PathLine { x: 9.6; y: 12.6 }
+        PathLine { x: 9.6; y: 5.4 }
       }
     }
   }
@@ -346,15 +353,15 @@ Item {
     Shape {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
-      Solid {
-        startX: 16; startY: 4.5
-        PathLine { x: 9; y: 9 }
-        PathLine { x: 16; y: 13.5 }
-        PathLine { x: 16; y: 4.5 }
-        PathMove { x: 9; y: 4.5 }
-        PathLine { x: 2; y: 9 }
-        PathLine { x: 9; y: 13.5 }
-        PathLine { x: 9; y: 4.5 }
+      Rounded {
+        startX: 15.2; startY: 5.4
+        PathLine { x: 9.6; y: 9 }
+        PathLine { x: 15.2; y: 12.6 }
+        PathLine { x: 15.2; y: 5.4 }
+        PathMove { x: 8.4; y: 5.4 }
+        PathLine { x: 2.8; y: 9 }
+        PathLine { x: 8.4; y: 12.6 }
+        PathLine { x: 8.4; y: 5.4 }
       }
     }
   }

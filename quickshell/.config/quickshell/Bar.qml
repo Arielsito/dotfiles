@@ -78,7 +78,7 @@ PanelWindow {
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
   // hover grows the pill once landed, a click opens the hub
   property real grow: barHovered && !opened && split === 0 ? 1 : 0
-  Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
+  Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   function openHub() { if (!opened) Hub.toggle(screen.name); }
   property string content: "osd"
   property string latest: "osd"
@@ -179,9 +179,9 @@ PanelWindow {
 
   readonly property real h: Theme.barHeight + 6 * grow
   readonly property real sideBase: Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22
-  readonly property real sideWidth: Math.max(h, sideBase + grow * 8)
+  readonly property real sideWidth: Math.max(h, sideBase + grow * 6)
   // how far the side centers move on grow
-  readonly property real growShift: 4 * grow + (sideWidth - Math.max(Theme.barHeight, sideBase)) / 2
+  readonly property real growShift: 3 * grow + (sideWidth - Math.max(Theme.barHeight, sideBase)) / 2
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -210,7 +210,7 @@ PanelWindow {
   property real sideShow: 1 - tuck
   Behavior on sideShow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   readonly property real overlap: (h / 2) * (1 - split)
-  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 8 * grow
+  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 6 * grow
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
@@ -247,8 +247,9 @@ PanelWindow {
   }
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: gooK * Math.sin(Math.PI * split)
-  // hover grows it both ways
-  readonly property real top: Theme.attached ? Theme.barMargin * split : Theme.barMargin - 3 * grow
+  // hover grows it mostly down, like the osd
+  readonly property real restTop: Theme.attached ? Theme.barMargin * split : Theme.barMargin
+  readonly property real top: restTop - 1.5 * grow
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
   // side panel room
@@ -431,7 +432,7 @@ PanelWindow {
         id: clockText
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
-        y: Math.round(root.top + root.h / 2 - height / 2) - shape.y - mid.y
+        y: Math.round(root.restTop + Theme.barHeight / 2 - height / 2) - shape.y - mid.y
         // lock: the lock's copy flies in its place
         opacity: (Lock.locked ? 0 : Lock.curtain ? 1 - Math.min(1, Lock.show / 0.04) : 1) * (root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split))
         // rec
@@ -753,7 +754,7 @@ PanelWindow {
         visible: opacity > 0
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + (root.sideWidth - width) / 2 + root.growShift) - shape.x - leftCircle.x
-        y: Math.round(0.01 + root.top + root.tuckY + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
+        y: Math.round(0.01 + root.restTop + root.tuckY + (Theme.barHeight * (1 - root.tuck) - height) / 2) - shape.y - leftCircle.y
 
         Workspaces {
           anchors.verticalCenter: parent.verticalCenter
@@ -825,7 +826,7 @@ PanelWindow {
         visible: opacity > 0
         // pinned on screen
         x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - (root.sideWidth + width) / 2 - root.growShift) - shape.x - rightCircle.x
-        y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
+        y: Math.round(0.01 + root.restTop + root.tuckY + (Theme.barHeight * (1 - root.tuck) - height) / 2) - shape.y - rightCircle.y
       }
 
     }
