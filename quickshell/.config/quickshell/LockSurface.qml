@@ -194,8 +194,8 @@ Item {
       color: Theme.fg
       opacity: pill.count || Lock.opening ? 0 : root.late
       scale: pill.count || Lock.opening ? 0.6 : 0.6 + 0.4 * root.late
-      Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-      Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      Behavior on opacity { enabled: !root.curtain; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      Behavior on scale { enabled: !root.curtain; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     }
 
     // keeps shrinking dots inside

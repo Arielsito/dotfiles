@@ -33,11 +33,11 @@ Singleton {
       pam.abort();
     up.stop();
     open.stop();
-    settle.stop();
     opening = false;
     buffer = "";
     Shell.close(Shell.mode, true);
     if (locked) {
+      settle.stop();
       curtain = false;
       show = 1;
     } else if (!down.running && !settle.running) {
