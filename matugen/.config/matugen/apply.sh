@@ -65,5 +65,11 @@ for p in $(pgrep -x foot); do
   done
 done
 
+# btop, zathura; mpv reloads itself (scripts/matugen.lua)
+pkill -USR2 -x btop
+for s in $(busctl --user list 2>/dev/null | grep -o "org.pwmt.zathura.PID-[0-9]*" | sort -u); do
+  busctl --user call "$s" /org/pwmt/zathura org.pwmt.zathura ExecuteCommand s source >/dev/null
+done
+
 # firefox (pywalfox)
 if command -v pywalfox >/dev/null; then pywalfox update; fi
