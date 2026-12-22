@@ -11,33 +11,34 @@ Item {
   readonly property color tint: Launcher.modes.clip.color
   function codeLike(s) { const t = s.trim(); return /\n|[{};<>$|=`\\]|^\s*(sudo|git|cd|ls|cat|npm|pnpm|yay|pacman|ssh|cp|mv|rm|qs|niri)\b/.test(t); }
 
-  // keyboard: opens after a short stop, so holding Ctrl+J stays smooth
+  // preview on demand; once on, it follows the keyboard after a short stop
+  property bool previewing: false
   property int open: -1
+  function preview(on) {
+    previewing = on;
+    settle.stop();
+    open = on ? Launcher.selected : -1;
+  }
   Timer {
     id: settle
     interval: 80
-    onTriggered: root.open = Launcher.selected
+    onTriggered: if (root.previewing) root.open = Launcher.selected
   }
   Connections {
     target: Launcher
     enabled: root.visible
     function onSelectedChanged() {
-      if (!entries.byMouse)
+      if (root.previewing && !entries.byMouse)
         settle.restart();
     }
     function onResultsChanged() {
       root.open = -1;
-      settle.restart();
+      if (root.previewing)
+        settle.restart();
     }
   }
-  onVisibleChanged: {
-    if (visible) {
-      settle.restart();
-    } else {
-      settle.stop();
-      open = -1;
-    }
-  }
+  // every launcher open starts closed
+  onVisibleChanged: if (!visible) preview(false)
 
   // empty
   Text {
@@ -64,10 +65,9 @@ Item {
     outerRadius: root.outerRadius
     model: Launcher.mode === "clip" ? Launcher.results : []
     currentIndex: Launcher.selected
-    // hover selects and closes the open row, it never opens one
+    // hover selects and closes the preview, it never opens one
     onHovered: index => {
-      settle.stop();
-      root.open = -1;
+      root.preview(false);
       Launcher.selected = index;
     }
 
@@ -93,6 +93,8 @@ Item {
       // "[[ binary data 142 KiB png 648x268 ]]"
       readonly property var dims: (modelData.text.match(/(\d+)x(\d+)/) ?? [0, 1, 1]).slice(1).map(Number)
       readonly property real imageH: dims[0] > 0 && dims[1] > 0 ? Math.min(160, Math.max(0, width - 32) * dims[1] / dims[0]) : 160
+      // more than one line, or an image
+      readonly property bool expandable: image || line.truncated || full.trim().includes("\n")
       readonly property real extra: image ? imageH + 4 : body.lineCount > 1 ? body.implicitHeight - line.implicitHeight : 0
       width: entries.width
       height: root.rowH + (isOpen ? extra : 0)
@@ -117,6 +119,36 @@ Item {
         hoverEnabled: true
         onPositionChanged: mouse => entries.hover(row.index, area, mouse)
         onClicked: Launcher.activate(row.index)
+      }
+
+      // › toggles the preview, the rest of the row copies
+      Glyph {
+        anchors.right: parent.right
+        anchors.rightMargin: 14
+        y: Math.round((root.rowH - height) / 2)
+        name: "chevron"
+        color: Theme.muted
+        rotation: row.isOpen ? 90 : 0
+        Behavior on rotation {
+          enabled: root.visible
+          NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
+        }
+        opacity: row.expandable && (row.ListView.isCurrentItem || area.containsMouse) ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        MouseArea {
+          anchors.fill: parent
+          anchors.margins: -10
+          enabled: parent.opacity > 0
+          cursorShape: Qt.PointingHandCursor
+          onClicked: {
+            if (row.isOpen) {
+              root.preview(false);
+            } else {
+              Launcher.selected = row.index;
+              root.preview(true);
+            }
+          }
+        }
       }
 
       // tiny thumbnail
@@ -144,7 +176,8 @@ Item {
       Text {
         id: line
         x: row.image ? thumb.x + thumb.width + 12 : 16
-        width: row.width - x - 16
+        // room for the ›
+        width: row.width - x - 44
         y: Math.round((root.rowH - implicitHeight) / 2)
         text: row.image ? "Image · " + row.modelData.text.replace(/^\[\[ binary data |\s*\]\]$/g, "") : row.modelData.text
         color: row.image ? Theme.muted : Theme.fg
@@ -161,7 +194,7 @@ Item {
         id: body
         x: 16
         y: line.y
-        width: row.width - 32
+        width: row.width - 60
         text: row.image ? "" : row.full
         color: Theme.fg
         wrapMode: Text.WrapAnywhere

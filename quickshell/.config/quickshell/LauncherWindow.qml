@@ -182,6 +182,9 @@ PanelWindow {
             Launcher.move(1);
           } else if (e.key === Qt.Key_Up || (ctrl && e.key === Qt.Key_K)) {
             Launcher.move(-1);
+          } else if (win.clipping && ((ctrl && e.key === Qt.Key_L) || (e.key === Qt.Key_Right && cursorPosition === text.length))) {
+            // one key opens and closes the preview
+            clips.preview(!clips.previewing);
           } else if (ctrl && e.key === Qt.Key_D && win.clipping) {
             if (e.modifiers & Qt.ShiftModifier)
               Launcher.clipWipe();
