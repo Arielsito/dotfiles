@@ -1,9 +1,7 @@
 binds {
   // help and session
   Mod+Shift+Slash { show-hotkey-overlay; }
-  Mod+Shift+E { quit; }
   Mod+Shift+P { power-off-monitors; }
-  Super+Alt+L hotkey-overlay-title="Lock the Screen: swaylock" { spawn "swaylock"; }
 
   // windows
   Mod+Q { close-window; }
@@ -95,12 +93,17 @@ binds {
   // custom
   Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "foot"; }
   Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
+  Mod+Alt+V hotkey-overlay-title="Clipboard" { spawn "qs" "ipc" "call" "launcher" "clipboard"; }
   Mod+W hotkey-overlay-title="Wallpaper" { spawn "qs" "ipc" "call" "themes" "toggle"; }
   Mod+N hotkey-overlay-title="Notification center" { spawn "qs" "ipc" "call" "notifications" "toggle"; }
   Mod+Shift+N hotkey-overlay-title="Focus" { spawn "qs" "ipc" "call" "notifications" "focus"; }
   Mod+A hotkey-overlay-title="Control Center" { spawn "qs" "ipc" "call" "control" "toggle"; }
   Mod+G hotkey-overlay-title="Clock" { spawn "qs" "ipc" "call" "hub" "toggle"; }
   Mod+Shift+G hotkey-overlay-title="Timer" { spawn "qs" "ipc" "call" "timer" "open"; }
+  Mod+Shift+C hotkey-overlay-title="Calendar" { spawn "qs" "ipc" "call" "month" "toggle"; }
+  Mod+Shift+M hotkey-overlay-title="Music" { spawn "qs" "ipc" "call" "player" "toggle"; }
+  Mod+E hotkey-overlay-title="Calendar" { spawn "qs" "ipc" "call" "power" "toggle"; }
+  Mod+Alt+L hotkey-overlay-title="Lock" { spawn "qs" "ipc" "call" "lock" "lock"; }
   Mod+B hotkey-overlay-title="Browser" { spawn "firefox"; }
 
   Mod+End  { focus-column-last; }
