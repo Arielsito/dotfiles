@@ -457,19 +457,20 @@ PanelWindow {
           visible: opacity > 0
         }
 
-        // the strip reaches the island's edges: clipped to its rounded shape, not a box
+        // rounded clip, on whole pixels
         ClippingRectangle {
-          x: -stage.x
-          y: -stage.y
-          width: mid.width
-          height: mid.height
+          id: pickClip
+          x: Math.round(-stage.x)
+          y: Math.round(-stage.y)
+          width: Math.round(mid.width)
+          height: Math.round(mid.height)
           radius: goo.radB
           color: "transparent"
           visible: picker.opacity > 0
           ThemePicker {
             id: picker
-            x: Math.round(stage.x - width / 2)
-            y: stage.y
+            x: Math.round(-width / 2) - pickClip.x
+            y: -pickClip.y
             width: implicitWidth
             height: implicitHeight
             Fader { id: fade2; on: root.content === "themes" }
