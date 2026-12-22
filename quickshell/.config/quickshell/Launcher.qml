@@ -89,12 +89,16 @@ Singleton {
     case "run":
       return [{ kind: "run", name: q, detail: "Enter: run   Shift+Enter: terminal", action: () => run(q) }];
     case "files":
-      return files.map(p => ({
-        kind: "file",
-        name: p.slice(p.lastIndexOf("/") + 1),
-        detail: p.slice(0, p.lastIndexOf("/")).replace(home, "~"),
-        action: () => Quickshell.execDetached(["xdg-open", p])
-      }));
+      return files.map(f => {
+        const dir = f.endsWith("/");
+        const p = dir ? f.slice(0, -1) : f;
+        return {
+          kind: dir ? "dir" : "file",
+          name: p.slice(p.lastIndexOf("/") + 1),
+          detail: p.slice(0, p.lastIndexOf("/")).replace(home, "~"),
+          action: () => Quickshell.execDetached(["xdg-open", p])
+        };
+      });
     case "clip": {
       const l = q.toLowerCase();
       return clips.filter(c => c.text.toLowerCase().includes(l));
@@ -254,7 +258,7 @@ Singleton {
       const q = root.query.trim();
       if (root.mode === "files") {
         fd.running = false;
-        fd.command = ["sh", "-c", "cd ~ && fd --type f --hidden --exclude .git --exclude node_modules . | fzf --filter \"$1\" --scheme=path | head -40", "_", q];
+        fd.command = ["sh", "-c", 'cd ~ && fd --type f --type d --hidden ' + root.fdNoise.map(d => "--exclude " + d).join(" ") + ' . | fzf --filter "$1" --scheme=path | head -40', "_", q];
         fd.running = true;
       } else if (root.mode === "apps") {
         qalc.running = false;
@@ -369,6 +373,8 @@ Singleton {
     thumbs = {};
     wipeArmed = false;
   }
+  // files: noisy dirs left out
+  readonly property var fdNoise: [".git", "node_modules", ".cache", ".rustup", ".cargo", ".npm", ".pub-cache", ".oh-my-zsh", ".mozilla", ".config/mozilla", ".local/share/Trash"]
   // private to the user, unlike /tmp
   readonly property string runDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
   function thumbPath(id) { return runDir + "/qs-clip-" + id; }
@@ -423,13 +429,15 @@ Singleton {
     Process {
       property string id_
       readonly property string path: root.thumbPath(id_)
-      command: ["sh", "-c", 'umask 077; [ -s "$2" ] || { ' + root.pick + ' > "$2.$$" && mv -f "$2.$$" "$2"; }', "sh", id_, path]
+      command: ["sh", "-c", 'umask 077; [ -s "$2" ] || { ' + root.pick + ' > "$2.$$" && mv -f "$2.$$" "$2" || { rm -f "$2.$$"; exit 1; }; }', "sh", id_, path]
       onExited: code => {
-        if (code === 0) {
-          const t = Object.assign({}, root.thumbs);
+        const t = Object.assign({}, root.thumbs);
+        // failed: forgotten, so the row asks again next time it shows
+        if (code === 0)
           t[id_] = "file://" + path;
-          root.thumbs = t;
-        }
+        else
+          delete t[id_];
+        root.thumbs = t;
         destroy();
       }
     }
@@ -449,7 +457,11 @@ Singleton {
     }
   }
 
-  Component.onCompleted: Quickshell.execDetached(["mkdir", "-p", Quickshell.stateDir])
+  Component.onCompleted: {
+    Quickshell.execDetached(["mkdir", "-p", Quickshell.stateDir]);
+    // read once at start, so the first open already has the list
+    loadClips();
+  }
 
   IpcHandler {
     target: "launcher"

@@ -119,7 +119,8 @@ PanelWindow {
           x: mag.width
           width: 34 * lead.t
           height: parent.height
-          radius: 9
+          // round, concentric with the capsule input
+          radius: height / 2
           color: Qt.alpha(lead.chipInfo.color, 0.16)
           opacity: lead.t
           visible: lead.t > 0
@@ -256,8 +257,11 @@ PanelWindow {
         opacity: win.clipping ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         visible: Launcher.runResult === null && opacity > 0
-        anchors.fill: parent
-        anchors.margins: 8
+        // its final height, not the growing panel's, so opening never scrolls it
+        x: 8
+        y: 8
+        width: parent.width - 16
+        height: Math.min(contentHeight, win.maxRows * win.rowHeight)
         rowH: win.rowHeight
         accent: win.mode.color
         outerRadius: list.radius

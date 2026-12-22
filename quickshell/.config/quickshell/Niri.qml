@@ -48,7 +48,14 @@ Singleton {
       windows = m;
     } else if (ev.WindowOpenedOrChanged) {
       const w = ev.WindowOpenedOrChanged.window;
+      // a new window moves you away, a title change doesn't
+      const fresh = !(w.id in windows);
       windows = Object.assign({}, windows, { [w.id]: w.workspace_id });
+      if (fresh)
+        moved();
+    } else if (ev.OverviewOpenedOrClosed) {
+      if (ev.OverviewOpenedOrClosed.is_open)
+        moved();
     } else if (ev.CastsChanged) {
       casts = ev.CastsChanged.casts.filter(c => c.kind !== "WlrScreencopy").length;
     } else if (Object.keys(ev)[0].startsWith("Cast")) {

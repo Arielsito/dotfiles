@@ -55,7 +55,7 @@ Item {
 
   // files: folder
   Item {
-    visible: root.mode === "files"
+    visible: root.mode === "files" || root.mode === "dir"
     anchors.fill: parent
     Rectangle { x: 1; y: 2.5; width: 6.5; height: 4; radius: 1.5; color: root.color }
     Rectangle { x: 1; y: 4.5; width: 14; height: 9.5; radius: 2.2; color: root.color }

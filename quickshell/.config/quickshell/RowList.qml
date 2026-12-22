@@ -28,19 +28,22 @@ ListView {
   // the current row stays fully in view
   function ensure() {
     const it = currentItem;
-    if (!it)
+    if (!it || moving)
       return;
-    if (it.y + it.height > contentY + height)
-      contentY = it.y + it.height - height;
-    else if (it.y < contentY)
-      contentY = it.y;
+    const to = it.y + it.height > contentY + height ? it.y + it.height - height : it.y < contentY ? it.y : contentY;
+    if (scroll.running ? to === scroll.to : to === contentY)
+      return;
+    scroll.to = to;
+    scroll.restart();
   }
 
   boundsBehavior: Flickable.StopAtBounds
-  Behavior on contentY {
-    enabled: list.visible && !list.moving
-    NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
-  }
+  // rows past the last one never peek into the panel's padding
+  clip: true
+  // only the keyboard animates the scroll; the wheel takes over at once
+  NumberAnimation { id: scroll; target: list; property: "contentY"; duration: Theme.morph; easing.type: Easing.OutCubic }
+  onMovementStarted: scroll.stop()
+  onVisibleChanged: if (!visible) scroll.stop()
 
   // slides between rows, then follows the row as it grows or moves
   highlightFollowsCurrentItem: false
