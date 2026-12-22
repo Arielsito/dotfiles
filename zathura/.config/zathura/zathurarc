@@ -1,0 +1,8 @@
+# colors
+include matugen
+
+set selection-clipboard clipboard
+set adjust-open width
+set scroll-page-aware true
+set font "Inter Variable 10"
+set window-title-basename true

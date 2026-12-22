@@ -37,3 +37,23 @@ output_path = "~/.cache/wal/colors-wal.vim"
 [templates.zed]
 input_path = "~/.config/matugen/templates/zed-colors.json"
 output_path = "~/.config/zed/themes/matugen.json"
+
+[templates.imv]
+input_path = "~/.config/matugen/templates/imv.ini"
+output_path = "~/.config/imv/config"
+
+[templates.zathura]
+input_path = "~/.config/matugen/templates/zathura"
+output_path = "~/.config/zathura/matugen"
+
+[templates.mpv]
+input_path = "~/.config/matugen/templates/mpv.conf"
+output_path = "~/.config/mpv/matugen.conf"
+
+[templates.btop]
+input_path = "~/.config/matugen/templates/btop.theme"
+output_path = "~/.config/btop/themes/matugen.theme"
+
+[templates.satty]
+input_path = "~/.config/matugen/templates/satty.toml"
+output_path = "~/.config/satty/config.toml"
