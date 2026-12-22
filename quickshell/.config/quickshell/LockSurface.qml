@@ -147,8 +147,12 @@ Item {
     blurMax: 32
     shadowBlur: 1
     shadowVerticalOffset: Math.round(fly.height * 0.02)
-    opacity: root.late
-    visible: root.late > 0
+    // only once the clock has landed: a moving layer reblurs every frame
+    property real landed: root.ft === 1 ? 1 : 0
+    // in softly, out fast: the unlock flight reblurs only briefly
+    Behavior on landed { NumberAnimation { duration: root.ft === 1 ? Theme.base : Theme.quick } }
+    opacity: root.late * landed
+    visible: opacity > 0
   }
   // reuses the cached background blur
   MultiEffect {

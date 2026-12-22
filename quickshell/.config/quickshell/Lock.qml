@@ -152,17 +152,19 @@ Singleton {
       flyIn.restart();
     }
   }
-  // the clock waits at the bar while it empties, then leaves it fast and settles into the center with a light spring
+  // the clock waits at the bar while it empties, then leaves it slowly so the flight reads, like the way back
   SequentialAnimation {
     id: flyIn
-    PauseAnimation { duration: Theme.lockMorph / 4 }
+    // ends with down: the real lock takes over at that moment
+    PauseAnimation { duration: Theme.lockMorph / 8 }
     NumberAnimation {
       target: root
       property: "fly"
       to: 1
-      duration: Theme.lockMorph * 3 / 4
-      easing.type: Easing.OutBack
-      easing.overshoot: 0.8
+      duration: Theme.lockMorph * 7 / 8
+      // slow off the bar, a light bounce on landing
+      easing.type: Easing.BezierSpline
+      easing.bezierCurve: [0.6, 0, 0.35, 1.2, 1, 1]
     }
   }
   // and back: it lands in the bar first, then the bar fills
