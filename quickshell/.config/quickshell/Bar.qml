@@ -50,7 +50,7 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || powering || hubbing ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || powering || hubbing || listening ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -73,14 +73,12 @@ PanelWindow {
   readonly property bool timing: Shell.mode === "timer" && Shell.output === screen.name
   readonly property bool monthing: Shell.mode === "month" && Shell.output === screen.name
   readonly property bool powering: Shell.mode === "power" && Shell.output === screen.name
-  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing && !timing && !monthing && !powering
+  readonly property bool listening: Shell.mode === "player" && Shell.output === screen.name
+  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing && !timing && !monthing && !powering && !listening
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
-  // hover grows the pill, a click opens the hub
-  property real grow: barHovered && !opened ? 1 : 0
+  // hover grows the pill once landed, a click opens the hub
+  property real grow: barHovered && !opened && split === 0 ? 1 : 0
   Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
-  // hover: the hovered piece grows more, outward
-  property real lean: leftHover.hovered ? -1 : statusHover.hovered ? 1 : 0
-  Behavior on lean { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
   function openHub() { if (!opened) Hub.toggle(screen.name); }
   property string content: "osd"
   property string latest: "osd"
@@ -99,6 +97,8 @@ PanelWindow {
       content = "month";
     else if (powering)
       content = "power";
+    else if (listening)
+      content = "player";
     else if (notifying && (latest === "app" || !Osd.active))
       content = "app";
     else if (Osd.active)
@@ -140,6 +140,11 @@ PanelWindow {
     if (powering)
       power.forceActiveFocus();
   }
+  onListeningChanged: {
+    pick();
+    if (listening)
+      player.forceActiveFocus();
+  }
   onNotifyingChanged: pick()
   Connections {
     target: Osd
@@ -166,7 +171,7 @@ PanelWindow {
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
-  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing || timing || monthing || powering
+  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing || timing || monthing || powering || listening
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
@@ -174,13 +179,9 @@ PanelWindow {
 
   readonly property real h: Theme.barHeight + 6 * grow
   readonly property real sideBase: Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22
-  readonly property real sideL: Math.max(h, sideBase + grow * (8 - 6 * lean))
-  readonly property real sideR: Math.max(h, sideBase + grow * (8 + 6 * lean))
-  // the box stays symmetric so the middle stays centered; the shorter side sits inward
-  readonly property real sideWidth: Math.max(sideL, sideR)
+  readonly property real sideWidth: Math.max(h, sideBase + grow * 8)
   // how far the side centers move on grow
-  readonly property real growShiftL: 4 * grow + (sideL - Math.max(Theme.barHeight, sideBase)) / 2
-  readonly property real growShiftR: 4 * grow + (sideR - Math.max(Theme.barHeight, sideBase)) / 2
+  readonly property real growShift: 4 * grow + (sideWidth - Math.max(Theme.barHeight, sideBase)) / 2
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -188,6 +189,7 @@ PanelWindow {
                                   : content === "timer" ? timer.implicitHeight
                                   : content === "month" ? month.implicitHeight
                                   : content === "power" ? power.implicitHeight
+                                  : content === "player" ? player.implicitHeight
                                   : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
   Behavior on osdHeight {
@@ -196,12 +198,17 @@ PanelWindow {
   }
   readonly property real osdDrop: Theme.osdDrop
   readonly property real hide: whole * split
-  // all content fades in over the last 40% of the morph
-  readonly property real contentIn: Math.max(0, (split - 0.6) / 0.4)
+  // all content fades in over the last 40% of the morph, out over the first 20%
+  property real fadeAt: opened ? 0.6 : 0.8
+  Behavior on fadeAt { NumberAnimation { duration: Theme.fast } }
+  readonly property real contentIn: Math.max(0, (split - fadeAt) / (1 - fadeAt))
   // tucked until bar height
   readonly property real tuck: Math.min(1, Math.max(hide * 2.5, whole * (mid.height - h) / 12))
   readonly property real tuckX: 12 * tuck
   readonly property real tuckY: h / 2 * tuck
+  // side content: tuck can drop in one frame
+  property real sideShow: 1 - tuck
+  Behavior on sideShow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   readonly property real overlap: (h / 2) * (1 - split)
   readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 8 * grow
   property real osdWidth: content === "themes" ? picker.implicitWidth
@@ -211,6 +218,7 @@ PanelWindow {
                         : content === "timer" ? timer.implicitWidth
                         : content === "month" ? month.implicitWidth
                         : content === "power" ? power.implicitWidth
+                        : content === "player" ? player.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * appPad
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
   Behavior on osdWidth {
@@ -299,8 +307,8 @@ PanelWindow {
   }
 
   // droplet: critical and osd during a mode
-  readonly property bool critDrop: Notifs.critical && (picking || controlling || hubbing || timing || monthing || powering)
-  readonly property string dropKind: !(picking || reading || controlling || hubbing || timing || monthing || powering) ? ""
+  readonly property bool critDrop: Notifs.critical && (picking || controlling || hubbing || timing || monthing || powering || listening)
+  readonly property string dropKind: !(picking || reading || controlling || hubbing || timing || monthing || powering || listening) ? ""
                                    : Osd.active && (latest === "osd" || !critDrop) ? "osd"
                                    : critDrop ? "app" : ""
   readonly property bool dropping: dropKind !== ""
@@ -385,13 +393,14 @@ PanelWindow {
       // bounce: one spring per edge
       EdgeSpring {
         id: springs
-        // hover: the shorter side's end sits inward
-        goal: [-root.midW / 2 + root.whole * (root.sideWidth - root.sideL), root.midW / 2 - root.whole * (root.sideWidth - root.sideR), root.pad + root.osdDrop * root.split,
+        goal: [-root.midW / 2, root.midW / 2, root.pad + root.osdDrop * root.split,
                root.pad + root.osdDrop * root.split + root.h + (root.osdHeight - root.h) * root.split]
         // closed: snap
         snap: root.split === 0
         // group opening: follow directly
         follow: history.resizing ? 3 : -1
+        // closing: no overshoot
+        settle: !root.opened
         damping: root.content === "osd" ? Theme.bounce : Theme.damping
       }
       readonly property var edge: springs.edge
@@ -555,6 +564,16 @@ PanelWindow {
           visible: opacity > 0
         }
 
+        PlayerPanel {
+          id: player
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          Fader { id: fade11; on: root.content === "player" }
+          opacity: fade11.v * root.contentIn
+          visible: opacity > 0
+        }
+
         // growing time
         Text {
           id: bigClock
@@ -632,7 +651,7 @@ PanelWindow {
         readonly property real r: Math.min(parent.height / 2, root.corner)
         // pill: fixed inset
         readonly property real inset: r < parent.height / 2 ? r : 13
-        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing || root.timing || root.monthing || root.powering)
+        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing || root.timing || root.monthing || root.powering || root.listening)
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
         y: inset - height / 2
@@ -720,21 +739,20 @@ PanelWindow {
     // left circle
     Item {
       id: leftCircle
-      x: root.padX + root.tuckX + root.sideWidth - root.sideL
+      x: root.padX + root.tuckX
       y: root.pad + root.tuckY
-      width: root.sideL * Math.pow(1 - root.tuck, 2)
+      width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
-      clip: true
 
       HoverHandler { id: leftHover; cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor }
       TapHandler { enabled: !root.opened; onTapped: root.openHub() }
 
       Row {
         id: leftArea
-        opacity: Math.pow(1 - root.tuck, 3) * (1 - root.lockFade)
+        opacity: Math.pow(root.sideShow, 3) * (1 - root.lockFade)
         visible: opacity > 0
         // pinned on screen
-        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + root.sideWidth - root.sideL + (leftCircle.width - width) / 2 + root.growShiftL) - shape.x - leftCircle.x
+        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + (root.sideWidth - width) / 2 + root.growShift) - shape.x - leftCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
 
         Workspaces {
@@ -792,11 +810,10 @@ PanelWindow {
     // right piece
     Item {
       id: rightCircle
-      x: shape.width - root.padX - width - root.tuckX - root.sideWidth + root.sideR
+      x: shape.width - root.padX - width - root.tuckX
       y: root.pad + root.tuckY
-      width: root.sideR * Math.pow(1 - root.tuck, 2)
+      width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
-      clip: true
 
       HoverHandler { id: statusHover; cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor }
       TapHandler { enabled: !root.opened; onTapped: root.openHub() }
@@ -804,10 +821,10 @@ PanelWindow {
       StatusSplit {
         id: statusArea
         hideBattery: bigBat.visible
-        opacity: Math.pow(1 - root.tuck, 3) * (1 - root.lockFade)
+        opacity: Math.pow(root.sideShow, 3) * (1 - root.lockFade)
         visible: opacity > 0
         // pinned on screen
-        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - root.sideWidth + root.sideR - (rightCircle.width + width) / 2 - root.growShiftR) - shape.x - rightCircle.x
+        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - (root.sideWidth + width) / 2 - root.growShift) - shape.x - rightCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
       }
 

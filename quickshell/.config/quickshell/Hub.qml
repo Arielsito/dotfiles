@@ -16,6 +16,10 @@ Singleton {
     function toggle(): void { root.toggle(); }
   }
   IpcHandler {
+    target: "player"
+    function toggle(): void { Shell.toggle("player"); }
+  }
+  IpcHandler {
     target: "month"
     function toggle(): void { Shell.toggle("month"); }
   }

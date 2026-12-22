@@ -54,7 +54,21 @@ Item {
     elide: Text.ElideRight
   }
 
-  // now playing
+  // now playing: opens its own panel
+  Item {
+    x: playing.x - 10
+    y: playing.y - 10
+    width: playing.width + 20
+    height: playing.height + 20
+    Hover { radius: 22; on: npArea.containsMouse }
+    MouseArea {
+      id: npArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: Shell.toggle("player", Shell.output, "hub")
+    }
+  }
   Row {
     id: playing
     x: Math.round((root.side - width) / 2)
@@ -65,18 +79,32 @@ Item {
       width: 76
       height: 76
       radius: 16
-      color: Theme.dim
+      color: root.player ? Theme.dim : Qt.alpha(Theme.dim, 0.45)
+      Behavior on color { ColorAnimation { duration: Theme.base } }
       Image {
+        id: cover
         anchors.fill: parent
-        visible: !!root.player
+        opacity: root.player && cover.status === Image.Ready ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.base } }
         source: root.player?.trackArtUrl ?? ""
         sourceSize.width: 152
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
       }
+      Label {
+        anchors.centerIn: parent
+        // optical center
+        anchors.verticalCenterOffset: 1
+        text: "?"
+        color: Theme.accent
+        font.pixelSize: Theme.fontLarge
+        opacity: root.player ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.base } }
+      }
       // paused
       Rectangle {
-        visible: !!root.player && !root.player.isPlaying
+        opacity: root.player && !root.player.isPlaying ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.base } }
         anchors.centerIn: parent
         width: 26; height: 26; radius: 13
         color: Qt.alpha(Theme.bg, 0.7)
@@ -99,14 +127,20 @@ Item {
       }
       Label {
         width: parent.width
-        visible: !!root.player
         text: root.player?.trackArtist ?? ""
         color: Theme.muted
         font.weight: Font.Medium
+        // empty: the title centers
+        height: root.player ? implicitHeight : 0
+        opacity: root.player ? 1 : 0
+        Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        Behavior on opacity { NumberAnimation { duration: Theme.base } }
       }
       // controls
       Row {
-        visible: !!root.player
+        enabled: !!root.player
+        opacity: root.player ? 1 : 0.35
+        Behavior on opacity { NumberAnimation { duration: Theme.base } }
         x: -6
         topPadding: 4
         spacing: 2

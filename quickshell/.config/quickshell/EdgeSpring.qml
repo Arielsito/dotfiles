@@ -8,6 +8,8 @@ QtObject {
   property bool snap: false
   // an edge that follows its goal directly
   property int follow: -1
+  // never ahead of a moving goal
+  property bool settle: false
   property real damping: Theme.damping
   property var edge: goal
   property var vel: goal.map(() => 0)
@@ -43,6 +45,10 @@ QtObject {
         for (let n = 0; n < 4; n++) {
           v[i] += (k * (g[i] - e[i]) + c * (gv - v[i])) * dt / 4;
           e[i] += v[i] * dt / 4;
+        }
+        if (root.settle && (e[i] - g[i]) * gv > 0) {
+          e[i] = g[i];
+          v[i] = gv;
         }
         if (i === root.follow || (Math.abs(g[i] - e[i]) < 0.05 && Math.abs(v[i]) < 1)) {
           e[i] = g[i];
