@@ -37,7 +37,8 @@ PanelWindow {
   readonly property real idleHeight: Theme.barMargin + osdDrop + osdH + 12
   property real winHeight: idleHeight
   function fitWindow() {
-    const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight) + pad + (dropKind ? dropGap + dropTargetH : 0) + 12;
+    // history: its tallest up front, a resize mid-expand stalls frames
+    const need = Theme.barMargin + osdDrop + Math.max(osdTarget, osdHeight, content === "history" ? history.maxHeight : 0) + pad + (dropKind ? dropGap + dropTargetH : 0) + 12;
     // 100 px steps
     if (need > winHeight)
       winHeight = Math.ceil(need / 100) * 100;
@@ -111,6 +112,7 @@ PanelWindow {
   }
   onReadingChanged: {
     pick();
+    fitWindow();
     if (reading)
       history.forceActiveFocus();
   }

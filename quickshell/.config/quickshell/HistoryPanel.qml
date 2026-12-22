@@ -7,6 +7,7 @@ Item {
   readonly property int headerH: 58
   implicitWidth: 440
   implicitHeight: headerH + (Notifs.history.length ? Math.min(list.contentHeight, 420) : 52) + 14
+  readonly property real maxHeight: headerH + 420 + 14
 
   focus: true
   Keys.onEscapePressed: Shell.close("history")
@@ -107,6 +108,8 @@ Item {
 
   // expanded groups, by key
   property var expanded: ({})
+  // closed: groups fold back
+  onVisibleChanged: if (!visible) expanded = ({})
   // forget open groups under 2
   Connections {
     target: Notifs

@@ -114,11 +114,12 @@ Item {
     ColorQuantizer {
       id: quant
       source: root.artFile
-      depth: 2
+      depth: 0
       rescaleSize: 32
     }
-    // the most vivid of four
-    property color tint: quant.colors?.length ? quant.colors.reduce((a, c) => c.hsvSaturation * c.hsvValue > a.hsvSaturation * a.hsvValue ? c : a) : Theme.accent
+    // the art's average, a bit livelier and never too dark or light
+    readonly property color avg: quant.colors?.length ? quant.colors[0] : Theme.accent
+    property color tint: Qt.hsla(Math.max(0, avg.hslHue), Math.min(1, avg.hslSaturation * 1.3), Math.max(0.4, Math.min(0.7, avg.hslLightness)), 1)
     Behavior on tint { ColorAnimation { duration: Theme.base } }
     Shape {
       anchors.fill: parent

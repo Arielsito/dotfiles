@@ -17,8 +17,8 @@ Item {
     { icon: "moon", name: "Suspend", cmd: ["systemctl", "suspend"] },
     { icon: "snow", name: "Hibernate", cmd: ["systemctl", "hibernate"], hidden: !Control.canHibernate },
     { icon: "logout", name: "Log out", cmd: ["niri", "msg", "action", "quit", "--skip-confirmation"], hold: true },
-    { icon: "reboot", name: "Reboot", cmd: ["systemctl", "reboot"], hold: true },
-    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true, danger: true }
+    { icon: "reboot", name: "Reboot", cmd: ["systemctl", "reboot"], hold: true, danger: true },
+    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true }
   ].filter(a => !a.hidden)
 
   property int sel: -1
@@ -145,7 +145,7 @@ Item {
   }
 
   // caption: fades out, swaps, slides back in
-  readonly property string label: !shown ? uptime : shown.hold ? "Hold to " + shown.name.toLowerCase() : shown.name
+  readonly property string label: !shown ? uptime : held >= 0 ? "Hold to " + shown.name.toLowerCase() : shown.name
   // idle caption: time since boot
   property string uptime: ""
   FileView {
@@ -173,7 +173,9 @@ Item {
     y: row.y + root.size + 16 + shift
     text: " "
     opacity: 0
-    color: Theme.muted
+    // held: the button's color
+    color: root.held < 0 ? Theme.muted : root.shown?.danger ? Theme.rec : Theme.accent
+    Behavior on color { ColorAnimation { duration: Theme.quick } }
     font.family: Theme.font
     font.pixelSize: Theme.fontLabel
     font.weight: Font.Medium
