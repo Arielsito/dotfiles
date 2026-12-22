@@ -39,7 +39,7 @@ Singleton {
 
   readonly property string font: "Inter Variable"
   // lock clock; falls back while Instrument Serif isn't installed
-  readonly property string lockFont: Qt.fontFamilies().indexOf("Instrument Serif") >= 0 ? "Instrument Serif" : "Noto Serif"
+  readonly property string lockFont: Qt.fontFamilies().indexOf("DM Serif Display") >= 0 ? "DM Serif Display" : "Noto Serif"
   // text sizes
   readonly property int fontTiny: 10
   readonly property int fontSmall: 11

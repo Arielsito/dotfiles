@@ -19,8 +19,9 @@ Singleton {
   property bool curtain: false
   // the bar's idle width, where the prompt starts and ends
   property real barWidth: 200
-  // unlocking: no lock icon on the way out
+  // unlocking: no lock icon on the way out, and the prompt keeps its width
   property bool opening: false
+  property int held: 0
   property real show: 1
   signal failed(int dots)
   // a check only counts for the lock it started in
@@ -34,6 +35,7 @@ Singleton {
     up.stop();
     open.stop();
     opening = false;
+    held = 0;
     buffer = "";
     Shell.close(Shell.mode, true);
     if (locked) {
@@ -62,12 +64,16 @@ Singleton {
     onResponseRequiredChanged: if (responseRequired) respond(root.buffer)
     onCompleted: result => {
       const n = root.buffer.length;
+      if (result === PamResult.Success && root.authSeq === root.seq) {
+        // the prompt keeps its width while the dots go
+        root.held = n;
+        root.opening = true;
+      }
       root.buffer = "";
       if (root.authSeq !== root.seq)
         return;
       if (result === PamResult.Success) {
         // the curtain maps under the lock first, then the lock opens
-        root.opening = true;
         root.curtain = true;
         open.restart();
       } else {
@@ -77,7 +83,8 @@ Singleton {
   }
   Timer {
     id: open
-    interval: 60
+    // the copy's layers are ready before the lock goes
+    interval: 150
     onTriggered: {
       root.locked = false;
       up.restart();
@@ -94,6 +101,7 @@ Singleton {
     onFinished: {
       root.curtain = false;
       root.opening = false;
+      root.held = 0;
       root.show = 1;
     }
   }

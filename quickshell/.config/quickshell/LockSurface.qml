@@ -158,16 +158,17 @@ Item {
     z: 2
     // a wrong password's dots linger through the shake
     property int ghost: 0
-    readonly property int count: Lock.buffer.length || ghost
+    readonly property int count: Lock.opening ? Lock.held : Lock.buffer.length || ghost
     // bigger than the bar, it grows into this
     readonly property real size: Theme.barHeight + 10
-    readonly property real goal: count ? Math.min(size + count * 20, root.width - 2 * Theme.barMargin) : size + 20
+    // never wider than the screen, once it has a size
+    readonly property real goal: count ? Math.min(size + count * 20, root.width > 0 ? root.width - 2 * Theme.barMargin : Infinity) : size + 20
     property real shakeGoal: 0
     // the bar morphs into the prompt on the island spring, bounce included; back to the bar as soon as it unlocks
-    // the unlock copy starts as the prompt, then heads for the bar
     property bool born: false
     Component.onCompleted: born = true
-    readonly property bool prompt: !root.curtain || (root.t >= 0.3 && !(Lock.opening && born))
+    // the unlock copy stays the prompt until the lock is gone, then heads for the bar
+    readonly property bool prompt: !root.curtain || (root.t >= 0.3 && !(Lock.opening && !Lock.locked))
     // like the bar: the goal moves on the morph curve and the spring follows it
     property real m: prompt ? 1 : 0
     Behavior on m { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
@@ -179,8 +180,8 @@ Item {
     readonly property real gh: Theme.barHeight + (size - Theme.barHeight) * m
     EdgeSpring {
       id: spring
-      // other screens just follow
-      snap: !root.here
+      // other screens just follow; a new copy starts exactly on its goal
+      snap: !root.here || !pill.born
       goal: [-pill.gw / 2, pill.gw / 2, pill.gy, pill.gy + pill.gh, pill.shakeGoal]
     }
     readonly property real mid: Math.round(root.width / 2) + spring.edge[4]
@@ -222,10 +223,11 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         // the slots come from the pill's width, so dots and edges ride one spring
         Repeater {
-          model: root.main ? 128 : 0
+          model: root.here ? 128 : 0
           Item {
             required property int index
-            readonly property bool on: index < pill.count
+            // unlocking: the dots shrink away while the prompt heads for the bar
+            readonly property bool on: index < pill.count && !Lock.opening
             width: Math.max(0, Math.min(20, pill.width - pill.size - 20 * index))
             visible: width > 0.01
             height: 10
@@ -234,7 +236,8 @@ Item {
               width: 10; height: 10; radius: 5
               color: Theme.fg
               scale: parent.on ? 1 : 0
-              Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
+              // unlocking: gone by the time the lock hands over
+              Behavior on scale { NumberAnimation { duration: Lock.opening ? Theme.fast : Theme.base; easing.type: Lock.opening ? Easing.InCubic : Easing.OutBack } }
             }
           }
         }
