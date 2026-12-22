@@ -12,7 +12,7 @@ Item {
   // the clock follows its own curve
   // warming up: drawn faintly with the clock wobbling, so the gpu is awake before anything moves
   property bool warm: false
-  readonly property real ft: warm ? 0.97 + 0.03 * Lock.wob : curtain ? Lock.fly : 1
+  readonly property real ft: warm ? 0.97 + 0.03 * Lock.wob : curtain || Lock.bouncing ? Lock.flight : 1
   // after the bar has emptied
   readonly property real late: Math.max(0, (t - 0.35) / 0.65)
   // the field only on the focused screen
@@ -136,23 +136,31 @@ Item {
       }
     }
   }
-  // soft shadow under the digits; the clock layers above cover the copy it draws
-  MultiEffect {
+  // soft shadow under the digits, blurred once and carried with the clock; the clock layers above cover its copy
+  Item {
     z: 3
-    anchors.fill: parent
-    source: clockLayer
-    autoPaddingEnabled: false
-    shadowEnabled: true
-    shadowColor: Theme.shadow
-    blurMax: 32
-    shadowBlur: 1
-    shadowVerticalOffset: Math.round(fly.height * 0.02)
-    // only once the clock has landed: a moving layer reblurs every frame
-    property real landed: root.ft === 1 ? 1 : 0
-    // in softly, out fast: the unlock flight reblurs only briefly
-    Behavior on landed { NumberAnimation { duration: root.ft === 1 ? Theme.base : Theme.quick } }
-    opacity: root.late * landed
+    x: fly.x
+    y: fly.y
+    width: fly.width
+    height: fly.height
+    scale: fly.scale
+    opacity: root.late * big.opacity
     visible: opacity > 0
+    layer.enabled: true
+    layer.effect: MultiEffect {
+      shadowEnabled: true
+      shadowColor: Theme.shadow
+      blurMax: 32
+      shadowBlur: 1
+      shadowVerticalOffset: Math.round(fly.height * 0.02)
+    }
+    Text {
+      anchors.centerIn: parent
+      text: big.text
+      color: big.color
+      font: big.font
+      renderType: big.renderType
+    }
   }
   // reuses the cached background blur
   MultiEffect {

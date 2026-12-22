@@ -25,18 +25,34 @@ Singleton {
   property real show: 1
   // the clock's own curve: quick off the bar, stretching into the center like a weighted spring
   property real fly: 1
+  // entry only: the island spring catches the clock as it lands and bounces it
+  property bool bouncing: false
+  EdgeSpring {
+    id: flySpring
+    // in thousandths: the spring's rest thresholds are in pixels
+    goal: [root.fly * 1000]
+    snap: !root.bouncing
+    stiffness: Theme.clockStiffness
+    damping: Theme.clockDamping
+    onRunningChanged: root.takeOver()
+  }
+  readonly property real flight: bouncing ? flySpring.edge[0] / 1000 : fly
   signal failed(int dots)
   // a check only counts for the lock it started in
   property int seq: 0
   property int authSeq: -1
 
   function lock(instant) {
+    // already on its way in
+    if (!instant && !locked && (settle.running || down.running || bouncing))
+      return;
     seq++;
     if (pam.active)
       pam.abort();
     up.stop();
     flyIn.stop();
     flyOut.stop();
+    bouncing = false;
     open.stop();
     drawn.stop();
     opening = false;
@@ -99,12 +115,20 @@ Singleton {
       }
     }
   }
+  // the real lock takes over once the clock is still: a new surface's first frame would freeze the bounce
+  function takeOver() {
+    if (bouncing && !locked && !down.running && !flySpring.running && show === 1) {
+      locked = true;
+      bouncing = false;
+    }
+  }
   // the lock goes shortly after the copy behind it has drawn its first frame: niri needs a moment to take it
   function reveal() {
     open.stop();
     drawn.stop();
     locked = false;
     up.restart();
+    bouncing = false;
     flyOut.restart();
   }
   Timer {
@@ -148,23 +172,24 @@ Singleton {
     interval: 250
     onTriggered: {
       root.warming = false;
+      root.bouncing = true;
       down.restart();
       flyIn.restart();
     }
   }
-  // the clock waits at the bar while it empties, then leaves it slowly so the flight reads, like the way back
+  // the clock waits at the bar while it empties, leaves it slowly and still has speed when it lands
   SequentialAnimation {
     id: flyIn
-    // ends with down: the real lock takes over at that moment
     PauseAnimation { duration: Theme.lockMorph / 8 }
     NumberAnimation {
       target: root
       property: "fly"
       to: 1
-      duration: Theme.lockMorph * 7 / 8
-      // slow off the bar, a light bounce on landing
+      // as fast as the way back
+      duration: Theme.lockMorph * 3 / 4
+      // slow off the bar, lands with some speed left for the spring (never past 1)
       easing.type: Easing.BezierSpline
-      easing.bezierCurve: [0.6, 0, 0.35, 1.2, 1, 1]
+      easing.bezierCurve: [0.52, 0.02, 0.5, 0.76, 1, 1]
     }
   }
   // and back: it lands in the bar first, then the bar fills
@@ -184,7 +209,7 @@ Singleton {
     to: 1
     duration: Theme.lockMorph
     easing.type: Easing.InOutCubic
-    onFinished: root.locked = true
+    onFinished: root.takeOver()
   }
   Connections {
     target: session

@@ -81,6 +81,9 @@ Singleton {
   // island edges
   readonly property real stiffness: 1600
   readonly property real damping: 1.4
+  // lock clock landing: softer, so it lands round instead of braking hard
+  readonly property real clockStiffness: 680
+  readonly property real clockDamping: 0.7
   // osd and lock prompt
   readonly property real bounce: 0.5
 
