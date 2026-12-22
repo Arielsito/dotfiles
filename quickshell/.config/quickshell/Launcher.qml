@@ -24,7 +24,7 @@ Singleton {
     run: { prefix: ">", name: "Run", color: Theme.red, hint: "Run a command" },
     files: { prefix: "/", name: "Files", color: Theme.yellow, hint: "Search files" },
     web: { prefix: "?", name: "Web", color: Theme.cyan, hint: "Search the web" },
-    clip: { prefix: "", name: "Clipboard", color: Theme.blue, hint: "Search the clipboard" }
+    clip: { prefix: ":", name: "Clipboard", color: Theme.blue, hint: "Search the clipboard" }
   })
 
   function toggle() {
@@ -83,7 +83,7 @@ Singleton {
       const v = isMath(q) ? (calc(q) ?? (qalcResult || null)) : null;
       const apps = searchApps(q.toLowerCase());
       if (q.length >= 3 && "clipboard".startsWith(q.toLowerCase()))
-        apps.unshift({ kind: "clip", name: "Clipboard history", detail: "Mod+V", action: () => setMode("clip"), stay: true });
+        apps.unshift({ kind: "clip", name: "Clipboard history", detail: "Type " + modes.clip.prefix + " to open it", action: () => setMode("clip"), stay: true });
       return v === null ? apps : [{ kind: "calc", name: String(v), detail: "Copy result", action: () => Quickshell.execDetached(["wl-copy", String(v)]) }, ...apps];
     }
     case "run":

@@ -21,11 +21,8 @@ PanelWindow {
 
   readonly property int inputW: 680
   readonly property int inputH: 64
-  // clipboard: two panes, wider
+  // clipboard: same launcher, one compact list
   readonly property bool clipping: Launcher.mode === "clip"
-  readonly property int clipW: 960
-  readonly property int clipRowH: 40
-  readonly property int clipRows: 9
 
   screen: Quickshell.screens.find(s => s.name === Launcher.output) ?? Quickshell.screens[0]
   visible: Launcher.open || shown > 0
@@ -57,7 +54,7 @@ PanelWindow {
 
   Item {
     id: box
-    width: win.clipW + 40
+    width: win.inputW + 40
     height: list.y + list.height + 30
     x: Math.round((parent.width - width) / 2)
     y: Math.round(parent.height * 0.28) - 20
@@ -71,7 +68,7 @@ PanelWindow {
     // input
     Rectangle {
       id: pill
-      x: (box.width - width) / 2
+      x: 20
       y: 20
       width: win.inputW
       height: win.inputH
@@ -202,19 +199,13 @@ PanelWindow {
     }
 
     // results
-    // width: one spring per edge, content holds still
-    EdgeSpring {
-      id: edges
-      goal: [-(win.clipping ? win.clipW : win.inputW) / 2, (win.clipping ? win.clipW : win.inputW) / 2]
-      snap: win.shown === 0
-    }
     Rectangle {
       id: list
-      x: box.width / 2 + edges.edge[0]
+      x: 20
       y: pill.y + pill.height + 10
-      width: edges.edge[1] - edges.edge[0]
+      width: win.inputW
       // clipboard: grows once the list is read, no empty strip first
-      height: win.clipping ? (Launcher.results.length ? win.clipRows * win.clipRowH + 16 : Launcher.clipsLoaded ? 64 : 0)
+      height: win.clipping ? (Launcher.results.length ? Math.min(clips.contentHeight, win.maxRows * win.rowHeight) + 16 : Launcher.clipsLoaded ? win.rowHeight + 16 : 0)
             : Launcher.runResult ? Math.min(outText.implicitHeight, win.maxRows * win.rowHeight) + 32
             : Launcher.results.length ? Math.min(Launcher.results.length, win.maxRows) * win.rowHeight + 16 : 0
       radius: 22
@@ -257,29 +248,17 @@ PanelWindow {
         when: !win.clipping
         restoreMode: Binding.RestoreNone
       }
-      ListView {
+      RowList {
         id: view
         opacity: win.clipping ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         visible: Launcher.runResult === null && opacity > 0
         anchors.fill: parent
         anchors.margins: 8
+        rowH: win.rowHeight
+        accent: win.mode.color
         currentIndex: Launcher.selected
-        boundsBehavior: Flickable.StopAtBounds
-        highlightMoveDuration: 120
-        highlight: Rectangle {
-          radius: 10
-          color: Qt.alpha(Theme.fg, 0.06)
-
-          Rectangle {
-            x: 3
-            width: 3
-            height: parent.height * 0.5
-            anchors.verticalCenter: parent.verticalCenter
-            radius: 1.5
-            color: win.mode.color
-          }
-        }
+        onHovered: index => Launcher.selected = index
 
         delegate: Item {
           id: row
@@ -290,9 +269,10 @@ PanelWindow {
           height: win.rowHeight
 
           MouseArea {
+            id: area
             anchors.fill: parent
             hoverEnabled: true
-            onEntered: Launcher.selected = row.index
+            onPositionChanged: mouse => view.hover(row.index, area, mouse)
             onClicked: Launcher.activate(row.index)
           }
 
@@ -360,11 +340,10 @@ PanelWindow {
       }
 
       ClipPane {
-        // pinned where the widened panel ends up
-        x: box.width / 2 - win.clipW / 2 - list.x
-        width: win.clipW
-        height: list.height
-        rowH: win.clipRowH
+        id: clips
+        anchors.fill: parent
+        rowH: win.rowHeight
+        maxH: win.maxRows * win.rowHeight
         opacity: win.clipping ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         visible: opacity > 0
