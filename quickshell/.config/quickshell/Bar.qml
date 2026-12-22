@@ -77,7 +77,10 @@ PanelWindow {
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
   // hover grows the pill, a click opens the hub
   property real grow: barHovered && !opened ? 1 : 0
-  Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
+  // hover: the hovered piece grows more, outward
+  property real lean: leftHover.hovered ? -1 : statusHover.hovered ? 1 : 0
+  Behavior on lean { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2.5 } }
   function openHub() { if (!opened) Hub.toggle(screen.name); }
   property string content: "osd"
   property string latest: "osd"
@@ -170,9 +173,14 @@ PanelWindow {
   onOpenedChanged: fitWindow()
 
   readonly property real h: Theme.barHeight + 6 * grow
-  readonly property real sideWidth: Math.max(h, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22 + 8 * grow)
+  readonly property real sideBase: Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22
+  readonly property real sideL: Math.max(h, sideBase + grow * (8 - 6 * lean))
+  readonly property real sideR: Math.max(h, sideBase + grow * (8 + 6 * lean))
+  // the box stays symmetric so the middle stays centered; the shorter side sits inward
+  readonly property real sideWidth: Math.max(sideL, sideR)
   // how far the side centers move on grow
-  readonly property real growShift: 4 * grow + (sideWidth - Math.max(Theme.barHeight, Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22)) / 2
+  readonly property real growShiftL: 4 * grow + (sideL - Math.max(Theme.barHeight, sideBase)) / 2
+  readonly property real growShiftR: 4 * grow + (sideR - Math.max(Theme.barHeight, sideBase)) / 2
   readonly property real osdTarget: content === "themes" ? picker.implicitHeight
                                   : content === "history" ? history.implicitHeight
                                   : content === "control" ? control.implicitHeight
@@ -243,7 +251,7 @@ PanelWindow {
   readonly property real sideW: Math.round(Math.max(0, Math.min(control.implicitWidth * 2 / 3, (width - control.implicitWidth) / 2 - dropGap - Theme.barMargin)))
   property string sideShown: ""
   // wifi and power open left
-  function leftKind(k) { return k === "wifi" || k === "power"; }
+  function leftKind(k) { return k === "wifi" || k === "power" || k === "night"; }
   readonly property bool sideLeft: leftKind(sideShown)
   readonly property bool sideWanted: controlling && Control.panel !== ""
   readonly property bool sideOut: sideWanted && leftKind(Control.panel) === sideLeft && sideShown !== ""
@@ -377,7 +385,8 @@ PanelWindow {
       // bounce: one spring per edge
       EdgeSpring {
         id: springs
-        goal: [-root.midW / 2, root.midW / 2, root.pad + root.osdDrop * root.split,
+        // hover: the shorter side's end sits inward
+        goal: [-root.midW / 2 + root.whole * (root.sideWidth - root.sideL), root.midW / 2 - root.whole * (root.sideWidth - root.sideR), root.pad + root.osdDrop * root.split,
                root.pad + root.osdDrop * root.split + root.h + (root.osdHeight - root.h) * root.split]
         // closed: snap
         snap: root.split === 0
@@ -710,9 +719,9 @@ PanelWindow {
     // left circle
     Item {
       id: leftCircle
-      x: root.padX + root.tuckX
+      x: root.padX + root.tuckX + root.sideWidth - root.sideL
       y: root.pad + root.tuckY
-      width: root.sideWidth * Math.pow(1 - root.tuck, 2)
+      width: root.sideL * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
       clip: true
 
@@ -724,7 +733,7 @@ PanelWindow {
         opacity: Math.pow(1 - root.tuck, 3) * (1 - root.lockFade)
         visible: opacity > 0
         // pinned on screen
-        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + (leftCircle.width - width) / 2 + root.growShift) - shape.x - leftCircle.x
+        x: Math.round(0.01 + shape.parent.width / 2 - root.span / 2 + root.tuckX + root.sideWidth - root.sideL + (leftCircle.width - width) / 2 + root.growShiftL) - shape.x - leftCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (leftCircle.height - height) / 2) - shape.y - leftCircle.y
 
         Workspaces {
@@ -782,9 +791,9 @@ PanelWindow {
     // right piece
     Item {
       id: rightCircle
-      x: shape.width - root.padX - width - root.tuckX
+      x: shape.width - root.padX - width - root.tuckX - root.sideWidth + root.sideR
       y: root.pad + root.tuckY
-      width: root.sideWidth * Math.pow(1 - root.tuck, 2)
+      width: root.sideR * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
       clip: true
 
@@ -797,7 +806,7 @@ PanelWindow {
         opacity: Math.pow(1 - root.tuck, 3) * (1 - root.lockFade)
         visible: opacity > 0
         // pinned on screen
-        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - (rightCircle.width + width) / 2 - root.growShift) - shape.x - rightCircle.x
+        x: Math.round(0.01 + shape.parent.width / 2 + root.span / 2 - root.tuckX - root.sideWidth + root.sideR - (rightCircle.width + width) / 2 - root.growShiftR) - shape.x - rightCircle.x
         y: Math.round(0.01 + root.top + root.tuckY + (rightCircle.height - height) / 2) - shape.y - rightCircle.y
       }
 

@@ -97,6 +97,8 @@ Singleton {
     id: saved
     reloadableId: "control"
     property bool autoProfile: false
+    property int nightTemp: 4000
+    property bool nightAuto: false
   }
   // battery health
   readonly property var battery: (UPower.devices?.values ?? []).find(d => d?.isLaptopBattery) ?? null
@@ -104,13 +106,53 @@ Singleton {
 
   // awake: Bar's IdleInhibitor follows this
   property bool awake: false
+  // minutes it was set for, -1 = until turned off
+  property int awakeFor: -1
+  property real awakeEnd: 0
+  onAwakeChanged: if (!awake) awakeFor = -1
+  function setAwake(min) {
+    awakeFor = min;
+    awakeEnd = min > 0 ? Date.now() + min * 60000 : 0;
+    awake = true;
+  }
+  // checks the clock, so a suspend can't stretch it
+  Timer {
+    running: root.awake && root.awakeFor > 0
+    interval: 10000
+    repeat: true
+    onTriggered: if (Date.now() >= root.awakeEnd) root.awake = false
+  }
 
-  // night light
-  readonly property bool night: nightProc.running
-  function toggleNight() { nightProc.running = !nightProc.running; }
+  // night light: a temperature, always on or on a schedule
+  readonly property bool night: nightProc.running || nightRestart
+  property bool nightRestart: false
+  readonly property int nightTemp: saved.nightTemp
+  readonly property bool nightAuto: saved.nightAuto
+  readonly property string nightFrom: "20:00"
+  readonly property string nightTo: "07:00"
+  function toggleNight() {
+    nightRestart = false;
+    nightProc.running = !nightProc.running;
+  }
+  function setNight(temp, auto) {
+    saved.nightTemp = temp;
+    saved.nightAuto = auto;
+    // running: starts again with the new settings once the old one has exited
+    if (nightProc.running) {
+      nightRestart = true;
+      nightProc.running = false;
+    } else {
+      nightProc.running = true;
+    }
+  }
   Process {
     id: nightProc
-    command: ["wlsunset", "-T", "4001", "-t", "4000"]
+    onExited: if (root.nightRestart) {
+      root.nightRestart = false;
+      running = true;
+    }
+    command: root.nightAuto ? ["wlsunset", "-t", String(root.nightTemp), "-T", "6500", "-S", root.nightTo, "-s", root.nightFrom]
+                            : ["wlsunset", "-T", String(root.nightTemp + 1), "-t", String(root.nightTemp)]
   }
 
   // screenshot, after the island closes

@@ -11,7 +11,7 @@ Item {
   property string kind
   readonly property int pad: 18
 
-  readonly property string title: ({ wifi: "Wi-Fi", bluetooth: "Bluetooth", output: "Sound output", input: "Microphone", power: "Power" })[kind] ?? ""
+  readonly property string title: ({ wifi: "Wi-Fi", bluetooth: "Bluetooth", output: "Sound output", input: "Microphone", power: "Power", focus: "Focus", awake: "Awake", night: "Night light" })[kind] ?? ""
 
   // shown kind, stable order
   readonly property var items: {
@@ -25,6 +25,12 @@ Item {
         .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name));
     if (kind === "power")
       return Control.profiles.map(p => ({ profile: p })).concat(Osd.hasBattery ? [{ auto: true }] : []);
+    if (kind === "focus")
+      return [{ pick: "hour", name: "For 1 hour" }, { pick: "tomorrow", name: "Until tomorrow", sub: "07:00" }, { pick: "off", name: "Until I turn it off" }];
+    if (kind === "awake")
+      return [{ min: 30, name: "For 30 minutes" }, { min: 60, name: "For 1 hour" }, { min: 120, name: "For 2 hours" }, { min: -1, name: "Until I turn it off" }];
+    if (kind === "night")
+      return [{ temp: 4500, name: "Light" }, { temp: 4000, name: "Warm" }, { temp: 3500, name: "Warmer" }, { temp: 3000, name: "Warmest" }, { auto: true, name: "On a schedule" }];
     if (kind === "output" || kind === "input")
       return (Pipewire.nodes?.values ?? [])
         .filter(n => n?.audio && !n.isStream && n.isSink === (kind === "output"));
@@ -70,9 +76,9 @@ Item {
     text: root.title
     font.pixelSize: Theme.fontTitle
   }
-  // count
+  // count, device lists only
   Row {
-    visible: root.kind !== "power"
+    visible: ["wifi", "bluetooth", "output", "input"].includes(root.kind)
     anchors.right: parent.right
     anchors.rightMargin: root.pad
     anchors.verticalCenter: head.verticalCenter
@@ -173,6 +179,9 @@ Item {
       required property var modelData
       readonly property var it: modelData
       readonly property bool active: !!(it && (root.kind === "power" ? (it.auto ? Control.autoProfile : PowerProfiles.profile === it.profile)
+                                   : root.kind === "focus" ? Notifs.focusMode && Notifs.focusPick === it.pick
+                                   : root.kind === "awake" ? Control.awake && Control.awakeFor === it.min
+                                   : root.kind === "night" ? Control.night && (it.auto ? Control.nightAuto : Control.nightTemp === it.temp)
                                    : root.kind === "wifi" || root.kind === "bluetooth" ? it.connected
                                    : it === (root.kind === "output" ? Pipewire.defaultAudioSink : Pipewire.defaultAudioSource)))
       readonly property bool busy: !!(it && (root.kind === "wifi" ? it.stateChanging
@@ -201,6 +210,15 @@ Item {
           return;
         if (root.kind === "power") {
           it.auto ? Control.setAuto(!Control.autoProfile) : Control.setProfile(it.profile);
+        } else if (root.kind === "focus") {
+          row.active ? Notifs.toggleFocus() : Notifs.setFocus(it.pick);
+        } else if (root.kind === "awake") {
+          row.active ? (Control.awake = false) : Control.setAwake(it.min);
+        } else if (root.kind === "night") {
+          if (it.auto)
+            row.active ? Control.setNight(Control.nightTemp, false) : Control.setNight(Control.nightTemp, true);
+          else
+            row.active && !Control.nightAuto ? Control.toggleNight() : Control.setNight(it.temp, Control.nightAuto);
         } else if (root.kind === "wifi") {
           if (it.connected)
             return;
@@ -262,8 +280,8 @@ Item {
           visible: root.kind !== "wifi" && !(root.kind === "power" && row.it?.auto)
           anchors.centerIn: parent
           level: row.it?.profile ?? 1
-          name: root.kind === "power" ? "gauge" : root.kind === "bluetooth" ? "bluetooth" : root.kind === "output" ? "speaker" : "mic"
-          on: root.kind === "bluetooth"
+          name: root.kind === "power" ? "gauge" : root.kind === "focus" ? "moon" : root.kind === "awake" ? "cup" : root.kind === "night" ? (row.it?.auto ? "timer" : "sunset") : root.kind === "bluetooth" ? "bluetooth" : root.kind === "output" ? "speaker" : "mic"
+          on: root.kind === "bluetooth" || (row.active && (root.kind === "awake" || root.kind === "focus" || root.kind === "night"))
           color: row.active ? Theme.accent : Theme.occupied
         }
       }
@@ -277,7 +295,8 @@ Item {
         spacing: 2
         Label {
           width: parent.width
-          text: root.kind === "power" ? (row.it?.auto ? "Automatic by battery" : Control.profileNames[row.it?.profile] ?? "")
+          text: root.kind === "focus" || root.kind === "awake" || root.kind === "night" ? row.it?.name ?? ""
+              : root.kind === "power" ? (row.it?.auto ? "Automatic by battery" : Control.profileNames[row.it?.profile] ?? "")
               : root.kind === "wifi" || root.kind === "bluetooth" ? row.it?.name ?? "" : Control.nodeName(row.it)
         }
         Label {
@@ -290,6 +309,12 @@ Item {
             const it = row.it;
             if (!it)
               return "";
+            if (root.kind === "focus")
+              return row.active && Notifs.focusEnd > 0 ? "Until " + Qt.formatTime(new Date(Notifs.focusEnd), "hh:mm") : it.sub ?? "";
+            if (root.kind === "awake")
+              return row.active && Control.awakeFor > 0 ? "Until " + Qt.formatTime(new Date(Control.awakeEnd), "hh:mm") : "";
+            if (root.kind === "night")
+              return it.auto ? Control.nightFrom + " – " + Control.nightTo + (row.active ? " · " + Control.nightTemp + " K" : "") : it.temp + " K";
             if (root.kind === "power")
               return it.auto ? (Control.autoProfile ? "Saver unplugged, Balanced plugged" : "Off") : row.active ? "In use" : "";
             if (row.busy)

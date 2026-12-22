@@ -66,6 +66,33 @@ Singleton {
     id: saved
     reloadableId: "notifs"
     property bool focus: false
+    // ms, 0 = until turned off
+    property real focusEnd: 0
+    property string focusPick: ""
+  }
+  readonly property real focusEnd: saved.focusEnd
+  readonly property string focusPick: saved.focusPick
+  // pick: "hour", "tomorrow" (07:00), "off" (until turned off)
+  function setFocus(pick) {
+    const d = new Date();
+    if (pick === "tomorrow") {
+      d.setDate(d.getDate() + (d.getHours() >= 7 ? 1 : 0));
+      d.setHours(7, 0, 0, 0);
+    }
+    saved.focusEnd = pick === "hour" ? Date.now() + 3600000 : pick === "tomorrow" ? d.getTime() : 0;
+    saved.focusPick = pick;
+    saved.focus = true;
+  }
+  // checks the clock, so a suspend can't stretch it
+  Timer {
+    running: root.focusMode && root.focusEnd > 0
+    interval: 10000
+    repeat: true
+    triggeredOnStart: true
+    onTriggered: if (Date.now() >= root.focusEnd) {
+      saved.focusEnd = 0;
+      saved.focus = false;
+    }
   }
 
   // held by a mode
@@ -232,7 +259,11 @@ Singleton {
     }
   }
 
-  function toggleFocus() { saved.focus = !saved.focus; }
+  function toggleFocus() {
+    saved.focusEnd = 0;
+    saved.focusPick = "off";
+    saved.focus = !saved.focus;
+  }
 
   IpcHandler {
     target: "notifications"

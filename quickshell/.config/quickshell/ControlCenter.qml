@@ -428,6 +428,7 @@ Item {
         icon: "moon"
         title: "Focus"
         on: Notifs.focusMode
+        panel: "focus"
         onClicked: Notifs.toggleFocus()
       }
       SmallTile {
@@ -435,13 +436,15 @@ Item {
         icon: "cup"
         title: "Awake"
         on: Control.awake
-        onClicked: Control.awake = !Control.awake
+        panel: "awake"
+        onClicked: Control.awake ? (Control.awake = false) : Control.setAwake(-1)
       }
       SmallTile {
         width: parent.w
         icon: "sunset"
         title: "Night"
         on: Control.night
+        panel: "night"
         onClicked: Control.toggleNight()
       }
       SmallTile {
