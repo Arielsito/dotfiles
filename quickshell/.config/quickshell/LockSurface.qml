@@ -159,34 +159,32 @@ Item {
     // a wrong password's dots linger through the shake
     property int ghost: 0
     readonly property int count: Lock.buffer.length || ghost
-    readonly property real rest: size + 24
-    readonly property real goal: count ? Math.min(size + count * 20, root.width - 2 * Theme.barMargin) : rest
     // bigger than the bar, it grows into this
     readonly property real size: Theme.barHeight + 10
-    property real w: rest
-    // between the bar's width and the prompt's
-    readonly property real shown: Lock.barWidth + (w - Lock.barWidth) * root.late
-    property real vel: 0
-    property real shake: 0
+    readonly property real goal: count ? Math.min(size + count * 20, root.width - 2 * Theme.barMargin) : size + 24
     property real shakeGoal: 0
-    property real shakeVel: 0
+    // the bar's spring: both edges and the shake
+    EdgeSpring {
+      id: spring
+      goal: [-pill.goal / 2, pill.goal / 2, pill.shakeGoal]
+    }
+    // between the bar's edges and the prompt's
+    readonly property real edgeL: -Lock.barWidth / 2 + (spring.edge[0] + Lock.barWidth / 2) * root.late
+    readonly property real edgeR: Lock.barWidth / 2 + (spring.edge[1] - Lock.barWidth / 2) * root.late
+    readonly property real mid: Math.round(root.width / 2) + spring.edge[2]
     visible: root.here
     // overlaps the bar a little before it shrinks, so the two windows never show a gap
     opacity: root.t >= 0.3 ? 1 : 0
-    x: Math.round((root.width - shown) / 2 + shake)
-    y: Theme.attached ? 0 : Theme.barMargin
-    width: Math.round(shown)
-    height: Theme.barHeight + (size - Theme.barHeight) * root.late
+    // whole pixels, both edges rounded together
+    x: Math.round(mid + edgeL)
+    width: Math.round(mid + edgeR) - x
+    // drops like the island does when it opens
+    y: Math.round((Theme.attached ? 0 : Theme.barMargin) + Theme.osdDrop * root.late)
+    height: Math.round(Theme.barHeight + (size - Theme.barHeight) * root.late)
     radius: height / 2
     color: Theme.barBg
-    // the bar's shadow, so the handoff matches
     layer.enabled: true
-    layer.effect: MultiEffect {
-      shadowEnabled: true
-      shadowColor: Theme.shadow
-      shadowBlur: 0.8
-      shadowVerticalOffset: 2
-    }
+    layer.effect: IslandShadow {}
 
     Glyph {
       anchors.centerIn: parent
@@ -200,24 +198,25 @@ Item {
 
     // keeps shrinking dots inside
     Item {
+      id: well
       anchors.fill: parent
       anchors.margins: 4
       clip: true
       Row {
         id: dots
-        anchors.centerIn: parent
+        x: Math.round((well.width - width) / 2)
+        anchors.verticalCenter: parent.verticalCenter
         opacity: Lock.checking ? 0.45 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-        // fixed dots; each opens its slot smoothly and pushes the others
+        // the slots come from the pill's width, so dots and edges ride one spring
         Repeater {
           model: root.main ? 128 : 0
           Item {
             required property int index
             readonly property bool on: index < pill.count
+            width: Math.max(0, Math.min(20, pill.width - pill.size - 20 * index))
             visible: width > 0.01
-            width: on ? 20 : 0
             height: 10
-            Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
             Rectangle {
               anchors.centerIn: parent
               width: 10; height: 10; radius: 5
@@ -226,23 +225,6 @@ Item {
               Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
             }
           }
-        }
-      }
-    }
-
-    // width and shake share the island's spring
-    FrameAnimation {
-      running: root.main && (Math.abs(pill.w - pill.goal) > 0.3 || Math.abs(pill.vel) > 1 || step.running
-               || Math.abs(pill.shake - pill.shakeGoal) > 0.1 || Math.abs(pill.shakeVel) > 1)
-      onTriggered: {
-        const dt = Math.min(frameTime, 1 / 30);
-        const k = Theme.stiffness, c = 2 * Theme.damping * Math.sqrt(k);
-        for (let n = 0; n < 4; n++) {
-          pill.vel += (k * (pill.goal - pill.w) - c * pill.vel) * dt / 4;
-          pill.w += pill.vel * dt / 4;
-
-          pill.shakeVel += (k * (pill.shakeGoal - pill.shake) - c * pill.shakeVel) * dt / 4;
-          pill.shake += pill.shakeVel * dt / 4;
         }
       }
     }
