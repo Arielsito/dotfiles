@@ -23,6 +23,8 @@ Singleton {
   property bool opening: false
   property int held: 0
   property real show: 1
+  // the clock's own curve: quick off the bar, stretching into the center like a weighted spring
+  property real fly: 1
   signal failed(int dots)
   // a check only counts for the lock it started in
   property int seq: 0
@@ -33,6 +35,8 @@ Singleton {
     if (pam.active)
       pam.abort();
     up.stop();
+    flyIn.stop();
+    flyOut.stop();
     open.stop();
     opening = false;
     held = 0;
@@ -42,16 +46,19 @@ Singleton {
       settle.stop();
       curtain = false;
       show = 1;
+      fly = 1;
     } else if (instant) {
       settle.stop();
       down.stop();
       curtain = false;
       show = 1;
+      fly = 1;
       locked = true;
     } else if (!down.running && !settle.running) {
       // the curtain grows over the session, then the real lock takes over
       if (!curtain)
         show = 0;
+        fly = 0;
       curtain = true;
       settle.restart();
     }
@@ -94,6 +101,7 @@ Singleton {
     onTriggered: {
       root.locked = false;
       up.restart();
+      flyOut.restart();
     }
   }
   NumberAnimation {
@@ -109,13 +117,36 @@ Singleton {
       root.opening = false;
       root.held = 0;
       root.show = 1;
+      root.fly = 1;
     }
   }
   // the curtain is on screen, matching the bar, before anything moves
   Timer {
     id: settle
     interval: 60
-    onTriggered: down.restart()
+    onTriggered: {
+      down.restart();
+      flyIn.restart();
+    }
+  }
+  NumberAnimation {
+    id: flyIn
+    target: root
+    property: "fly"
+    to: 1
+    duration: Theme.lockMorph
+    easing.type: Easing.OutBack
+    easing.overshoot: 1.2
+  }
+  NumberAnimation {
+    id: flyOut
+    target: root
+    property: "fly"
+    from: 1
+    to: 0
+    duration: Theme.lockMorph
+    easing.type: Easing.InBack
+    easing.overshoot: 1.2
   }
   NumberAnimation {
     id: down

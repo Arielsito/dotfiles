@@ -9,6 +9,8 @@ Item {
   property bool curtain: false
   // 0 = only the bar clock, 1 = the whole lock
   property real t: 1
+  // the clock follows its own curve
+  readonly property real ft: curtain ? Lock.fly : 1
   // after the bar has emptied
   readonly property real late: Math.max(0, (t - 0.35) / 0.65)
   // the field only on the focused screen
@@ -107,12 +109,12 @@ Item {
       width: big.width
       height: big.height
       x: Math.round((root.width - width) / 2)
-      y: (1 - root.t) * ((Theme.attached ? 0 : Theme.barMargin) + Theme.barHeight / 2 - height / 2) + root.t * (col.y + slot.y)
-      scale: s0 + (1 - s0) * root.t
+      y: (1 - root.ft) * ((Theme.attached ? 0 : Theme.barMargin) + Theme.barHeight / 2 - height / 2) + root.ft * (col.y + slot.y)
+      scale: s0 + (1 - s0) * root.ft
       Text {
         id: big
         anchors.centerIn: parent
-        opacity: Math.min(1, root.t * 1.6)
+        opacity: Math.min(1, root.ft * 1.6)
         text: Qt.formatDateTime(clock.date, "hh:mm")
         color: Qt.alpha(Theme.fg, 0.94)
         font.family: Theme.lockFont
@@ -123,7 +125,7 @@ Item {
       Text {
         id: bar
         anchors.centerIn: parent
-        opacity: Math.max(0, 1 - root.t * 1.6)
+        opacity: Math.max(0, 1 - root.ft * 1.6)
         text: big.text
         color: Theme.fg
         font.family: Theme.font
