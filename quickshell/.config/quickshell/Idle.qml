@@ -63,7 +63,8 @@ Scope {
       onRead: line => {
         if (line.includes("boolean true")) {
           root.sleeping = true;
-          Lock.lock();
+          // going to sleep: no animation, locked at once
+          Lock.lock(true);
           root.release();
         } else if (line.includes("boolean false")) {
           root.sleeping = false;

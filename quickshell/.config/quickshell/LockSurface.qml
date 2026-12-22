@@ -22,7 +22,8 @@ Item {
     id: wall
     anchors.fill: parent
     source: Themes.current ? "file://" + Themes.current : ""
-    sourceSize.width: 960
+    // blurred anyway
+    sourceSize.width: 480
     fillMode: Image.PreserveAspectCrop
     asynchronous: false
     visible: false
@@ -116,6 +117,8 @@ Item {
         color: Qt.alpha(Theme.fg, 0.94)
         font.family: Theme.lockFont
         font.pixelSize: Math.round(root.height * 0.24)
+        // exact curves; the default glyph cache shows corners this big
+        renderType: Text.CurveRendering
       }
       Text {
         id: bar
@@ -127,6 +130,7 @@ Item {
         font.features: { "tnum": 1 }
         // drawn big and scaled down, so it stays sharp
         font.pixelSize: Math.max(1, Math.round(Theme.fontSize / fly.s0))
+        renderType: Text.CurveRendering
         font.weight: Font.DemiBold
       }
     }
@@ -135,6 +139,7 @@ Item {
   MultiEffect {
     z: 3
     anchors.fill: parent
+    visible: root.late > 0
     source: bgBlur
     autoPaddingEnabled: false
     brightness: 0.45
@@ -223,7 +228,7 @@ Item {
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         // the slots come from the pill's width, so dots and edges ride one spring
         Repeater {
-          model: root.here ? 128 : 0
+          model: root.here ? (root.curtain ? Lock.held : 128) : 0
           Item {
             required property int index
             // unlocking: the dots shrink away while the prompt heads for the bar

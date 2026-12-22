@@ -28,7 +28,7 @@ Singleton {
   property int seq: 0
   property int authSeq: -1
 
-  function lock() {
+  function lock(instant) {
     seq++;
     if (pam.active)
       pam.abort();
@@ -42,6 +42,12 @@ Singleton {
       settle.stop();
       curtain = false;
       show = 1;
+    } else if (instant) {
+      settle.stop();
+      down.stop();
+      curtain = false;
+      show = 1;
+      locked = true;
     } else if (!down.running && !settle.running) {
       // the curtain grows over the session, then the real lock takes over
       if (!curtain)
@@ -153,8 +159,9 @@ Singleton {
       // no keys reach the session while the lock comes in
       WlrLayershell.keyboardFocus: settle.running || down.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       color: "transparent"
-      // clicks reach the session while it slides
-      mask: Region {}
+      // clicks reach the session only on the way out
+      mask: root.opening ? none : null
+      Region { id: none }
       LockSurface {
         width: parent.width
         height: parent.height
