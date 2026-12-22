@@ -5,6 +5,8 @@ ListView {
   id: list
   required property int rowH
   required property color accent
+  // the panel it sits in: rows round concentric with it
+  required property real outerRadius
   // a real mouse move over a row
   signal hovered(int index)
 
@@ -63,7 +65,7 @@ ListView {
     y: (list.currentItem?.y ?? 0) + list.dy
     width: list.width
     height: (list.currentItem?.height ?? list.rowH) + list.dh
-    radius: 10
+    radius: Math.max(0, list.outerRadius - list.x)
     color: Theme.hover
     Rectangle {
       x: 3

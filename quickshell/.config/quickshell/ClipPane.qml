@@ -6,6 +6,7 @@ Item {
   id: root
   property int rowH: 58
   property real maxH: 406
+  property real outerRadius: 0
   readonly property real contentHeight: entries.contentHeight
   readonly property color tint: Launcher.modes.clip.color
   function codeLike(s) { const t = s.trim(); return /\n|[{};<>$|=`\\]|^\s*(sudo|git|cd|ls|cat|npm|pnpm|yay|pacman|ssh|cp|mv|rm|qs|niri)\b/.test(t); }
@@ -60,6 +61,7 @@ Item {
     height: Math.min(contentHeight, root.maxH)
     rowH: root.rowH
     accent: root.tint
+    outerRadius: root.outerRadius
     model: Launcher.mode === "clip" ? Launcher.results : []
     currentIndex: Launcher.selected
     // hover selects and closes the open row, it never opens one

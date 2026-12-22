@@ -257,6 +257,7 @@ PanelWindow {
         anchors.margins: 8
         rowH: win.rowHeight
         accent: win.mode.color
+        outerRadius: list.radius
         currentIndex: Launcher.selected
         onHovered: index => Launcher.selected = index
 
@@ -344,6 +345,7 @@ PanelWindow {
         anchors.fill: parent
         rowH: win.rowHeight
         maxH: win.maxRows * win.rowHeight
+        outerRadius: list.radius
         opacity: win.clipping ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         visible: opacity > 0
