@@ -76,11 +76,46 @@ Item {
     text: root.title
     font.pixelSize: Theme.fontTitle
   }
+  // radio switch
+  Rectangle {
+    id: radio
+    readonly property bool shown: root.kind === "wifi" || root.kind === "bluetooth"
+    readonly property bool on: root.kind === "wifi" ? Control.wifiOn : Control.btOn
+    visible: shown
+    anchors.right: parent.right
+    anchors.rightMargin: root.pad
+    anchors.verticalCenter: head.verticalCenter
+    width: 38
+    height: 22
+    radius: height / 2
+    color: on ? Theme.accent : Qt.alpha(Theme.fg, radioArea.containsMouse ? 0.16 : 0.1)
+    Behavior on color { ColorAnimation { duration: Theme.fast } }
+    Rectangle {
+      x: radio.on ? radio.width - width - 3 : 3
+      anchors.verticalCenter: parent.verticalCenter
+      width: 16
+      height: 16
+      radius: 8
+      color: radio.on ? Theme.barBg : Theme.fg
+      Behavior on x { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2 } }
+      Behavior on color { ColorAnimation { duration: Theme.fast } }
+    }
+    MouseArea {
+      id: radioArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: root.kind === "wifi" ? Control.toggleWifi() : Control.toggleBt()
+    }
+  }
   // count, device lists only
   Row {
     visible: ["wifi", "bluetooth", "output", "input"].includes(root.kind)
-    anchors.right: parent.right
-    anchors.rightMargin: root.pad
+    anchors.right: radio.shown ? radio.left : parent.right
+    anchors.rightMargin: radio.shown ? 10 : root.pad
+    // radio off: nothing to count
+    opacity: radio.shown && !radio.on ? 0 : 1
+    Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
     anchors.verticalCenter: head.verticalCenter
     spacing: 4
     Counter {

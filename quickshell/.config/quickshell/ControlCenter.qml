@@ -5,7 +5,7 @@ Item {
   id: root
   readonly property int pad: 22
   readonly property int gap: 12
-  implicitWidth: 460
+  implicitWidth: 520
   implicitHeight: col.implicitHeight + 2 * pad
   // bar draws the battery
   property bool showBattery: true
@@ -95,7 +95,8 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       name: "chevron"
       color: big.on ? Theme.barBg : Theme.muted
-      opacity: bText.containsMouse || big.open ? 1 : 0
+      // always there, so it reads as expandable
+      opacity: bText.containsMouse || big.open ? 1 : 0.5
       Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     }
 
@@ -163,7 +164,7 @@ Item {
       }
       Label {
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, small.width - 62)
+        width: Math.min(implicitWidth, small.width - 62 - (small.panel ? 22 : 0))
         text: small.title
         font.pixelSize: Theme.fontMedium
         font.features: { "tnum": 1 }
@@ -177,6 +178,27 @@ Item {
       acceptedButtons: Qt.LeftButton | Qt.RightButton
       cursorShape: Qt.PointingHandCursor
       onClicked: e => e.button === Qt.RightButton ? (small.panel && Control.openPanel(small.panel)) : small.clicked()
+    }
+    // panel: the chevron opens it
+    MouseArea {
+      id: sMore
+      visible: small.panel !== ""
+      anchors.right: parent.right
+      width: 34
+      height: parent.height
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: Control.openPanel(small.panel)
+    }
+    Glyph {
+      visible: small.panel !== ""
+      anchors.right: parent.right
+      anchors.rightMargin: 12
+      anchors.verticalCenter: parent.verticalCenter
+      name: "chevron"
+      color: Theme.muted
+      opacity: sMore.containsMouse || Control.panel === small.panel ? 1 : 0.5
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     }
   }
 
