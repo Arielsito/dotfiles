@@ -219,7 +219,13 @@ PanelWindow {
   // lock: the bar empties first, then the lock's copy of it shrinks to the prompt
   readonly property real lockFade: Lock.locked ? 1 : Lock.curtain ? Math.min(1, Lock.show / 0.3) : 0
   // lock: the prompt grows from this
-  Binding { target: Lock; property: "barWidth"; value: root.span; when: !root.opened && !Lock.curtain && !Lock.locked }
+  Binding {
+    target: Lock
+    property: "barWidth"
+    value: root.span
+    restoreMode: Binding.RestoreNone
+    when: (!Niri.focusedOutput || Niri.focusedOutput === screen.name) && !root.opened && !Lock.curtain && !Lock.locked
+  }
   readonly property real midW: (midWidth + 2 * overlap) * (1 - whole) + wholeSpan * whole
   readonly property real goo: gooK * Math.sin(Math.PI * split)
   // hover grows it both ways
@@ -449,7 +455,7 @@ PanelWindow {
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(root.top + root.h / 2 - height / 2) - shape.y - mid.y
         // lock: the lock's copy flies in its place
-        opacity: Lock.curtain || Lock.locked ? 0 : root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
+        opacity: Lock.locked || (Lock.curtain && Lock.show > 0) ? 0 : root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split)
         // rec
         text: Qt.formatDateTime(clock.date, "hh:mm")
         leftPadding: Control.recording ? 14 : 0

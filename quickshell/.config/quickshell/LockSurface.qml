@@ -28,9 +28,11 @@ Item {
     visible: false
   }
   MultiEffect {
+    id: bgBlur
     anchors.fill: parent
     opacity: root.late
     source: wall
+    autoPaddingEnabled: false
     blurEnabled: true
     blur: 1
     blurMax: 64
@@ -129,14 +131,13 @@ Item {
       }
     }
   }
+  // reuses the cached background blur
   MultiEffect {
-    z: 1
+    z: 3
     anchors.fill: parent
-    source: wall
-    blurEnabled: true
-    blur: 1
-    blurMax: 64
-    brightness: 0.25
+    source: bgBlur
+    autoPaddingEnabled: false
+    brightness: 0.45
     maskEnabled: true
     maskSource: clockLayer
     maskThresholdMin: 0.5
@@ -144,9 +145,10 @@ Item {
     opacity: root.late
   }
   MultiEffect {
-    z: 1
+    z: 3
     anchors.fill: parent
     source: clockLayer
+    autoPaddingEnabled: false
     opacity: 0.55 + 0.45 * (1 - root.late)
   }
 
@@ -191,32 +193,38 @@ Item {
       name: "lock"
       color: Theme.fg
       opacity: pill.count || Lock.opening ? 0 : root.late
-      scale: pill.count || Lock.opening ? 0.6 : 1
-      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      scale: pill.count || Lock.opening ? 0.6 : 0.6 + 0.4 * root.late
+      Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     }
 
-    Row {
-      id: dots
-      anchors.centerIn: parent
-      opacity: Lock.checking ? 0.45 : 1
-      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-      // fixed dots; each opens its slot smoothly and pushes the others
-      Repeater {
-        model: root.main ? 128 : 0
-        Item {
-          required property int index
-          readonly property bool on: index < pill.count
-          visible: width > 0.01
-          width: on ? 20 : 0
-          height: 10
-          Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-          Rectangle {
-            anchors.centerIn: parent
-            width: 10; height: 10; radius: 5
-            color: Theme.fg
-            scale: parent.on ? 1 : 0
-            Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
+    // keeps shrinking dots inside
+    Item {
+      anchors.fill: parent
+      anchors.margins: 4
+      clip: true
+      Row {
+        id: dots
+        anchors.centerIn: parent
+        opacity: Lock.checking ? 0.45 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        // fixed dots; each opens its slot smoothly and pushes the others
+        Repeater {
+          model: root.main ? 128 : 0
+          Item {
+            required property int index
+            readonly property bool on: index < pill.count
+            visible: width > 0.01
+            width: on ? 20 : 0
+            height: 10
+            Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+            Rectangle {
+              anchors.centerIn: parent
+              width: 10; height: 10; radius: 5
+              color: Theme.fg
+              scale: parent.on ? 1 : 0
+              Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack } }
+            }
           }
         }
       }

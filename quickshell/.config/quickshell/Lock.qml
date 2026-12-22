@@ -33,18 +33,19 @@ Singleton {
       pam.abort();
     up.stop();
     open.stop();
+    settle.stop();
     opening = false;
     buffer = "";
     Shell.close(Shell.mode, true);
     if (locked) {
       curtain = false;
       show = 1;
-    } else if (!down.running) {
+    } else if (!down.running && !settle.running) {
       // the curtain grows over the session, then the real lock takes over
       if (!curtain)
         show = 0;
       curtain = true;
-      down.restart();
+      settle.restart();
     }
   }
   function submit() {
@@ -96,6 +97,12 @@ Singleton {
       root.show = 1;
     }
   }
+  // the curtain is on screen, matching the bar, before anything moves
+  Timer {
+    id: settle
+    interval: 60
+    onTriggered: down.restart()
+  }
   NumberAnimation {
     id: down
     target: root
@@ -136,7 +143,7 @@ Singleton {
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "quickshell-unlock"
       // no keys reach the session while the lock comes in
-      WlrLayershell.keyboardFocus: down.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+      WlrLayershell.keyboardFocus: settle.running || down.running ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       color: "transparent"
       // clicks reach the session while it slides
       mask: Region {}
