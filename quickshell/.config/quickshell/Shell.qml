@@ -45,5 +45,9 @@ Singleton {
       if (!handover.running && !(root.mode === "capture" && Capture.option === "window"))
         root.mode = "none";
     }
+    function onInterrupted() {
+      if (!handover.running && root.mode === "capture")
+        root.mode = "none";
+    }
   }
 }
