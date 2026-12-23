@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// screenshots and recording from the island
+// capture
 Singleton {
   id: root
 
@@ -16,11 +16,11 @@ Singleton {
   property string audio: "none"
   readonly property var options: kind === "shot" ? ["area", "screen", "window"] : ["area", "screen"]
 
-  // the frozen screen
+  // frozen photo
   property string output: ""
   property string frozen: ""
   property int stamp: 0
-  // photo pixels per logical pixel
+  // photo px per logical px
   property real scale: 1
   readonly property string tmp: Quickshell.env("XDG_RUNTIME_DIR") + "/qs-cap-"
 
@@ -35,14 +35,13 @@ Singleton {
     else
       freeze(Niri.focusedOutput || Quickshell.screens[0]?.name || "");
   }
-  // opened from somewhere else (the control center)
+  // opened from the control center
   property string from: ""
   function openFrom(k, f) {
     kind = k;
     if (!options.includes(option))
       option = "area";
     from = f ?? "";
-    // that panel closes before the photo, so it's not in it
     Shell.close(Shell.mode, true);
     settle.restart();
   }
@@ -57,15 +56,33 @@ Singleton {
     }
   }
 
-  // the screen is photographed first, with the pill as it is
+  // freeze
   function freeze(out) {
     if (!out || grab.running || busy)
       return;
     output = out;
     area = Qt.rect(0, 0, 0, 0);
-    // uncompressed: ~30 ms instead of ~500
+    // ppm: ~30 ms, png ~500
     grab.command = ["sh", "-c", 'umask 077; grim -t ppm -o "$1" "$2.$$" && mv -f "$2.$$" "$2"', "_", out, tmp + out + ".ppm"];
     grab.running = true;
+    windowName = "";
+    focusedWin.running = true;
+  }
+  // window title
+  property string windowName: ""
+  Process {
+    id: focusedWin
+    command: ["niri", "msg", "-j", "focused-window"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        try {
+          const w = JSON.parse(text);
+          root.windowName = w?.title || w?.app_id || "Focused window";
+        } catch (e) {
+          root.windowName = "Focused window";
+        }
+      }
+    }
   }
   Process {
     id: grab
@@ -79,12 +96,10 @@ Singleton {
       root.frozen = root.tmp + root.output + ".ppm";
     }
   }
-  // the freeze calls this once the photo covers the screen
   function covered() {
     Shell.toggle("capture", output, from);
     from = "";
   }
-  // keep: the saver takes the file
   function thaw(keep) {
     if (!frozen)
       return;
@@ -94,7 +109,6 @@ Singleton {
   }
   onOpenChanged: if (!open && !busy) thaw()
 
-  // move between options and modes
   function move(d) {
     const i = options.indexOf(option);
     option = options[Math.max(0, Math.min(options.length - 1, i + d))];
@@ -108,7 +122,7 @@ Singleton {
     audio = audio === "none" ? "system" : audio === "system" ? "mic" : "none";
   }
 
-  // the selected area, in the frozen screen's coordinates
+  // area
   property rect area: Qt.rect(0, 0, 0, 0)
   readonly property bool hasArea: area.width > 2 && area.height > 2
   property bool dragging: false
@@ -119,7 +133,7 @@ Singleton {
   onKindChanged: remember()
   onAudioChanged: remember()
 
-  // the last choice, kept across restarts
+  // last choice
   property bool loaded: false
   function remember() {
     if (loaded)
@@ -141,7 +155,7 @@ Singleton {
     onLoadFailed: root.loaded = true
   }
 
-  // capture: busy keeps the photo while it's saved
+  // capture
   property bool busy: false
   property bool edit: false
   function capture(withEdit) {
@@ -152,7 +166,6 @@ Singleton {
     if (kind === "shot" && option !== "window") {
       store(option === "area" ? Qt.rect(Math.round(area.x * scale), Math.round(area.y * scale), Math.round(area.width * scale), Math.round(area.height * scale)) : null);
     } else {
-      // window and recording: the island and the photo leave first
       Shell.close("capture", true);
       thaw();
       later.restart();
@@ -168,15 +181,15 @@ Singleton {
         win.running = true;
     }
   }
-  // record: the area in the layout's coordinates, or the whole screen
+  // record
   function record() {
     busy = false;
     const s = Quickshell.screens.find(q => q.name === output);
-    // h264 needs even sizes
+    // h264: even sizes
     const g = option === "area" && s ? Math.round(s.x + area.x) + "," + Math.round(s.y + area.y) + " " + Math.max(2, Math.round(area.width) & ~1) + "x" + Math.max(2, Math.round(area.height) & ~1) : "";
     Control.toggleRecord(output, g, audio);
   }
-  // window: niri takes it and saves it like ours; its new file is the one to show
+  // window: niri's screenshot
   Process {
     id: win
     command: ["sh", "-c", 'm="$2"; : > "$m"; niri msg action screenshot-window || exit 1; for i in $(seq 60); do f=$(find "$1" -maxdepth 1 -name "*.png" -newer "$m" | head -1); if [ -n "$f" ]; then rm -f "$m"; sleep 0.1; printf %s "$f"; exit 0; fi; sleep 0.05; done; rm -f "$m"; exit 1', "_", root.dir, root.tmp + "mark"]
@@ -188,14 +201,13 @@ Singleton {
     }
   }
 
-  // saved where niri saves its own (its screenshot-path), then copied
+  // save
   readonly property string dir: Quickshell.env("HOME") + "/Pictures/Screenshots"
   function target() {
     return dir + "/Screenshot from " + Qt.formatDateTime(new Date(), "yyyy-MM-dd hh-mm-ss") + ".png";
   }
   property string last: ""
-  // the island and the photo go now; ffmpeg cuts the png from the photo behind
-  // cut: in the photo's pixels, or null for the whole screen
+  // screen/area: ffmpeg cuts the png
   function store(cut) {
     const src = frozen;
     Shell.close("capture", true);
@@ -209,6 +221,32 @@ Singleton {
     id: saver
     onExited: code => root.saved(code === 0)
   }
+  // satty: fake fullscreen keeps toolbars floating
+  function editor(path) {
+    const s = Quickshell.screens.find(x => x.name === Niri.focusedOutput) ?? Quickshell.screens[0];
+    Quickshell.execDetached(["sh", "-c", editorScript, "_", path, String(Math.round(s.width * 0.78)), String(Math.round(s.height * 0.78))]);
+  }
+  readonly property string editorScript: `f="$1"; mw=$2; mh=$3
+set -- $(od -An -tu1 -j16 -N8 "$f")
+[ $# -eq 8 ] || exec satty --filename "$f"
+w=$(( $1 << 24 | $2 << 16 | $3 << 8 | $4 )); h=$(( $5 << 24 | $6 << 16 | $7 << 8 | $8 ))
+[ "$w" -gt 0 ] && [ "$h" -gt 0 ] || exec satty --filename "$f"
+W=$w; H=$h
+[ $W -gt $mw ] && { H=$((H * mw / W)); W=$mw; }
+[ $H -gt $mh ] && { W=$((W * mh / H)); H=$mh; }
+# toolbars min width
+[ $W -lt 1 ] && W=1; [ $H -lt 1 ] && H=1
+[ $W -lt 960 ] && { H=$((H * 960 / W)); W=960; [ $H -gt $mh ] && H=$mh; }
+[ $H -lt 1 ] && H=1
+satty --filename "$f" --resize "$W"x"$H" & p=$!
+for i in $(seq 150); do
+  id=$(niri msg windows | awk -v p=$p '/^Window ID/ { i = $3; sub(":", "", i) } $1 == "PID:" && $2 == p { print i }')
+  [ -n "$id" ] && break
+  kill -0 $p 2>/dev/null || exit 0
+  sleep 0.02
+done
+[ -n "$id" ] || exit 0
+niri msg action toggle-windowed-fullscreen --id $id`
   function saved(ok) {
     busy = false;
     if (open)
@@ -217,7 +255,7 @@ Singleton {
     if (!ok)
       Osd.notify("", "Screenshot failed", "", true, 3000);
     else if (edit)
-      Quickshell.execDetached(["satty", "--filename", last]);
+      editor(last);
     else
       Osd.notify("shot", "Screenshot", "saved and copied", false, 4000, last);
   }

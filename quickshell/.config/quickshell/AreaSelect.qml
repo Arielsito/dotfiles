@@ -1,19 +1,19 @@
 import QtQuick
 
-// area selector: dims the rest, accent border, round handles, size near the pointer
+// area selector
 Item {
   id: root
   property bool active: false
   readonly property rect r: Capture.area
   readonly property bool has: Capture.hasArea
-  // record: the rec red
+  // rec red
   readonly property color tint: Capture.kind === "rec" ? Theme.rec : Theme.accent
 
   opacity: active ? 1 : 0
   Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   visible: opacity > 0
 
-  // dim: everything outside the selection
+  // dim
   readonly property color shade: Qt.alpha("black", 0.45)
   Rectangle { color: root.shade; width: parent.width; height: root.has ? root.r.y : parent.height }
   Rectangle { visible: root.has; color: root.shade; y: root.r.y + root.r.height; width: parent.width; height: parent.height - y }
@@ -33,7 +33,7 @@ Item {
     Behavior on border.color { ColorAnimation { duration: Theme.base } }
   }
 
-  // handles: corners and edges
+  // handles
   readonly property var spots: [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]]
   Repeater {
     model: root.spots
@@ -54,7 +54,7 @@ Item {
     }
   }
 
-  // size, near the pointer
+  // size pill
   Rectangle {
     id: size
     opacity: root.has ? 1 : 0
@@ -84,7 +84,7 @@ Item {
     anchors.fill: parent
     enabled: root.active
     hoverEnabled: true
-    // what the press grabbed: "new", "move" or a handle's [fx, fy]
+    // "new", "move" or handle [fx, fy]
     property var grab: null
     property point from
     property rect start
@@ -124,7 +124,6 @@ Item {
         const ny = Math.max(0, Math.min(root.height - start.height, start.y + y - from.y));
         Capture.area = Qt.rect(nx, ny, start.width, start.height);
       } else {
-        // a handle moves its own edges; the others stay
         let x0 = start.x, y0 = start.y, x1 = start.x + start.width, y1 = start.y + start.height;
         if (grab[0] === 0) x0 = x;
         if (grab[0] === 1) x1 = x;

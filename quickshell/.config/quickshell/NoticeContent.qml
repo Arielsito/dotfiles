@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Widgets
 import Quickshell.Services.UPower
 
@@ -97,7 +96,7 @@ Row {
     HoverHandler { id: editHover; cursorShape: Qt.PointingHandCursor }
     TapHandler {
       onTapped: {
-        Quickshell.execDetached(["satty", "--filename", Osd.noticeImage]);
+        Capture.editor(Osd.noticeImage);
         Osd.active = false;
       }
     }

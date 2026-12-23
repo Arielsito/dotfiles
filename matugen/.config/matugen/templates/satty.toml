@@ -4,6 +4,7 @@ initial-tool = "arrow"
 copy-command = "wl-copy"
 output-filename = "~/Pictures/Screenshots/satty-%Y-%m-%d_%H-%M-%S.png"
 primary-highlighter = "block"
+no-window-decoration = true
 
 [font]
 family = "Inter Variable"

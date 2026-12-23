@@ -1,6 +1,6 @@
 import QtQuick
 
-// capture: screenshot | record, then the options
+// capture panel
 Item {
   id: root
   readonly property int pad: 22
@@ -10,14 +10,18 @@ Item {
   implicitHeight: pad + seg.height + 18 + size + 16 + caption.height + pad
 
   readonly property bool rec: Capture.kind === "rec"
-  // keyboard on the audio button
+  // keyboard on audio
   property bool onAudio: false
   onVisibleChanged: {
     onAudio = false;
+    hovered = "";
     if (visible)
       swap.restart();
   }
   readonly property string focused: onAudio ? "audio" : Capture.option
+  // audio hover label
+  property string hovered: ""
+  onRecChanged: hovered = ""
 
   function step(d) {
     if (rec && Capture.option === "screen" && d > 0)
@@ -69,7 +73,7 @@ Item {
     color: "transparent"
     border.width: 1
     border.color: Theme.dim
-    // the active half, concentric with the capsule
+    // active half
     Rectangle {
       x: 3 + (root.rec ? (seg.width - 6) / 2 : 0)
       Behavior on x { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
@@ -116,7 +120,7 @@ Item {
     y: seg.y + seg.height + 18
     spacing: root.gap
     Repeater {
-      // the third circle: window, or the audio button
+      // third: window or audio
       model: ["area", "screen", "third"]
       Item {
         id: btn
@@ -139,18 +143,21 @@ Item {
           Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
           Behavior on border.color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
         }
-        // icons cross-fade when the circle changes meaning
+        // icon swap
         Repeater {
           model: btn.modelData === "third" ? ["window", "speaker", "mic"] : [btn.modelData]
           Glyph {
             required property string modelData
             anchors.centerIn: parent
             name: modelData
-            // no audio: the speaker struck
+            // no audio: struck
             on: modelData === "speaker" && Capture.audio === "none"
             readonly property string shows: !btn.audio ? "window" : Capture.audio === "mic" ? "mic" : "speaker"
-            opacity: btn.modelData !== "third" || shows === modelData ? 1 : 0
-            Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.fast } }
+            readonly property bool here: btn.modelData !== "third" || shows === modelData
+            opacity: here ? 1 : 0
+            scale: here ? 1 : 0.5
+            Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+            Behavior on scale { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
             visible: opacity > 0
             color: btn.lit ? btn.tint : Theme.fg
             Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
@@ -161,6 +168,12 @@ Item {
           anchors.fill: parent
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
+          onContainsMouseChanged: {
+            if (containsMouse && btn.audio)
+              root.hovered = btn.key;
+            else if (root.hovered === btn.key)
+              root.hovered = "";
+          }
           onClicked: {
             root.onAudio = false;
             if (btn.audio)
@@ -174,9 +187,10 @@ Item {
     }
   }
 
-  // caption: fades out, swaps, slides back in
-  readonly property var names: ({ area: Capture.hasArea ? Math.round(Capture.area.width * Capture.scale) + " × " + Math.round(Capture.area.height * Capture.scale) : "Drag to select an area", screen: "Screen", window: "Focused window" })
-  readonly property string label: focused === "audio" ? ({ none: "No audio", system: "System audio", mic: "Microphone" })[Capture.audio] : names[focused] ?? ""
+  // caption
+  readonly property var names: ({ area: Capture.hasArea ? Math.round(Capture.area.width * Capture.scale) + " × " + Math.round(Capture.area.height * Capture.scale) : "Drag to select an area", screen: "Screen", window: Capture.windowName })
+  readonly property string named: hovered || focused
+  readonly property string label: named === "audio" ? ({ none: "No audio", system: "System audio", mic: "Microphone" })[Capture.audio] : names[named] ?? ""
   onLabelChanged: if (visible && !Capture.dragging) swap.restart()
   Connections {
     target: Capture
@@ -200,6 +214,8 @@ Item {
     property real shift: 0
     anchors.horizontalCenter: parent.horizontalCenter
     y: row.y + root.size + 16 + shift
+    width: Math.min(implicitWidth, row.width)
+    elide: Text.ElideRight
     text: " "
     opacity: 0
     color: Theme.muted

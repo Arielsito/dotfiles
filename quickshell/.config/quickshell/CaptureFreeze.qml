@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 
-// the frozen screen, under the island; the area is picked on it
+// frozen screen
 PanelWindow {
   id: win
   required property var modelData
@@ -14,7 +14,7 @@ PanelWindow {
 
   readonly property bool mine: Capture.frozen !== "" && Capture.output === modelData.name
   onMineChanged: if (mine) photo.source = "file://" + Capture.frozen + "?" + Capture.stamp
-  // in at once (it's the same picture), out softly
+  // fade out only
   property real shown: mine && photo.status === Image.Ready ? 1 : 0
   Behavior on shown { enabled: win.shown > 0; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   onShownChanged: if (shown === 0 && !mine) photo.source = ""
@@ -42,7 +42,7 @@ PanelWindow {
     active: win.mine && Capture.open && Capture.option === "area"
   }
 
-  // anywhere else on the frozen screen: closes
+  // click outside: close
   MouseArea {
     anchors.fill: parent
     z: -1
