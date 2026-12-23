@@ -81,6 +81,18 @@ PanelWindow {
   property real grow: barHovered && !opened && split === 0 ? 1 : 0
   Behavior on grow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   function openHub() { if (!opened) Hub.toggle(screen.name); }
+  // center click: stops a recording, else the hub
+  property bool held: false
+  onBarHoveredChanged: if (!barHovered) held = false
+  function tapCenter() {
+    if (Control.recording) {
+      Control.toggleRecord();
+      held = true;
+    } else if (!held) {
+      openHub();
+    }
+  }
+  function overCenter(x) { return x >= shape.x + mid.x && x <= shape.x + mid.x + mid.width; }
   property string content: "osd"
   property string latest: "osd"
   function pick() {
@@ -177,7 +189,7 @@ PanelWindow {
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
-  onOpenedChanged: fitWindow()
+  onOpenedChanged: { fitWindow(); held = false; }
 
   readonly property real h: Theme.barHeight + 6 * grow
   readonly property real sideBase: Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22
@@ -211,8 +223,17 @@ PanelWindow {
   // side content: tuck can drop in one frame
   property real sideShow: 1 - tuck
   Behavior on sideShow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  // lock
+  readonly property real lockShow: Lock.locked ? 0 : Lock.curtain ? 1 - Math.min(1, Lock.show / 0.04) : 1
   readonly property real overlap: (h / 2) * (1 - split)
-  readonly property real idleWidth: clockText.implicitWidth + 2 * Theme.spacing + 6 * grow
+  // rec
+  property real recFade: Control.recording ? 1 : 0
+  // sequential: never both at once
+  Behavior on recFade { NumberAnimation { duration: Theme.base } }
+  property real centerW: Control.recording ? recRow.implicitWidth : clockText.implicitWidth
+  Behavior on centerW { NumberAnimation { id: centerMorph; duration: Theme.base; easing.type: Easing.OutCubic; onStarted: root.centerMoving = true; onStopped: if (!springs.running) root.centerMoving = false } }
+  property bool centerMoving: false
+  readonly property real idleWidth: centerW + 2 * Theme.spacing + 6 * grow
   property real osdWidth: content === "themes" ? picker.implicitWidth
                         : content === "history" ? history.implicitWidth
                         : content === "control" ? control.implicitWidth
@@ -346,7 +367,7 @@ PanelWindow {
     width: rightCircle.x + rightCircle.width - leftCircle.x
     height: root.opened ? 0 : Math.max(0, shape.y + mid.y)
     HoverHandler { id: topHover; cursorShape: Qt.PointingHandCursor }
-    TapHandler { onTapped: root.openHub() }
+    TapHandler { onTapped: p => root.overCenter(p.position.x + topEdge.x) ? root.tapCenter() : root.held || root.openHub() }
   }
 
   Item {
@@ -399,7 +420,8 @@ PanelWindow {
         goal: [-root.midW / 2, root.midW / 2, root.pad + root.osdDrop * root.split,
                root.pad + root.osdDrop * root.split + root.h + (root.osdHeight - root.h) * root.split]
         // closed: snap
-        snap: root.split === 0
+        snap: root.split === 0 && !root.centerMoving
+        onRunningChanged: if (!running && !centerMorph.running) root.centerMoving = false
         // group opening: follow directly
         follow: history.resizing ? 3 : -1
         // closing: no overshoot
@@ -416,7 +438,7 @@ PanelWindow {
 
       // only the content under the pointer holds its timer
       HoverHandler { id: midHover; cursorShape: root.opened ? Qt.ArrowCursor : Qt.PointingHandCursor }
-      TapHandler { enabled: !root.opened; onTapped: root.openHub() }
+      TapHandler { enabled: !root.opened; onTapped: root.tapCenter() }
       Binding {
         target: Osd
         property: "hovered"
@@ -435,22 +457,47 @@ PanelWindow {
         // pinned on screen
         x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
         y: Math.round(root.restTop + Theme.barHeight / 2 - height / 2) - shape.y - mid.y
-        // lock: the lock's copy flies in its place
-        opacity: (Lock.locked ? 0 : Lock.curtain ? 1 - Math.min(1, Lock.show / 0.04) : 1) * (root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split))
-        // rec
+        opacity: root.lockShow * Math.max(0, 1 - 2 * root.recFade) * (root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split))
         text: Qt.formatDateTime(clock.date, "hh:mm")
-        leftPadding: Control.recording ? 14 : 0
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
         font.pixelSize: Theme.fontSize
         font.weight: Font.DemiBold
-        Rectangle {
-          id: pillDot
-          visible: Control.recording && !bigDot.visible
-          y: Math.round((parent.height - height) / 2)
-          width: 8; height: 8; radius: 4
-          color: Theme.rec
+      }
+
+      // rec
+      Row {
+        id: recRow
+        x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
+        y: Math.round(root.restTop + Theme.barHeight / 2 - height / 2) - shape.y - mid.y
+        spacing: 6
+        opacity: root.lockShow * Math.max(0, 2 * root.recFade - 1) * Math.max(0, 1 - 2 * root.split)
+        visible: opacity > 0
+        Item {
+          id: recDot
+          width: 8
+          height: recTime.height
+          // hover: stop
+          readonly property bool stop: (midHover.hovered || topHover.hovered && root.overCenter(topHover.point.position.x + topEdge.x)) && !root.opened
+          Rectangle {
+            visible: !bigDot.visible
+            anchors.centerIn: parent
+            width: 8
+            height: 8
+            radius: recDot.stop ? 2 : 4
+            Behavior on radius { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
+            color: Theme.rec
+          }
+        }
+        Text {
+          id: recTime
+          text: Control.recTime
+          color: Theme.fg
+          font.family: Theme.font
+          font.features: { "tnum": 1 }
+          font.pixelSize: Theme.fontSize
+          font.weight: Font.DemiBold
         }
       }
 
@@ -526,7 +573,7 @@ PanelWindow {
         HubPanel {
           id: hub
           lendTimer: bigTimer.visible
-          showTime: false
+          showTime: Control.recording
           today: clock.date
           anchors.horizontalCenter: parent.horizontalCenter
           width: implicitWidth
@@ -580,12 +627,12 @@ PanelWindow {
         // growing time
         Text {
           id: bigClock
-          readonly property real t: root.content === "hub" || fade7.v > 0 ? root.split : 0
+          readonly property real t: (root.content === "hub" || fade7.v > 0) && !Control.recording ? root.split : 0
           visible: t > 0 && opacity > 0
           opacity: fade7.v
           scale: 1 + (hub.day.timeSize / Theme.fontSize - 1) * t
           transformOrigin: Item.TopLeft
-          x: (clockText.x + clockText.leftPadding - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
+          x: (clockText.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
           y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
           text: Qt.formatDateTime(clock.date, "hh:mm")
           color: Theme.fg
@@ -598,16 +645,16 @@ PanelWindow {
         // flying rec dot: pill -> hub time
         Rectangle {
           id: bigDot
-          readonly property real t: Control.recording && (root.content === "hub" || fade7.v > 0) ? root.split : 0
+          readonly property real t: root.recFade > 0 && (root.content === "hub" || fade7.v > 0) ? root.split : 0
           readonly property real size: 8 + 2 * t
           visible: t > 0 && opacity > 0
-          opacity: fade7.v
+          opacity: fade7.v * root.recFade
           width: size
           height: size
           radius: size / 2
           color: Theme.rec
-          x: (clockText.x + pillDot.x + 4 - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.recX) * t - size / 2
-          y: (clockText.y + pillDot.y + 4 - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.recY) * t - size / 2
+          x: (recRow.x + recDot.x + 4 - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.recX) * t - size / 2
+          y: (recRow.y + recDot.y + recDot.height / 2 - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.recY) * t - size / 2
         }
 
         // flying countdown: left pill <-> hub
