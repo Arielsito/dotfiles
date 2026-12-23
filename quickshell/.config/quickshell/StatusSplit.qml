@@ -15,6 +15,9 @@ Row {
 
   readonly property PwNode mic: Pipewire.defaultAudioSource
   readonly property bool micMuted: mic?.audio?.muted ?? false
+  // recording the voice
+  readonly property bool micRec: Control.recording && Control.recAudio === "mic"
+  readonly property color micTint: micRec && !micMuted ? Theme.rec : Theme.occupied
   PwObjectTracker { objects: [root.mic] }
 
   readonly property bool hasBattery: Osd.hasBattery
@@ -23,21 +26,21 @@ Row {
   property bool hideBattery: false
   readonly property alias battery: bat
 
-  // mic muted
+  // mic: muted, or recording the voice
   Reveal {
     anchors.verticalCenter: parent.verticalCenter
-    shown: root.micMuted
+    shown: root.micMuted || root.micRec
     full: 14
     Item {
       anchors.verticalCenter: parent.verticalCenter
       width: 14
       height: 15
-      Rectangle { x: 4; y: 0.5; width: 6; height: 9; radius: 3; color: Theme.occupied }
+      Rectangle { x: 4; y: 0.5; width: 6; height: 9; radius: 3; color: root.micTint }
       Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-          strokeColor: Theme.occupied
+          strokeColor: root.micTint
           strokeWidth: 1.6
           fillColor: "transparent"
           capStyle: ShapePath.RoundCap
@@ -46,14 +49,16 @@ Row {
           PathLine { x: 7; y: 14.3 }
         }
         ShapePath { // slash halo
-          strokeColor: Theme.bg
+          strokeColor: root.micMuted ? Theme.bg : "transparent"
+          Behavior on strokeColor { ColorAnimation { duration: Theme.fast } }
           strokeWidth: 3.5
           capStyle: ShapePath.RoundCap
           startX: 1.5; startY: 1.5
           PathLine { x: 12.5; y: 13 }
         }
         ShapePath { // slash
-          strokeColor: Theme.occupied
+          strokeColor: root.micMuted ? Theme.occupied : "transparent"
+          Behavior on strokeColor { ColorAnimation { duration: Theme.fast } }
           strokeWidth: 1.6
           capStyle: ShapePath.RoundCap
           startX: 1.5; startY: 1.5

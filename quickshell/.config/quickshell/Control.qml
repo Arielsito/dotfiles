@@ -155,30 +155,28 @@ Singleton {
                             : ["wlsunset", "-T", String(root.nightTemp + 1), "-t", String(root.nightTemp)]
   }
 
-  // screenshot, after the island closes
+  // screenshot: the capture mode
   function screenshot() {
-    close();
-    shot.restart();
-  }
-  Timer {
-    id: shot
-    interval: Theme.morph + 100
-    onTriggered: Quickshell.execDetached(["niri", "msg", "action", "screenshot"])
+    Capture.openFrom("shot", "control");
   }
 
   // record
   readonly property bool recording: rec.running
   property int recSeconds: 0
   readonly property string recTime: Math.floor(recSeconds / 60) + ":" + String(recSeconds % 60).padStart(2, "0")
-  function toggleRecord() {
+  // the voice being recorded
+  property string recAudio: "none"
+  // geometry: "x,y wxh" in the layout, or the whole output; audio: none | system | mic
+  function toggleRecord(output, geometry, audio) {
     if (rec.running) {
       rec.signal(2);
       return;
     }
     recSeconds = 0;
-    const out = Shell.output || Niri.focusedOutput;
+    recAudio = audio ?? "none";
+    const out = geometry ? "" : output || Shell.output || Niri.focusedOutput;
     const name = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss") + ".mp4";
-    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; v=; [ -e /dev/dri/renderD128 ] && v="-c h264_vaapi -d /dev/dri/renderD128"; exec wf-recorder $v ${1:+-o "$1"} -f "$d/$2"', "rec", out, name];
+    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; v=; [ -e /dev/dri/renderD128 ] && v="-c h264_vaapi -d /dev/dri/renderD128"; a=; case "$4" in system) s=$(pactl get-default-sink) && [ -n "$s" ] && a="--audio=$s.monitor" ;; mic) s=$(pactl get-default-source) && [ -n "$s" ] && a="--audio=$s" ;; esac; exec wf-recorder $v ${1:+-o "$1"} ${3:+-g "$3"} ${a:+"$a"} -f "$d/$2"', "rec", out, name, geometry ?? "", recAudio];
     rec.running = true;
   }
   Process { id: rec }
