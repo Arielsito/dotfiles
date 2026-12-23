@@ -221,32 +221,10 @@ Singleton {
     id: saver
     onExited: code => root.saved(code === 0)
   }
-  // satty: fake fullscreen keeps toolbars floating
+  // satty
   function editor(path) {
-    const s = Quickshell.screens.find(x => x.name === Niri.focusedOutput) ?? Quickshell.screens[0];
-    Quickshell.execDetached(["sh", "-c", editorScript, "_", path, String(Math.round(s.width * 0.78)), String(Math.round(s.height * 0.78))]);
+    Quickshell.execDetached(["satty", "--filename", path]);
   }
-  readonly property string editorScript: `f="$1"; mw=$2; mh=$3
-set -- $(od -An -tu1 -j16 -N8 "$f")
-[ $# -eq 8 ] || exec satty --filename "$f"
-w=$(( $1 << 24 | $2 << 16 | $3 << 8 | $4 )); h=$(( $5 << 24 | $6 << 16 | $7 << 8 | $8 ))
-[ "$w" -gt 0 ] && [ "$h" -gt 0 ] || exec satty --filename "$f"
-W=$w; H=$h
-[ $W -gt $mw ] && { H=$((H * mw / W)); W=$mw; }
-[ $H -gt $mh ] && { W=$((W * mh / H)); H=$mh; }
-# toolbars min width
-[ $W -lt 1 ] && W=1; [ $H -lt 1 ] && H=1
-[ $W -lt 960 ] && { H=$((H * 960 / W)); W=960; [ $H -gt $mh ] && H=$mh; }
-[ $H -lt 1 ] && H=1
-satty --filename "$f" --resize "$W"x"$H" & p=$!
-for i in $(seq 150); do
-  id=$(niri msg windows | awk -v p=$p '/^Window ID/ { i = $3; sub(":", "", i) } $1 == "PID:" && $2 == p { print i }')
-  [ -n "$id" ] && break
-  kill -0 $p 2>/dev/null || exit 0
-  sleep 0.02
-done
-[ -n "$id" ] || exit 0
-niri msg action toggle-windowed-fullscreen --id $id`
   function saved(ok) {
     busy = false;
     if (open)
