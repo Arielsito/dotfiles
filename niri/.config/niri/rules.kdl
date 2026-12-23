@@ -19,6 +19,22 @@ window-rule {
 }
 
 window-rule {
+  match app-id="^com.gabm.satty"
+  open-floating true
+  default-column-width {}
+  default-window-height {}
+  min-width 700
+  min-height 450
+  max-width 1500
+  max-height 850
+}
+
+window-rule {
     geometry-corner-radius 10
     clip-to-geometry true
+}
+
+window-rule {
+  match is-active=false
+  opacity 0.95
 }

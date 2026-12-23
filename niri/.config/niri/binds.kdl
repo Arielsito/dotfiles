@@ -74,7 +74,8 @@ binds {
   Mod+Shift+9 { move-column-to-workspace 9; }
 
   // ss
-  Print { screenshot; }
+  // Print { screenshot; }
+  Print hotkey-overlay-title="Screenshot" { spawn "qs" "ipc" "call" "capture" "toggle"; }
   Ctrl+Print { screenshot-screen; }
   Alt+Print { screenshot-window; }
 
