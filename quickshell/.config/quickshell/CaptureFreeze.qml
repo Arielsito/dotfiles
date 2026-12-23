@@ -13,12 +13,18 @@ PanelWindow {
   color: "transparent"
 
   readonly property bool mine: Capture.frozen !== "" && Capture.output === modelData.name
-  onMineChanged: if (mine) photo.source = "file://" + Capture.frozen + "?" + Capture.stamp
+  onMineChanged: {
+    if (mine)
+      photo.source = "file://" + Capture.frozen + "?" + Capture.stamp;
+    else if (shown === 0)
+      photo.source = "";
+  }
   // fade out only
-  property real shown: mine && photo.status === Image.Ready ? 1 : 0
+  readonly property bool live: Capture.option === "window"
+  property real shown: mine && !live && photo.status === Image.Ready ? 1 : 0
   Behavior on shown { enabled: win.shown > 0; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   onShownChanged: if (shown === 0 && !mine) photo.source = ""
-  mask: Region { item: win.mine ? full : none }
+  mask: Region { item: win.mine && !win.live ? full : none }
   Item { id: full; anchors.fill: parent }
   Item { id: none }
 

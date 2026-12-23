@@ -65,24 +65,15 @@ Singleton {
     // ppm: ~30 ms, png ~500
     grab.command = ["sh", "-c", 'umask 077; grim -t ppm -o "$1" "$2.$$" && mv -f "$2.$$" "$2"', "_", out, tmp + out + ".ppm"];
     grab.running = true;
-    windowName = "";
-    focusedWin.running = true;
   }
-  // window title
-  property string windowName: ""
-  Process {
-    id: focusedWin
-    command: ["niri", "msg", "-j", "focused-window"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        try {
-          const w = JSON.parse(text);
-          root.windowName = w?.title || w?.app_id || "Focused window";
-        } catch (e) {
-          root.windowName = "Focused window";
-        }
-      }
-    }
+  // window: the workspace's active one
+  readonly property var windowId: Niri.activeWindow(output)
+  readonly property string windowName: {
+    const n = windowId === null ? null : Niri.names[windowId];
+    if (!n)
+      return "No window";
+    const app = n.app_id.split(".").pop();
+    return app && n.title ? app + " · " + n.title : app || n.title || "Window";
   }
   Process {
     id: grab
@@ -99,6 +90,9 @@ Singleton {
   function covered() {
     Shell.toggle("capture", output, from);
     from = "";
+    // later: we're inside the photo's load
+    if (option === "window")
+      Qt.callLater(thaw);
   }
   function thaw(keep) {
     if (!frozen)
@@ -126,9 +120,16 @@ Singleton {
   property rect area: Qt.rect(0, 0, 0, 0)
   readonly property bool hasArea: area.width > 2 && area.height > 2
   property bool dragging: false
+  // window: live; leaving it takes a fresh photo
+  property string lastOption: ""
   onOptionChanged: {
     area = Qt.rect(0, 0, 0, 0);
     remember();
+    if (open && lastOption === "window" && !busy)
+      openFrom(kind, Shell.back);
+    else if (open && option === "window")
+      thaw();
+    lastOption = option;
   }
   onKindChanged: remember()
   onAudioChanged: remember()
@@ -158,11 +159,14 @@ Singleton {
   // capture
   property bool busy: false
   property bool edit: false
+  // the window the label named when Enter was pressed
+  property var shotId: null
   function capture(withEdit) {
-    if (!open || busy || (option === "area" && !hasArea))
+    if (!open || busy || (option === "area" && !hasArea) || (kind === "shot" && option === "window" && windowId === null))
       return;
     edit = !!withEdit;
     busy = true;
+    shotId = windowId;
     if (kind === "shot" && option !== "window") {
       store(option === "area" ? Qt.rect(Math.round(area.x * scale), Math.round(area.y * scale), Math.round(area.width * scale), Math.round(area.height * scale)) : null);
     } else {
@@ -192,7 +196,7 @@ Singleton {
   // window: niri's screenshot
   Process {
     id: win
-    command: ["sh", "-c", 'm="$2"; : > "$m"; niri msg action screenshot-window || exit 1; for i in $(seq 60); do f=$(find "$1" -maxdepth 1 -name "*.png" -newer "$m" | head -1); if [ -n "$f" ]; then rm -f "$m"; sleep 0.1; printf %s "$f"; exit 0; fi; sleep 0.05; done; rm -f "$m"; exit 1', "_", root.dir, root.tmp + "mark"]
+    command: ["sh", "-c", 'm="$2"; : > "$m"; niri msg action screenshot-window --id "$3" || exit 1; for i in $(seq 60); do f=$(find "$1" -maxdepth 1 -name "*.png" -newer "$m" | head -1); if [ -n "$f" ]; then rm -f "$m"; sleep 0.1; printf %s "$f"; exit 0; fi; sleep 0.05; done; rm -f "$m"; exit 1', "_", root.dir, root.tmp + "mark", String(root.shotId)]
     stdout: StdioCollector {
       onStreamFinished: {
         root.last = text;
