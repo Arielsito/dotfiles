@@ -481,7 +481,7 @@ Item {
         title: Control.recording ? Control.recTime : "Record"
         on: Control.recording
         tint: Theme.rec
-        onClicked: Control.toggleRecord()
+        onClicked: Control.recording ? Control.toggleRecord() : Capture.openFrom("rec", "control")
       }
     }
 
