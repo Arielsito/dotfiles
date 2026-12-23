@@ -25,6 +25,12 @@ ShellRoot {
     }
   }
 
+  // capture: the frozen screen (before the bars: under them)
+  Variants {
+    model: Quickshell.screens
+    CaptureFreeze {}
+  }
+
   Variants {
     model: Quickshell.screens
     Bar {}

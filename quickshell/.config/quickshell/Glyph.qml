@@ -221,6 +221,79 @@ Item {
     }
   }
 
+  // area: four corners
+  Component {
+    id: areaIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        startX: 2; startY: 6.5
+        PathLine { x: 2; y: 4 }
+        PathArc { x: 4; y: 2; radiusX: 2; radiusY: 2 }
+        PathLine { x: 6.5; y: 2 }
+        PathMove { x: 11.5; y: 2 }
+        PathLine { x: 14; y: 2 }
+        PathArc { x: 16; y: 4; radiusX: 2; radiusY: 2 }
+        PathLine { x: 16; y: 6.5 }
+        PathMove { x: 16; y: 11.5 }
+        PathLine { x: 16; y: 14 }
+        PathArc { x: 14; y: 16; radiusX: 2; radiusY: 2 }
+        PathLine { x: 11.5; y: 16 }
+        PathMove { x: 6.5; y: 16 }
+        PathLine { x: 4; y: 16 }
+        PathArc { x: 2; y: 14; radiusX: 2; radiusY: 2 }
+        PathLine { x: 2; y: 11.5 }
+      }
+    }
+  }
+
+  // screen: a monitor on its stand
+  Component {
+    id: screenIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        startX: 4; startY: 2.5
+        PathLine { x: 14; y: 2.5 }
+        PathArc { x: 16.2; y: 4.7; radiusX: 2.2; radiusY: 2.2 }
+        PathLine { x: 16.2; y: 10.8 }
+        PathArc { x: 14; y: 13; radiusX: 2.2; radiusY: 2.2 }
+        PathLine { x: 4; y: 13 }
+        PathArc { x: 1.8; y: 10.8; radiusX: 2.2; radiusY: 2.2 }
+        PathLine { x: 1.8; y: 4.7 }
+        PathArc { x: 4; y: 2.5; radiusX: 2.2; radiusY: 2.2 }
+        PathMove { x: 9; y: 13 }
+        PathLine { x: 9; y: 15.8 }
+        PathMove { x: 5.8; y: 15.8 }
+        PathLine { x: 12.2; y: 15.8 }
+      }
+    }
+  }
+
+  // window: a frame with its title bar
+  Component {
+    id: windowIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        startX: 4.2; startY: 2.5
+        PathLine { x: 13.8; y: 2.5 }
+        PathArc { x: 16; y: 4.7; radiusX: 2.2; radiusY: 2.2 }
+        PathLine { x: 16; y: 13.3 }
+        PathArc { x: 13.8; y: 15.5; radiusX: 2.2; radiusY: 2.2 }
+        PathLine { x: 4.2; y: 15.5 }
+        PathArc { x: 2; y: 13.3; radiusX: 2.2; radiusY: 2.2 }
+        PathLine { x: 2; y: 4.7 }
+        PathArc { x: 4.2; y: 2.5; radiusX: 2.2; radiusY: 2.2 }
+        PathMove { x: 2; y: 6.5 }
+        PathLine { x: 16; y: 6.5 }
+      }
+    }
+  }
+
   // record
   Component {
     id: recordIcon
@@ -601,6 +674,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, window: windowIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon })[root.name] ?? null
   }
 }

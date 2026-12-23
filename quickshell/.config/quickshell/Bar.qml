@@ -51,7 +51,7 @@ PanelWindow {
   }
   exclusiveZone: Theme.attached ? Theme.barHeight : Theme.barHeight + Theme.barMargin
   color: "transparent"
-  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || powering || hubbing || listening ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: picking || reading || controlling || timing || monthing || powering || capturing || hubbing || listening ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
   mask: Region {
     item: mid
     Region { item: leftCircle }
@@ -74,8 +74,12 @@ PanelWindow {
   readonly property bool timing: Shell.mode === "timer" && Shell.output === screen.name
   readonly property bool monthing: Shell.mode === "month" && Shell.output === screen.name
   readonly property bool powering: Shell.mode === "power" && Shell.output === screen.name
+  readonly property bool capturing: Capture.open && Shell.output === screen.name
+  // capture: out of the way while an area is dragged
+  property real dragFade: capturing && Capture.dragging ? 0 : 1
+  Behavior on dragFade { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   readonly property bool listening: Shell.mode === "player" && Shell.output === screen.name
-  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing && !timing && !monthing && !powering && !listening
+  readonly property bool notifying: Notifs.active && !picking && !reading && !controlling && !hubbing && !timing && !monthing && !powering && !capturing && !listening
   readonly property bool barHovered: midHover.hovered || topHover.hovered || leftHover.hovered || statusHover.hovered
   // hover grows the pill once landed, a click opens the hub
   property real grow: barHovered && !opened && split === 0 ? 1 : 0
@@ -110,6 +114,8 @@ PanelWindow {
       content = "month";
     else if (powering)
       content = "power";
+    else if (capturing)
+      content = "capture";
     else if (listening)
       content = "player";
     else if (notifying && (latest === "app" || !Osd.active))
@@ -154,6 +160,11 @@ PanelWindow {
     if (powering)
       power.forceActiveFocus();
   }
+  onCapturingChanged: {
+    pick();
+    if (capturing)
+      capture.forceActiveFocus();
+  }
   onListeningChanged: {
     pick();
     if (listening)
@@ -185,7 +196,7 @@ PanelWindow {
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
-  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing || timing || monthing || powering || listening
+  readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing || timing || monthing || powering || capturing || listening
   property real split: opened ? 1 : 0
   Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
@@ -203,6 +214,7 @@ PanelWindow {
                                   : content === "timer" ? timer.implicitHeight
                                   : content === "month" ? month.implicitHeight
                                   : content === "power" ? power.implicitHeight
+                                  : content === "capture" ? capture.implicitHeight
                                   : content === "player" ? player.implicitHeight
                                   : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
@@ -241,6 +253,7 @@ PanelWindow {
                         : content === "timer" ? timer.implicitWidth
                         : content === "month" ? month.implicitWidth
                         : content === "power" ? power.implicitWidth
+                        : content === "capture" ? capture.implicitWidth
                         : content === "player" ? player.implicitWidth
                         : content === "app" ? notif.implicitWidth + 2 * appPad
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
@@ -331,8 +344,8 @@ PanelWindow {
   }
 
   // droplet: critical and osd during a mode
-  readonly property bool critDrop: Notifs.critical && (picking || controlling || hubbing || timing || monthing || powering || listening)
-  readonly property string dropKind: !(picking || reading || controlling || hubbing || timing || monthing || powering || listening) ? ""
+  readonly property bool critDrop: Notifs.critical && (picking || controlling || hubbing || timing || monthing || powering || capturing || listening)
+  readonly property string dropKind: !(picking || reading || controlling || hubbing || timing || monthing || powering || capturing || listening) ? ""
                                    : Osd.active && (latest === "osd" || !critDrop) ? "osd"
                                    : critDrop ? "app" : ""
   readonly property bool dropping: dropKind !== ""
@@ -374,7 +387,7 @@ PanelWindow {
     id: shape
     // lock: the lock's copy takes over once the bar is empty
     // overlaps the copy's pill only a moment, so the two windows never leave a gap and its bounce stays visible
-    opacity: Lock.locked || (Lock.curtain && Lock.show >= (Lock.opening ? 0.12 : 0.4)) ? 0 : 1
+    opacity: (Lock.locked || (Lock.curtain && Lock.show >= (Lock.opening ? 0.12 : 0.4)) ? 0 : 1) * root.dragFade
     // whole pixels
     x: Math.round((parent.width - width) / 2)
     y: Math.round(root.top - root.pad)
@@ -614,6 +627,16 @@ PanelWindow {
           visible: opacity > 0
         }
 
+        CapturePanel {
+          id: capture
+          anchors.horizontalCenter: parent.horizontalCenter
+          width: implicitWidth
+          height: implicitHeight
+          Fader { id: fade12; on: root.content === "capture" }
+          opacity: fade12.v * root.contentIn
+          visible: opacity > 0
+        }
+
         PlayerPanel {
           id: player
           anchors.horizontalCenter: parent.horizontalCenter
@@ -701,7 +724,7 @@ PanelWindow {
         readonly property real r: Math.min(parent.height / 2, root.corner)
         // pill: fixed inset
         readonly property real inset: r < parent.height / 2 ? r : 13
-        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing || root.timing || root.monthing || root.powering || root.listening)
+        lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing || root.timing || root.monthing || root.powering || root.capturing || root.listening)
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
         y: inset - height / 2

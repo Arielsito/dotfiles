@@ -45,10 +45,13 @@ Singleton {
   property string noticeText: ""
   property string noticeDetail: ""
   property bool noticeUrgent: false
+  // shot: the saved picture
+  property string noticeImage: ""
 
-  function notify(icon, text, detail, urgent, ms) {
+  function notify(icon, text, detail, urgent, ms, image) {
     if (!ready)
       return;
+    noticeImage = image ?? "";
     noticeIcon = icon;
     noticeText = text;
     noticeDetail = detail;
