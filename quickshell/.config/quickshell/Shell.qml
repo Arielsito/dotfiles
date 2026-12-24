@@ -41,8 +41,7 @@ Singleton {
   Connections {
     target: Niri
     function onMoved() {
-      // window capture follows the focus
-      if (!handover.running && !(root.mode === "capture" && Capture.option === "window"))
+      if (!handover.running)
         root.mode = "none";
     }
   }
