@@ -14,8 +14,6 @@ Singleton {
   property int casts: 0
 
   signal moved()
-  // a new window or the overview: closes even window capture
-  signal interrupted()
 
   function workspacesOn(output) {
     return workspaces.filter(w => w.output === output).sort((a, b) => a.idx - b.idx);
@@ -68,15 +66,11 @@ Singleton {
       const fresh = !(w.id in windows);
       windows = Object.assign({}, windows, { [w.id]: w.workspace_id });
       names = Object.assign({}, names, { [w.id]: { app_id: w.app_id ?? "", title: w.title ?? "" } });
-      if (fresh) {
+      if (fresh)
         moved();
-        interrupted();
-      }
     } else if (ev.OverviewOpenedOrClosed) {
-      if (ev.OverviewOpenedOrClosed.is_open) {
+      if (ev.OverviewOpenedOrClosed.is_open)
         moved();
-        interrupted();
-      }
     } else if (ev.CastsChanged) {
       casts = ev.CastsChanged.casts.filter(c => c.kind !== "WlrScreencopy").length;
     } else if (Object.keys(ev)[0].startsWith("Cast")) {
