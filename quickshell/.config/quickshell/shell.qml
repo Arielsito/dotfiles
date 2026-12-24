@@ -20,7 +20,8 @@ ShellRoot {
         width: catchWin.active ? catchWin.width : 0
         height: catchWin.active ? catchWin.height : 0
         acceptedButtons: Qt.AllButtons
-        onPressed: Shell.close(Shell.mode, true)
+        // auth: swallowed, only Esc cancels
+        onPressed: if (Shell.mode !== "auth") Shell.close(Shell.mode, true)
       }
     }
   }
