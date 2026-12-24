@@ -272,28 +272,6 @@ Item {
     }
   }
 
-  // window: a frame with its title bar
-  Component {
-    id: windowIcon
-    Shape {
-      anchors.fill: parent
-      preferredRendererType: Shape.CurveRenderer
-      Stroke {
-        startX: 4.2; startY: 2.5
-        PathLine { x: 13.8; y: 2.5 }
-        PathArc { x: 16; y: 4.7; radiusX: 2.2; radiusY: 2.2 }
-        PathLine { x: 16; y: 13.3 }
-        PathArc { x: 13.8; y: 15.5; radiusX: 2.2; radiusY: 2.2 }
-        PathLine { x: 4.2; y: 15.5 }
-        PathArc { x: 2; y: 13.3; radiusX: 2.2; radiusY: 2.2 }
-        PathLine { x: 2; y: 4.7 }
-        PathArc { x: 4.2; y: 2.5; radiusX: 2.2; radiusY: 2.2 }
-        PathMove { x: 2; y: 6.5 }
-        PathLine { x: 16; y: 6.5 }
-      }
-    }
-  }
-
   // record
   Component {
     id: recordIcon
@@ -674,6 +652,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, window: windowIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon })[root.name] ?? null
   }
 }

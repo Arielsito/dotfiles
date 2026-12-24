@@ -10,11 +10,11 @@ Singleton {
   readonly property bool open: Shell.mode === "capture"
   // shot | rec
   property string kind: "shot"
-  // area | screen | window
+  // area | screen
   property string option: "area"
   // none | system | mic
   property string audio: "none"
-  readonly property var options: kind === "shot" ? ["area", "screen", "window"] : ["area", "screen"]
+  readonly property var options: ["area", "screen"]
 
   // frozen photo
   property string output: ""
@@ -39,8 +39,6 @@ Singleton {
   property string from: ""
   function openFrom(k, f) {
     kind = k;
-    if (!options.includes(option))
-      option = "area";
     from = f ?? "";
     Shell.close(Shell.mode, true);
     settle.restart();
@@ -65,24 +63,6 @@ Singleton {
     // ppm: ~30 ms, png ~500
     grab.command = ["sh", "-c", 'umask 077; grim -t ppm -o "$1" "$2.$$" && mv -f "$2.$$" "$2"', "_", out, tmp + out + ".ppm"];
     grab.running = true;
-    windowName = "";
-    focusedWin.running = true;
-  }
-  // window title
-  property string windowName: ""
-  Process {
-    id: focusedWin
-    command: ["niri", "msg", "-j", "focused-window"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        try {
-          const w = JSON.parse(text);
-          root.windowName = w?.title || w?.app_id || "Focused window";
-        } catch (e) {
-          root.windowName = "Focused window";
-        }
-      }
-    }
   }
   Process {
     id: grab
@@ -115,8 +95,6 @@ Singleton {
   }
   function switchKind() {
     kind = kind === "shot" ? "rec" : "shot";
-    if (!options.includes(option))
-      option = "area";
   }
   function cycleAudio() {
     audio = audio === "none" ? "system" : audio === "system" ? "mic" : "none";
@@ -163,7 +141,7 @@ Singleton {
       return;
     edit = !!withEdit;
     busy = true;
-    if (kind === "shot" && option !== "window") {
+    if (kind === "shot") {
       store(option === "area" ? Qt.rect(Math.round(area.x * scale), Math.round(area.y * scale), Math.round(area.width * scale), Math.round(area.height * scale)) : null);
     } else {
       Shell.close("capture", true);
@@ -174,12 +152,7 @@ Singleton {
   Timer {
     id: later
     interval: Theme.morph + 100
-    onTriggered: {
-      if (root.kind === "rec")
-        root.record();
-      else
-        win.running = true;
-    }
+    onTriggered: root.record()
   }
   // record
   function record() {
@@ -189,18 +162,6 @@ Singleton {
     const g = option === "area" && s ? Math.round(s.x + area.x) + "," + Math.round(s.y + area.y) + " " + Math.max(2, Math.round(area.width) & ~1) + "x" + Math.max(2, Math.round(area.height) & ~1) : "";
     Control.toggleRecord(output, g, audio);
   }
-  // window: niri's screenshot
-  Process {
-    id: win
-    command: ["sh", "-c", 'm="$2"; : > "$m"; niri msg action screenshot-window || exit 1; for i in $(seq 60); do f=$(find "$1" -maxdepth 1 -name "*.png" -newer "$m" | head -1); if [ -n "$f" ]; then rm -f "$m"; sleep 0.1; printf %s "$f"; exit 0; fi; sleep 0.05; done; rm -f "$m"; exit 1', "_", root.dir, root.tmp + "mark"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        root.last = text;
-        root.saved(text !== "");
-      }
-    }
-  }
-
   // save
   readonly property string dir: Quickshell.env("HOME") + "/Pictures/Screenshots"
   function target() {

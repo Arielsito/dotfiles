@@ -114,20 +114,28 @@ Item {
     }
   }
 
-  Row {
+  Item {
     id: row
     x: root.pad
     y: seg.y + seg.height + 18
-    spacing: root.gap
+    width: 3 * root.size + 2 * root.gap
+    height: root.size
     Repeater {
-      // third: window or audio
-      model: ["area", "screen", "third"]
+      // audio only in record; screenshot centers the other two
+      model: ["area", "screen", "audio"]
       Item {
         id: btn
         required property string modelData
         required property int index
-        readonly property string key: modelData === "third" ? (root.rec ? "audio" : "window") : modelData
+        readonly property string key: modelData
         readonly property bool audio: key === "audio"
+        x: index * (root.size + root.gap) + (root.rec || audio ? 0 : (root.size + root.gap) / 2)
+        Behavior on x { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        opacity: !audio || root.rec ? 1 : 0
+        scale: !audio || root.rec ? 1 : 0.5
+        Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        Behavior on scale { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        visible: opacity > 0
         readonly property bool chosen: !audio && Capture.option === key
         readonly property bool lit: chosen || root.focused === key || area.containsMouse
         readonly property color tint: root.rec ? Theme.rec : Theme.accent
@@ -145,15 +153,14 @@ Item {
         }
         // icon swap
         Repeater {
-          model: btn.modelData === "third" ? ["window", "speaker", "mic"] : [btn.modelData]
+          model: btn.audio ? ["speaker", "mic"] : [btn.modelData]
           Glyph {
             required property string modelData
             anchors.centerIn: parent
             name: modelData
             // no audio: struck
             on: modelData === "speaker" && Capture.audio === "none"
-            readonly property string shows: !btn.audio ? "window" : Capture.audio === "mic" ? "mic" : "speaker"
-            readonly property bool here: btn.modelData !== "third" || shows === modelData
+            readonly property bool here: !btn.audio || (Capture.audio === "mic") === (modelData === "mic")
             opacity: here ? 1 : 0
             scale: here ? 1 : 0.5
             Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
@@ -166,6 +173,7 @@ Item {
         MouseArea {
           id: area
           anchors.fill: parent
+          enabled: !btn.audio || root.rec
           hoverEnabled: true
           cursorShape: Qt.PointingHandCursor
           onContainsMouseChanged: {
@@ -188,7 +196,7 @@ Item {
   }
 
   // caption
-  readonly property var names: ({ area: Capture.hasArea ? Math.round(Capture.area.width * Capture.scale) + " × " + Math.round(Capture.area.height * Capture.scale) : "Drag to select an area", screen: "Screen", window: Capture.windowName })
+  readonly property var names: ({ area: Capture.hasArea ? Math.round(Capture.area.width * Capture.scale) + " × " + Math.round(Capture.area.height * Capture.scale) : "Drag to select an area", screen: "Screen" })
   readonly property string named: hovered || focused
   readonly property string label: named === "audio" ? ({ none: "No audio", system: "System audio", mic: "Microphone" })[Capture.audio] : names[named] ?? ""
   onLabelChanged: if (visible && !Capture.dragging) swap.restart()
