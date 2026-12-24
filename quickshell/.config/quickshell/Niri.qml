@@ -8,8 +8,6 @@ Singleton {
 
   property var workspaces: []
   property var windows: ({})
-  // id -> { app_id, title }
-  property var names: ({})
   readonly property string focusedOutput: workspaces.find(w => w.is_focused)?.output ?? ""
   property int casts: 0
 
@@ -17,11 +15,6 @@ Singleton {
 
   function workspacesOn(output) {
     return workspaces.filter(w => w.output === output).sort((a, b) => a.idx - b.idx);
-  }
-
-  // the active workspace's window on an output
-  function activeWindow(output) {
-    return workspaces.find(w => w.output === output && w.is_active)?.active_window_id ?? null;
   }
 
   function hasWindows(wsId) {
@@ -45,27 +38,19 @@ Singleton {
         is_focused: focused ? w.id === id : w.is_focused
       }));
       moved();
-    } else if (ev.WorkspaceActiveWindowChanged) {
-      const a = ev.WorkspaceActiveWindowChanged;
-      workspaces = workspaces.map(w => w.id === a.workspace_id ? Object.assign({}, w, { active_window_id: a.active_window_id }) : w);
     } else if (ev.WindowFocusChanged) {
       if (ev.WindowFocusChanged.id !== null)
         moved();
     } else if (ev.WindowsChanged) {
       const m = {};
-      const n = {};
-      for (const w of ev.WindowsChanged.windows) {
+      for (const w of ev.WindowsChanged.windows)
         m[w.id] = w.workspace_id;
-        n[w.id] = { app_id: w.app_id ?? "", title: w.title ?? "" };
-      }
       windows = m;
-      names = n;
     } else if (ev.WindowOpenedOrChanged) {
       const w = ev.WindowOpenedOrChanged.window;
       // a new window moves you away, a title change doesn't
       const fresh = !(w.id in windows);
       windows = Object.assign({}, windows, { [w.id]: w.workspace_id });
-      names = Object.assign({}, names, { [w.id]: { app_id: w.app_id ?? "", title: w.title ?? "" } });
       if (fresh)
         moved();
     } else if (ev.OverviewOpenedOrClosed) {
@@ -79,9 +64,6 @@ Singleton {
       const m = Object.assign({}, windows);
       delete m[ev.WindowClosed.id];
       windows = m;
-      const n = Object.assign({}, names);
-      delete n[ev.WindowClosed.id];
-      names = n;
     }
   }
 
