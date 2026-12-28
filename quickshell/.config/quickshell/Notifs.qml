@@ -122,7 +122,7 @@ Singleton {
   }
 
   function time(n) {
-    return Qt.formatTime(new Date(times[n.id] ?? Date.now()), "hh:mm");
+    return Qt.formatTime(new Date(times[n.id] ?? Date.now()), Settings.timeText);
   }
 
   function clear(list) {
@@ -147,10 +147,11 @@ Singleton {
     return n?.urgency === NotificationUrgency.Critical;
   }
 
-  // 4 s, +1 s per extra line of body, up to 8 s
+  // base, +1 s per extra line of body, up to twice the base
   function duration(n) {
     const lines = Math.ceil((n.body ?? "").length / 50);
-    return Math.min(8000, 4000 + 1000 * Math.max(0, lines - 2));
+    const base = Settings.notifDuration;
+    return Math.min(2 * base, base + 1000 * Math.max(0, lines - 2));
   }
 
   // newest critical first, else newest
@@ -170,7 +171,7 @@ Singleton {
         delete groupOf[id];
       });
     });
-    if (focusMode && !isCritical(n))
+    if (focusMode && !isCritical(n) || Settings.appRule(n) === "mute")
       return;
     if (held && !isCritical(n)) {
       waiting = waiting.concat([n]);
@@ -253,6 +254,9 @@ Singleton {
     imageSupported: true
     persistenceSupported: true
     onNotification: n => {
+      // per app rule: hide drops it, mute keeps it only in the history
+      if (Settings.appRule(n) === "hide")
+        return;
       root.assign(n);
       n.tracked = true;
       root.arrive(n);
