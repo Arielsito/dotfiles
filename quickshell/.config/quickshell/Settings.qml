@@ -95,11 +95,47 @@ Singleton {
     return out;
   }
 
+  // window
+  property bool open: false
+  IpcHandler {
+    target: "settings"
+    function toggle(): void { root.open = !root.open; }
+  }
+
+  // back to the defaults; the other sections stay as they are
+  function reset(secs) {
+    if (!loaded)
+      return;
+    const s = JSON.parse(JSON.stringify(raw));
+    for (const sec of secs)
+      s[sec] = JSON.parse(JSON.stringify(defaults[sec]));
+    raw = s;
+    writer.text = JSON.stringify(s, null, 2) + "\n";
+    if (writer.running)
+      writer.dirty = true;
+    else
+      writer.write();
+  }
+  Process {
+    id: writer
+    property string text
+    property bool dirty: false
+    function write() {
+      dirty = false;
+      command = ["sh", "-c", "printf '%s' \"$1\" > \"$0.tmp\" && mv -f \"$0.tmp\" \"$0\"", root.file, text];
+      running = true;
+    }
+    // after the last write, read once: catches edits made meanwhile
+    onExited: dirty ? write() : view.reload()
+  }
+
   FileView {
+    id: view
     path: root.file
     watchChanges: true
     printErrors: false
-    onFileChanged: reload()
+    // our own write: raw already has it
+    onFileChanged: if (!writer.running && !writer.dirty) reload()
     onLoaded: {
       try {
         const s = JSON.parse(text());
