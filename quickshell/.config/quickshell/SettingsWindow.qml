@@ -9,7 +9,7 @@ FloatingWindow {
   implicitHeight: 620
   minimumSize: Qt.size(900, 620)
   maximumSize: Qt.size(900, 620)
-  color: Theme.barBg
+  color: Theme.ui.base
   visible: Settings.open
   // closed by niri
   onVisibleChanged: {
@@ -27,15 +27,20 @@ FloatingWindow {
     }
   }
 
+  // sections without their hardware are left out
+  // shortcut: a section vanishing while open shifts the selection by one, fine while adapters are built in
   readonly property var sections: [
-    { icon: "palette", name: "Appearance", sub: "Dark or light, the terminal and the wallpapers.", keys: ["appearance"] },
-    { icon: "clock", name: "Bar and Hub", sub: "The clock, the week and the weather.", keys: ["clock", "weather"] },
-    { icon: "motion", name: "Motion", sub: "How fast things move.", keys: ["motion"] },
-    { icon: "bell", name: "Notifications", sub: "How long they stay, grouping and rules per app.", keys: ["notifications"] },
-    { icon: "lockLine", name: "Power and lock", sub: "When the screen dims, locks, turns off and sleeps.", keys: ["idle"] },
-    { icon: "keyboard", name: "Shortcuts", sub: "Your keys, read from niri.", keys: [] },
-    { icon: "info", name: "About", sub: "Versions and the dotfiles.", keys: [] }
-  ]
+    { id: "wifi", file: "SetWifi.qml", icon: "wifi", name: "Wi-Fi", sub: "Networks, their details, forget.", keys: [], ok: !!Osd.wifiDev },
+    { id: "bluetooth", file: "SetBluetooth.qml", icon: "bluetooth", name: "Bluetooth", sub: "Your devices, pair new ones, forget.", keys: [], ok: !!Control.adapter },
+    { id: "appearance", file: "SetAppearance.qml", icon: "palette", name: "Appearance", sub: "Dark or light, the terminal and the wallpapers.", keys: ["appearance"] },
+    { id: "bar", file: "SetBar.qml", icon: "clock", name: "Bar and Hub", sub: "The clock, the week and the weather.", keys: ["clock", "weather"] },
+    { id: "motion", file: "SetMotion.qml", icon: "motion", name: "Motion", sub: "How fast things move.", keys: ["motion"] },
+    { id: "notifications", file: "SetNotifs.qml", icon: "bell", name: "Notifications", sub: "How long they stay, grouping and rules per app.", keys: ["notifications"] },
+    { id: "power", file: "SetPower.qml", icon: "lockLine", name: "Power and lock", sub: "When the screen dims, locks, turns off and sleeps.", keys: ["idle"] },
+    { id: "shortcuts", file: "SetShortcuts.qml", icon: "keyboard", name: "Shortcuts", sub: "Your keys, read from niri.", keys: [] },
+    { id: "about", file: "SetAbout.qml", icon: "info", name: "About", sub: "Versions and the dotfiles.", keys: [] }
+  ].filter(x => x.ok !== false)
+  function at(id) { return Math.max(0, sections.findIndex(x => x.id === id)); }
   property int sel: 0
   // the page on screen; follows sel after the fade
   property int page: 0
@@ -52,7 +57,7 @@ FloatingWindow {
     function onWantChanged() {
       if (!Settings.want)
         return;
-      const i = ({ bar: 1 })[Settings.want] ?? 0;
+      const i = at(Settings.want);
       win.cityFocus = Settings.want === "bar";
       Settings.want = "";
       // straight to it, no fade from the last section
@@ -72,13 +77,15 @@ FloatingWindow {
   }
   // search: every row, its section and words people may type
   readonly property var index: [
-    { t: "Mode", p: 0, k: "dark light theme" }, { t: "Terminal opacity", p: 0, k: "foot transparency alpha" }, { t: "Wallpaper folder", p: 0, k: "background pictures" },
-    { t: "Clock", p: 1, k: "24 12 hour time am pm format" }, { t: "Week starts on", p: 1, k: "sunday monday calendar" }, { t: "Temperature", p: 1, k: "celsius fahrenheit weather unit" }, { t: "City", p: 1, k: "weather location" },
-    { t: "Speed", p: 2, k: "animation fast slow" }, { t: "Reduced motion", p: 2, k: "animation morph fade accessibility" },
-    { t: "Duration", p: 3, k: "popup time seconds" }, { t: "Group within", p: 3, k: "grouping stack" }, { t: "Per app", p: 3, k: "mute hide rules apps" },
-    { t: "Dim the screen", p: 4, k: "idle brightness" }, { t: "Lock", p: 4, k: "idle" }, { t: "Turn the screen off", p: 4, k: "idle display monitor" }, { t: "Suspend", p: 4, k: "sleep battery idle" }, { t: "Lock message", p: 4, k: "text" },
-    { t: "Shortcuts", p: 5, k: "keys binds keyboard niri" },
-    { t: "niri", p: 6, k: "about versions quickshell qt" }, { t: "Dotfiles", p: 6, k: "repo github" }
+    { t: "Wi-Fi", p: "wifi", k: "network wireless internet forget password ip dns" }, { t: "Saved, not nearby", p: "wifi", k: "network forget known" },
+    { t: "Bluetooth", p: "bluetooth", k: "devices pair unpair forget headphones battery" }, { t: "Pair new device", p: "bluetooth", k: "add connect search" },
+    { t: "Mode", p: "appearance", k: "dark light theme" }, { t: "Terminal opacity", p: "appearance", k: "foot transparency alpha" }, { t: "Wallpaper folder", p: "appearance", k: "background pictures" },
+    { t: "Clock", p: "bar", k: "24 12 hour time am pm format" }, { t: "Week starts on", p: "bar", k: "sunday monday calendar" }, { t: "Temperature", p: "bar", k: "celsius fahrenheit weather unit" }, { t: "City", p: "bar", k: "weather location" },
+    { t: "Speed", p: "motion", k: "animation fast slow" }, { t: "Reduced motion", p: "motion", k: "animation morph fade accessibility" },
+    { t: "Duration", p: "notifications", k: "popup time seconds" }, { t: "Group within", p: "notifications", k: "grouping stack" }, { t: "Per app", p: "notifications", k: "mute hide rules apps" },
+    { t: "Dim the screen", p: "power", k: "idle brightness" }, { t: "Lock", p: "power", k: "idle" }, { t: "Turn the screen off", p: "power", k: "idle display monitor" }, { t: "Suspend", p: "power", k: "sleep battery idle" }, { t: "Lock message", p: "power", k: "text" },
+    { t: "Shortcuts", p: "shortcuts", k: "keys binds keyboard niri" },
+    { t: "niri", p: "about", k: "about versions quickshell qt" }, { t: "Dotfiles", p: "about", k: "repo github" }
   ]
   property string query: ""
   readonly property var hits: {
@@ -86,8 +93,9 @@ FloatingWindow {
     if (!q)
       return [];
     // fuzzy, the title counts double over the section and its words
-    const words = r => (sections[r.p].name + " " + r.k).split(" ").map(w => Weather.fuzzy(q, Weather.plain(w)));
+    const words = r => (sections[at(r.p)].name + " " + r.k).split(" ").map(w => Weather.fuzzy(q, Weather.plain(w)));
     return index
+      .filter(r => sections.some(x => x.id === r.p))
       .map(r => ({ r: r, s: Math.max(2 * Weather.fuzzy(q, Weather.plain(r.t).replace(/\s+/g, "")), ...words(r)) }))
       .filter(x => x.s >= 0)
       .sort((a, b) => b.s - a.s)
@@ -103,10 +111,11 @@ FloatingWindow {
       return;
     search.edited = "";
     root.forceActiveFocus();
-    if (sel !== r.p)
-      sel = r.p;
+    const i = at(r.p);
+    if (sel !== i)
+      sel = i;
     target = r.t;
-    if (page === r.p && !swap.running)
+    if (page === i && !swap.running)
       findTarget();
   }
   function findTarget() {
@@ -152,7 +161,7 @@ FloatingWindow {
   NumberAnimation { id: enter; target: win; property: "shown"; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
 
   component Label: Text {
-    color: Theme.fg
+    color: Theme.ui.fg
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
     font.weight: Font.Medium
@@ -240,17 +249,17 @@ FloatingWindow {
             Rectangle {
               anchors.fill: parent
               radius: 12
-              color: Theme.dim
+              color: Theme.ui.dim
               opacity: win.hit === hitRow.index ? 1 : 0
               Behavior on opacity { NumberAnimation { duration: Theme.fast } }
             }
-            Hover { radius: 12; on: hitArea.containsMouse && win.hit !== hitRow.index }
+            Hover { color: Theme.ui.hover; radius: 12; on: hitArea.containsMouse && win.hit !== hitRow.index }
             Column {
               x: 14
               width: parent.width - 28
               anchors.verticalCenter: parent.verticalCenter
               Label { width: parent.width; text: hitRow.modelData.t }
-              Label { width: parent.width; text: win.sections[hitRow.modelData.p].name; color: Theme.muted; font.pixelSize: Theme.fontLabel }
+              Label { width: parent.width; text: win.sections[win.at(hitRow.modelData.p)].name; color: Theme.ui.muted; font.pixelSize: Theme.fontLabel }
             }
             MouseArea {
               id: hitArea
@@ -268,7 +277,7 @@ FloatingWindow {
           height: 44
           verticalAlignment: Text.AlignVCenter
           text: "Nothing found"
-          color: Theme.muted
+          color: Theme.ui.muted
         }
       }
 
@@ -278,7 +287,7 @@ FloatingWindow {
         width: side.width
         height: list.rowH
         radius: 12
-        color: Theme.dim
+        color: Theme.ui.dim
         Behavior on y { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       }
 
@@ -299,21 +308,30 @@ FloatingWindow {
             readonly property bool active: win.sel === index
             width: list.width
             height: list.rowH
-            Hover { radius: 12; on: rowArea.containsMouse && !row.active }
+            Hover { color: Theme.ui.hover; radius: 12; on: rowArea.containsMouse && !row.active }
             Rectangle {
               x: 8
               anchors.verticalCenter: parent.verticalCenter
               width: 28
               height: 28
               radius: 14
-              color: row.active ? Qt.alpha(Theme.accent, 0.18) : Theme.dim
+              color: row.active ? Qt.alpha(Theme.ui.accent, 0.18) : Theme.ui.dim
               Behavior on color { ColorAnimation { duration: Theme.fast } }
               Glyph {
+                visible: row.modelData.icon !== "wifi"
                 anchors.centerIn: parent
                 scale: 0.8
                 name: row.modelData.icon
-                color: row.active ? Theme.accent : Theme.fg
+                on: row.modelData.icon === "bluetooth"
+                color: row.active ? Theme.ui.accent : Theme.ui.fg
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
+              }
+              WifiIcon {
+                visible: row.modelData.icon === "wifi"
+                anchors.centerIn: parent
+                scale: 0.8
+                signal: 100
+                tint: row.active ? Theme.ui.accent : Theme.ui.fg
               }
             }
             Label {
@@ -321,7 +339,7 @@ FloatingWindow {
               width: parent.width - 56
               anchors.verticalCenter: parent.verticalCenter
               text: row.modelData.name
-              color: row.active ? Theme.fg : Theme.muted
+              color: row.active ? Theme.ui.fg : Theme.ui.muted
               Behavior on color { ColorAnimation { duration: Theme.fast } }
             }
             MouseArea {
@@ -348,7 +366,7 @@ FloatingWindow {
     // page: fades out, swaps, fades in; never moves
     Item {
       id: pageArea
-      readonly property var s: win.sections[win.page]
+      readonly property var s: win.sections[Math.min(win.page, win.sections.length - 1)]
       x: side.x + side.width + 14
       y: 14
       width: parent.width - x - 14
@@ -404,7 +422,7 @@ FloatingWindow {
         radius: 24
         color: "transparent"
         border.width: 1
-        border.color: Theme.dim
+        border.color: Theme.ui.dim
 
         Rectangle {
           id: big
@@ -413,12 +431,21 @@ FloatingWindow {
           width: 56
           height: 56
           radius: 28
-          color: Qt.alpha(Theme.accent, 0.14)
+          color: Qt.alpha(Theme.ui.accent, 0.14)
           Glyph {
+            visible: pageArea.s.icon !== "wifi"
             anchors.centerIn: parent
             scale: 1.3
             name: pageArea.s.icon
-            color: Theme.accent
+            on: pageArea.s.icon === "bluetooth"
+            color: Theme.ui.accent
+          }
+          WifiIcon {
+            visible: pageArea.s.icon === "wifi"
+            anchors.centerIn: parent
+            scale: 1.3
+            signal: 100
+            tint: Theme.ui.accent
           }
         }
         Label {
@@ -434,7 +461,7 @@ FloatingWindow {
           y: title.y + title.height + 4
           width: Math.min(implicitWidth, parent.width - 40)
           text: pageArea.s.sub
-          color: Theme.muted
+          color: Theme.ui.muted
         }
       }
 
@@ -476,7 +503,7 @@ FloatingWindow {
           radius: height / 2
           color: "transparent"
           border.width: 1
-          border.color: reset.lit || reset.p > 0 ? Qt.alpha(Theme.accent, 0.6) : Theme.dim
+          border.color: reset.lit || reset.p > 0 ? Qt.alpha(Theme.ui.accent, 0.6) : Theme.ui.dim
           Behavior on border.color { ColorAnimation { duration: Theme.fast } }
           // progress: a rounded fill grows from the left, inside the pill
           Rectangle {
@@ -484,7 +511,7 @@ FloatingWindow {
             height: parent.height
             radius: height / 2
             opacity: Math.min(1, reset.p * 4)
-            color: Qt.alpha(Theme.accent, 0.18)
+            color: Qt.alpha(Theme.ui.accent, 0.18)
           }
         }
         Label {
@@ -493,14 +520,14 @@ FloatingWindow {
           // hover: says how
           text: "Reset to default"
           opacity: reset.lit ? 0 : 1
-          color: Theme.fg
+          color: Theme.ui.fg
           Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
         Label {
           anchors.centerIn: parent
           text: "Hold to reset"
           opacity: reset.lit ? 1 : 0
-          color: Theme.accent
+          color: Theme.ui.accent
           Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
         MouseArea {
@@ -519,7 +546,9 @@ FloatingWindow {
       Loader {
         id: rows
         width: parent.width
-        source: ["SetAppearance.qml", "SetBar.qml", "SetMotion.qml", "SetNotifs.qml", "SetPower.qml", "SetShortcuts.qml", "SetAbout.qml"][win.page]
+        source: pageArea.s.file
+        // pages start fresh on each open: no half-typed password or search left running
+        active: win.visible
         onLoaded: { win.takeCity(); win.findTarget(); }
       }
       Item { width: 1; height: 2 }
@@ -539,8 +568,8 @@ FloatingWindow {
           opacity: (head ? flick.contentY > 1 : !flick.atYEnd && flick.contentHeight > flick.height) ? 1 : 0
           Behavior on opacity { NumberAnimation { duration: Theme.fast } }
           gradient: Gradient {
-            GradientStop { position: 0; color: head ? Theme.barBg : "transparent" }
-            GradientStop { position: 1; color: head ? "transparent" : Theme.barBg }
+            GradientStop { position: 0; color: head ? Theme.ui.base : "transparent" }
+            GradientStop { position: 1; color: head ? "transparent" : Theme.ui.base }
           }
         }
       }

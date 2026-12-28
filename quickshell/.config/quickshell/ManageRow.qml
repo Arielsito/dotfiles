@@ -1,0 +1,152 @@
+import QtQuick
+
+// a network or device: click opens its details and actions; Forget asks in the row
+Item {
+  id: root
+  property string title
+  property string sub
+  property bool line: true
+  // the card's last row: rounder bottom corners
+  property bool last: false
+  property bool open: false
+  property bool confirming: false
+  // in use: forgetting it disconnects
+  property bool inUse: false
+  signal toggle()
+  signal forget()
+  signal cancel()
+  property alias icon: tile.data
+  property alias trail: trailSlot.data
+  default property alias body: bodyCol.data
+  width: parent?.width ?? 0
+  height: head.height + (open ? panel.height : 0)
+  clip: true
+  Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+
+  Item {
+    id: head
+    width: parent.width
+    height: 58
+    activeFocusOnTab: true
+    Keys.onSpacePressed: root.toggle()
+    Keys.onReturnPressed: root.toggle()
+    // follows the card's corners at the first and last row
+    Hover {
+      color: Theme.ui.hover
+      anchors.margins: 6
+      on: headArea.containsMouse || head.activeFocus
+      topLeftRadius: root.line ? 12 : 18
+      topRightRadius: topLeftRadius
+      bottomLeftRadius: root.last && !root.open ? 18 : 12
+      bottomRightRadius: bottomLeftRadius
+    }
+    Rectangle {
+      visible: root.line
+      x: 18
+      width: parent.width - 36
+      height: 1
+      color: Theme.ui.dim
+    }
+    Rectangle {
+      id: tile
+      x: 18
+      anchors.verticalCenter: parent.verticalCenter
+      width: 34
+      height: 34
+      radius: 10
+      color: root.inUse ? Qt.alpha(Theme.ui.accent, 0.16) : Theme.ui.dim
+      Behavior on color { ColorAnimation { duration: Theme.fast } }
+    }
+    Column {
+      x: tile.x + tile.width + 12
+      width: trailSlot.x - x - 12
+      anchors.verticalCenter: parent.verticalCenter
+      spacing: 2
+      Text {
+        width: parent.width
+        text: root.title
+        color: Theme.ui.fg
+        elide: Text.ElideRight
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        font.weight: Font.Medium
+      }
+      Text {
+        width: parent.width
+        visible: !!root.sub
+        text: root.sub
+        color: root.inUse ? Theme.ui.accent : Theme.ui.muted
+        elide: Text.ElideRight
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSmall
+      }
+    }
+    Item {
+      id: trailSlot
+      anchors.right: chev.left
+      anchors.rightMargin: 10
+      anchors.verticalCenter: parent.verticalCenter
+      width: childrenRect.width
+      height: childrenRect.height
+    }
+    Glyph {
+      id: chev
+      anchors.right: parent.right
+      anchors.rightMargin: 18
+      anchors.verticalCenter: parent.verticalCenter
+      name: "chevron"
+      scale: 0.8
+      rotation: root.open ? 90 : 0
+      color: Theme.ui.muted
+      Behavior on rotation { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+    }
+    MouseArea {
+      id: headArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: root.toggle()
+    }
+  }
+
+  // details, or the forget question in their place
+  Item {
+    id: panel
+    y: head.height
+    x: tile.x + tile.width + 12
+    width: parent.width - x - 18
+    height: (root.confirming ? ask.height : bodyCol.height) + 16
+    opacity: root.open ? 1 : 0
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+    Column {
+      id: bodyCol
+      width: parent.width
+      spacing: 10
+      opacity: root.confirming ? 0 : 1
+      visible: opacity > 0
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+    }
+    Column {
+      id: ask
+      width: parent.width
+      spacing: 10
+      opacity: root.confirming ? 1 : 0
+      visible: opacity > 0
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      Text {
+        width: parent.width
+        text: "Forget " + root.title + "?" + (root.inUse ? " You'll be disconnected." : "")
+        color: Theme.ui.fg
+        wrapMode: Text.Wrap
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSmall
+      }
+      Row {
+        spacing: 8
+        Pill { text: "Cancel"; enabled: root.confirming; onClicked: root.cancel() }
+        Pill { text: "Forget"; strong: true; enabled: root.confirming; onClicked: root.forget() }
+      }
+    }
+  }
+}

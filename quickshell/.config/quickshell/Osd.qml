@@ -128,6 +128,15 @@ Singleton {
 
   // wifi
   readonly property var wifiDev: (Networking.devices?.values ?? []).find(d => d?.type === DeviceType.Wifi) ?? null
+  // the same list for the CC and Settings: connected, then saved, then by name
+  readonly property var wifiList: (wifiDev?.networks?.values ?? [])
+    .filter(n => n?.name)
+    .sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || a.name.localeCompare(b.name))
+  // scanning while the CC or Settings asks for it
+  property bool scanCC: false
+  property bool scanSettings: false
+  readonly property bool scanning: !!wifiDev && (scanCC || scanSettings)
+  onScanningChanged: if (wifiDev) wifiDev.scannerEnabled = scanning
   readonly property var wifiNet: (wifiDev?.networks?.values ?? []).find(n => n?.connected) ?? null
   readonly property string ssid: wifiNet ? wifiNet.name : ""
   readonly property int wifiSignal: Networking.wifiEnabled && wifiNet ? Math.round(wifiNet.signalStrength * 100) : -1

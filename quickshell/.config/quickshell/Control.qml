@@ -30,6 +30,15 @@ Singleton {
 
   // bluetooth
   readonly property var adapter: Bluetooth.defaultAdapter
+  // the same list for the CC and Settings; unnamed devices left out
+  readonly property var btList: (Bluetooth.devices?.values ?? [])
+    .filter(d => d?.name && d.name !== d.address?.replace(/:/g, "-"))
+    .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name))
+  // looking for devices while the CC or Settings asks for it
+  property bool findCC: false
+  property bool findSettings: false
+  readonly property bool finding: !!adapter && (findCC || findSettings)
+  onFindingChanged: if (adapter) adapter.discovering = finding
   readonly property bool btOn: adapter?.enabled ?? false
   readonly property var btDevice: (Bluetooth.devices?.values ?? []).find(d => d?.connected) ?? null
   property bool canHibernate: false

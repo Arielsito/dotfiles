@@ -13,6 +13,10 @@ Item {
   property bool arrows: false
   // search fields only act on Enter
   property bool saveOnBlur: true
+  // passwords: dots, nothing kept
+  property bool secret: false
+  readonly property bool typing: input.activeFocus || !!input.text
+  function clear() { input.text = ""; }
   signal up()
   signal down()
   implicitWidth: 260
@@ -26,7 +30,7 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: 10
-    color: Qt.darker(Theme.dim, 1.8)
+    color: Theme.ui.field
   }
   MouseArea {
     id: area
@@ -39,7 +43,7 @@ Item {
     x: 14
     anchors.verticalCenter: parent.verticalCenter
     text: root.placeholder
-    color: Theme.muted
+    color: Theme.ui.muted
     font: input.font
     opacity: input.text ? 0 : 1
     Behavior on opacity { NumberAnimation { duration: Theme.fast } }
@@ -51,11 +55,12 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     clip: true
     maximumLength: root.maxLength
+    echoMode: root.secret ? TextInput.Password : TextInput.Normal
     activeFocusOnTab: true
     selectByMouse: true
-    color: Theme.fg
-    selectionColor: Qt.alpha(Theme.accent, 0.35)
-    selectedTextColor: Theme.fg
+    color: Theme.ui.fg
+    selectionColor: Qt.alpha(Theme.ui.accent, 0.35)
+    selectedTextColor: Theme.ui.fg
     font.family: Theme.font
     font.pixelSize: Theme.fontSize
     onAccepted: { root.accepted(text); focus = false; }

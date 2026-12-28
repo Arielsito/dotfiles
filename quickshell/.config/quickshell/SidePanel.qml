@@ -24,13 +24,9 @@ Item {
   onAskingChanged: frozen = asking ? current.map(n => n.name) : null
   readonly property var current: {
     if (kind === "wifi")
-      return (Osd.wifiDev?.networks?.values ?? [])
-        .filter(n => n?.name)
-        .sort((a, b) => (b.connected - a.connected) || (b.known - a.known) || a.name.localeCompare(b.name));
+      return Osd.wifiList;
     if (kind === "bluetooth")
-      return (Bluetooth.devices?.values ?? [])
-        .filter(d => d?.name && d.name !== d.address?.replace(/:/g, "-"))
-        .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || a.name.localeCompare(b.name));
+      return Control.btList;
     if (kind === "power")
       return Control.profiles.map(p => ({ profile: p })).concat(Osd.hasBattery ? [{ auto: true }] : []);
     if (kind === "focus")
@@ -48,20 +44,10 @@ Item {
 
   // scan only once the panel is fully out
   readonly property bool scanning: opacity === 1 && Control.panel === kind && (kind !== "bluetooth" || Control.btOn)
-  onScanningChanged: {
-    if (kind === "wifi" && Osd.wifiDev)
-      Osd.wifiDev.scannerEnabled = scanning;
-    if (kind === "bluetooth" && Control.adapter)
-      Control.adapter.discovering = scanning;
-  }
+  Binding { target: Osd; property: "scanCC"; value: root.scanning && root.kind === "wifi" }
+  Binding { target: Control; property: "findCC"; value: root.scanning && root.kind === "bluetooth" }
 
   onKindChanged: asking = ""
-  Component.onDestruction: {
-    if (kind === "wifi" && Osd.wifiDev)
-      Osd.wifiDev.scannerEnabled = false;
-    if (kind === "bluetooth" && Control.adapter)
-      Control.adapter.discovering = false;
-  }
   // a half-typed password never survives closing the list
   Connections {
     target: Control
@@ -186,7 +172,7 @@ Item {
     x: 8
     y: head.y + head.height + 12
     width: root.width - 16
-    height: root.height - y - 10 - (battery.visible ? battery.height + 12 : 0)
+    height: root.height - y - 10 - (battery.visible ? battery.height + 12 : 0) - (manage.visible ? manage.height + 4 : 0)
     clip: true
     spacing: 2
     boundsBehavior: Flickable.DragAndOvershootBounds
@@ -446,6 +432,50 @@ Item {
             font: psk.font
           }
         }
+      }
+    }
+  }
+
+  // wifi, bluetooth: the rest is in Settings
+  Item {
+    id: manage
+    visible: root.kind === "wifi" || root.kind === "bluetooth"
+    x: 8
+    width: root.width - 16
+    height: 40
+    anchors.bottom: parent.bottom
+    anchors.bottomMargin: 8
+    Rectangle {
+      x: root.pad - 8
+      width: parent.width - 2 * x
+      height: 1
+      color: Theme.dim
+    }
+    Hover { radius: 12; on: manageArea.containsMouse }
+    Label {
+      x: root.pad - 8
+      anchors.verticalCenter: parent.verticalCenter
+      text: "Manage…"
+      color: Theme.muted
+      font.pixelSize: Theme.fontLabel
+    }
+    Glyph {
+      anchors.right: parent.right
+      anchors.rightMargin: root.pad - 8
+      anchors.verticalCenter: parent.verticalCenter
+      name: "chevron"
+      scale: 0.7
+      color: Theme.muted
+    }
+    MouseArea {
+      id: manageArea
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: {
+        const k = root.kind;
+        Control.close();
+        Settings.show(k);
       }
     }
   }
