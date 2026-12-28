@@ -28,10 +28,11 @@ Item {
     radius: height / 2
     color: "transparent"
     border.width: 1
-    border.color: root.activeFocus ? Qt.alpha(Theme.accent, 0.6) : "transparent"
+    border.color: root.activeFocus ? Qt.alpha(Theme.ui.accent, 0.6) : "transparent"
     Behavior on border.color { ColorAnimation { duration: Theme.fast } }
   }
   TickSlider {
+    pal: Theme.ui
     x: 6
     width: parent.width - valueText.width - 22
     anchors.verticalCenter: parent.verticalCenter
@@ -46,7 +47,7 @@ Item {
     width: 52
     horizontalAlignment: Text.AlignRight
     text: root.label(root.value)
-    color: Theme.fg
+    color: Theme.ui.fg
     font.family: Theme.font
     font.pixelSize: Theme.fontLabel
     font.weight: Font.Medium

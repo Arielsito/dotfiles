@@ -28,7 +28,7 @@ Item {
     radius: height / 2
     color: "transparent"
     border.width: 1
-    border.color: root.activeFocus ? Qt.alpha(Theme.accent, 0.6) : Theme.dim
+    border.color: root.activeFocus ? Qt.alpha(Theme.ui.accent, 0.6) : Theme.ui.dim
     Behavior on border.color { ColorAnimation { duration: Theme.fast } }
   }
   Rectangle {
@@ -37,7 +37,7 @@ Item {
     width: root.segW
     height: parent.height - 8
     radius: height / 2
-    color: Qt.alpha(Theme.accent, 0.18)
+    color: Qt.alpha(Theme.ui.accent, 0.18)
     opacity: root.idx >= 0 ? 1 : 0
     Behavior on x { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     Behavior on opacity { NumberAnimation { duration: Theme.fast } }
@@ -56,7 +56,7 @@ Item {
         Text {
           anchors.centerIn: parent
           text: seg.modelData.label
-          color: root.idx === seg.index ? Theme.accent : segArea.containsMouse ? Theme.fg : Theme.muted
+          color: root.idx === seg.index ? Theme.ui.accent : segArea.containsMouse ? Theme.ui.fg : Theme.ui.muted
           font.family: Theme.font
           font.pixelSize: Theme.fontLabel
           font.weight: Font.Medium

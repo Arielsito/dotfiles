@@ -83,7 +83,7 @@ Column {
         verticalAlignment: Text.AlignBottom
         bottomPadding: 10
         text: group.modelData.name
-        color: Theme.muted
+        color: Theme.ui.muted
         font.family: Theme.font
         font.pixelSize: Theme.fontLabel
         font.weight: Font.DemiBold
@@ -95,7 +95,7 @@ Column {
           required property var modelData
           width: parent.width
           height: 40
-          Rectangle { x: 18; width: parent.width - 36; height: 1; color: Theme.dim }
+          Rectangle { x: 18; width: parent.width - 36; height: 1; color: Theme.ui.dim }
           // key chips
           Row {
             x: 18
@@ -110,12 +110,12 @@ Column {
                 radius: 8
                 color: "transparent"
                 border.width: 1
-                border.color: Theme.dim
+                border.color: Theme.ui.dim
                 Text {
                   id: keyText
                   anchors.centerIn: parent
                   text: parent.modelData
-                  color: Theme.fg
+                  color: Theme.ui.fg
                   font.family: Theme.font
                   font.pixelSize: Theme.fontSmall
                   font.weight: Font.Medium
@@ -130,7 +130,7 @@ Column {
             width: parent.width * 0.55
             horizontalAlignment: Text.AlignRight
             text: bind.modelData.what
-            color: Theme.muted
+            color: Theme.ui.muted
             elide: Text.ElideLeft
             font.family: Theme.font
             font.pixelSize: Theme.fontLabel

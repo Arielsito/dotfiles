@@ -2,6 +2,8 @@ import QtQuick
 
 Item {
   id: root
+  // colors; Settings passes Theme.ui
+  property var pal: Theme
 
   property real value: 0
   property bool muted: false
@@ -38,7 +40,7 @@ Item {
       height: 6 + 12 * hill
       y: (root.height - height) / 2
       radius: 1
-      color: root.muted ? (d < 0.5 ? Theme.muted : Theme.dim) : d < 0.5 ? Qt.lighter(Theme.accent, 1.3) : filled ? Theme.accent : Theme.dim
+      color: root.muted ? (d < 0.5 ? root.pal.muted : root.pal.dim) : d < 0.5 ? Qt.lighter(root.pal.accent, 1.3) : filled ? root.pal.accent : root.pal.dim
       opacity: filled && !root.muted ? 0.7 + 0.3 * hill : 1
     }
   }

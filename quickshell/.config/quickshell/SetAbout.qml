@@ -27,14 +27,14 @@ Column {
   }
 
   SettingCard {
-    SettingRow { line: false; title: "niri"; Text { text: root.niri || "…"; color: Theme.muted; font.family: Theme.font; font.pixelSize: Theme.fontLabel } }
-    SettingRow { title: "Quickshell"; Text { text: root.qs || "…"; color: Theme.muted; font.family: Theme.font; font.pixelSize: Theme.fontLabel } }
-    SettingRow { title: "Qt"; Text { text: root.qt || "…"; color: Theme.muted; font.family: Theme.font; font.pixelSize: Theme.fontLabel } }
+    SettingRow { line: false; title: "niri"; Text { text: root.niri || "…"; color: Theme.ui.muted; font.family: Theme.font; font.pixelSize: Theme.fontLabel } }
+    SettingRow { title: "Quickshell"; Text { text: root.qs || "…"; color: Theme.ui.muted; font.family: Theme.font; font.pixelSize: Theme.fontLabel } }
+    SettingRow { title: "Qt"; Text { text: root.qt || "…"; color: Theme.ui.muted; font.family: Theme.font; font.pixelSize: Theme.fontLabel } }
     SettingRow {
       title: "Dotfiles"
       Text {
         text: root.repo.replace(/^https:\/\//, "") || "…"
-        color: repoArea.containsMouse ? Theme.accent : Theme.fg
+        color: repoArea.containsMouse ? Theme.ui.accent : Theme.ui.fg
         font.family: Theme.font
         font.pixelSize: Theme.fontLabel
         font.underline: repoArea.containsMouse

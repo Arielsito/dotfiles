@@ -9,7 +9,7 @@ Rectangle {
   radius: 24
   color: "transparent"
   border.width: 1
-  border.color: Theme.dim
+  border.color: Theme.ui.dim
   Column {
     id: col
     width: parent.width

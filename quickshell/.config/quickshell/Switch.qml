@@ -17,9 +17,9 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: height / 2
-    color: Qt.alpha(Theme.accent, 0.85 * root.t)
+    color: Qt.alpha(Theme.ui.accent, 0.85 * root.t)
     border.width: 1
-    border.color: root.activeFocus ? Qt.alpha(Theme.accent, 0.6) : root.t > 0.5 ? "transparent" : Theme.dim
+    border.color: root.activeFocus ? Qt.alpha(Theme.ui.accent, 0.6) : root.t > 0.5 ? "transparent" : Theme.ui.dim
     Behavior on border.color { ColorAnimation { duration: Theme.fast } }
   }
   Rectangle {
@@ -28,7 +28,7 @@ Item {
     width: 16
     height: 16
     radius: 8
-    color: root.t > 0.5 ? Theme.barBg : Theme.fg
+    color: root.t > 0.5 ? Theme.ui.base : Theme.ui.fg
     Behavior on color { ColorAnimation { duration: Theme.fast } }
   }
   MouseArea {

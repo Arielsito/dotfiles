@@ -25,7 +25,7 @@ Item {
     width: parent.width - 16
     height: parent.height - 8
     radius: 12
-    color: Qt.alpha(Theme.accent, 0.1)
+    color: Qt.alpha(Theme.ui.accent, 0.1)
     opacity: root.glow
   }
 
@@ -34,7 +34,7 @@ Item {
     x: 18
     width: parent.width - 36
     height: 1
-    color: Theme.dim
+    color: Theme.ui.dim
   }
   Column {
     id: texts
@@ -45,7 +45,7 @@ Item {
     Text {
       width: parent.width
       text: root.title
-      color: Theme.fg
+      color: Theme.ui.fg
       elide: Text.ElideRight
       font.family: Theme.font
       font.pixelSize: Theme.fontSize
@@ -55,7 +55,7 @@ Item {
       width: parent.width
       visible: !!root.sub
       text: root.sub
-      color: Theme.muted
+      color: Theme.ui.muted
       wrapMode: Text.Wrap
       font.family: Theme.font
       font.pixelSize: Theme.fontSmall

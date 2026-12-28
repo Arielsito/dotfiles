@@ -59,14 +59,14 @@ Column {
             radius: height / 2
             color: "transparent"
             border.width: 1
-            border.color: parent.activeFocus || autoArea.containsMouse ? Qt.alpha(Theme.accent, 0.6) : Theme.dim
+            border.color: parent.activeFocus || autoArea.containsMouse ? Qt.alpha(Theme.ui.accent, 0.6) : Theme.ui.dim
             Behavior on border.color { ColorAnimation { duration: Theme.fast } }
           }
           Text {
             id: autoText
             anchors.centerIn: parent
             text: "Automatic"
-            color: Theme.fg
+            color: Theme.ui.fg
             font.family: Theme.font
             font.pixelSize: Theme.fontLabel
             font.weight: Font.Medium
@@ -123,13 +123,13 @@ Column {
             required property int index
             width: resultCol.width
             height: 34
-            Hover { radius: 12; on: resArea.containsMouse || res.index === query.sel }
+            Hover { color: Theme.ui.hover; radius: 12; on: resArea.containsMouse || res.index === query.sel }
             Text {
               x: 12
               width: parent.width - 24
               anchors.verticalCenter: parent.verticalCenter
               text: res.modelData.label
-              color: Theme.fg
+              color: Theme.ui.fg
               elide: Text.ElideRight
               font.family: Theme.font
               font.pixelSize: Theme.fontSize
