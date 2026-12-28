@@ -56,37 +56,37 @@ Singleton {
   readonly property int padding: 14
   readonly property int spacing: 12
 
-  // motion: every animation picks one of these
-  readonly property int quick: 120
-  readonly property int fast: 150
-  readonly property int base: 250
-  readonly property int morph: 300
-  readonly property int drum: 320
+  // motion: every animation picks one of these; speed from settings
+  readonly property int quick: Math.round(120 * Settings.speed)
+  readonly property int fast: Math.round(150 * Settings.speed)
+  readonly property int base: Math.round(250 * Settings.speed)
+  readonly property int morph: Math.round(300 * Settings.speed)
+  readonly property int drum: Math.round(320 * Settings.speed)
   readonly property int pulse: 1600
   // hold to confirm
   readonly property int hold: 900
   // how far the island drops when it opens
   readonly property real osdDrop: 5
   // lock: the clock flying between the bar and the center
-  readonly property int lockMorph: 480
+  readonly property int lockMorph: Math.round(480 * Settings.speed)
   // idle, minutes
-  readonly property int idleDim: 8
-  readonly property int idleLock: 10
-  readonly property int idleOff: 12
-  readonly property int idleSuspend: 30
-  readonly property int rebound: 450
+  readonly property int idleDim: Settings.idleDim
+  readonly property int idleLock: Settings.idleLock
+  readonly property int idleOff: Settings.idleOff
+  readonly property int idleSuspend: Settings.idleSuspend
+  readonly property int rebound: Math.round(450 * Settings.speed)
   // list rows: cascade in, clear-all stagger
-  readonly property int cascade: 40
-  readonly property int stagger: 50
+  readonly property int cascade: Math.round(40 * Settings.speed)
+  readonly property int stagger: Math.round(50 * Settings.speed)
   // island edges
-  readonly property real stiffness: 1600
+  readonly property real stiffness: 1600 / (Settings.speed * Settings.speed)
   readonly property real damping: 1.4
   // lock clock landing: softer, so it lands round instead of braking hard
-  readonly property real clockStiffness: 680
-  readonly property real clockDamping: 0.7
+  readonly property real clockStiffness: 680 / (Settings.speed * Settings.speed)
+  readonly property real clockDamping: Settings.reduced ? 1 : 0.7
   // osd and lock prompt
-  readonly property real bounce: 0.5
+  readonly property real bounce: Settings.reduced ? 1 : 0.5
 
   // history group window
-  readonly property int groupWindow: 3600000
+  readonly property int groupWindow: Settings.groupWindow
 }
