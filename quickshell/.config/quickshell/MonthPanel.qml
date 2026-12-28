@@ -33,7 +33,6 @@ Item {
 
   // back on today each time it opens
   onVisibleChanged: if (visible) {
-    searching = false;
     slide.stop();
     grid.shift = 0;
     year = today.getFullYear();
@@ -94,30 +93,20 @@ Item {
     }
   }
 
-  // weather: click to pick a city
-  property bool searching: false
-  function find() {
-    searching = true;
-    query.text = "";
-    searchBox.sel = 0;
-    Weather.matches = [];
-    query.forceActiveFocus();
-  }
-  function done() {
-    searching = false;
-    root.forceActiveFocus();
-  }
+  // weather: the city is picked in settings
   Hover { anchors.fill: weatherArea; radius: 14; on: weatherArea.containsMouse }
   MouseArea {
     id: weatherArea
-    visible: !root.searching
     x: root.pad - 10
     y: root.pad - 8
     width: root.side + 20
     height: (Weather.located ? cityRow.y + cityRow.height : 60) + 16
     hoverEnabled: true
     cursorShape: Qt.PointingHandCursor
-    onClicked: root.find()
+    onClicked: {
+      Shell.close("month", true);
+      Settings.show("bar");
+    }
   }
 
   Column {
@@ -126,9 +115,6 @@ Item {
     y: root.pad
     width: root.side
     spacing: 6
-    opacity: root.searching ? 0 : 1
-    visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     Row {
       spacing: 12
       // back to the hub
@@ -217,90 +203,6 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             value: modelData.humidity
           }
-        }
-      }
-    }
-  }
-
-  // city search
-  Column {
-    id: searchBox
-    x: root.pad
-    y: root.pad
-    width: root.side
-    spacing: 4
-    opacity: root.searching ? 1 : 0
-    visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-    property int sel: 0
-
-    Rectangle {
-      width: root.side
-      height: 36
-      radius: 18
-      color: "transparent"
-      border.width: 1
-      border.color: Theme.dim
-      TextInput {
-        id: query
-        anchors.fill: parent
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
-        verticalAlignment: TextInput.AlignVCenter
-        color: Theme.fg
-        font.family: Theme.font
-        font.pixelSize: Theme.fontSize
-        clip: true
-        // default selection
-        onTextChanged: {
-          searchBox.sel = Weather.manual && text.trim().length >= 3 ? 1 : 0;
-          Weather.search(text);
-        }
-        Keys.onEscapePressed: root.done()
-        Keys.onUpPressed: searchBox.sel = Math.max(0, searchBox.sel - 1)
-        Keys.onDownPressed: searchBox.sel = Math.min(Math.max(0, results.count - 1), searchBox.sel + 1)
-        Keys.onReturnPressed: results.choose(searchBox.sel)
-        Text {
-          visible: !query.text
-          anchors.verticalCenter: parent.verticalCenter
-          text: "Search a city"
-          color: Theme.muted
-          font: query.font
-        }
-      }
-    }
-    // results
-    Repeater {
-      id: results
-      model: (Weather.manual ? [{ auto: true, label: "Automatic" + (Weather.auto?.city ? " · " + Weather.auto.city : "") }] : []).concat(Weather.matches)
-      function choose(i) {
-        const m = model[i];
-        if (!m)
-          return;
-        m.auto ? Weather.useAuto() : Weather.pick({ city: m.city, lat: m.lat, lon: m.lon });
-        root.done();
-      }
-      Item {
-        required property var modelData
-        required property int index
-        width: root.side
-        height: 30
-        Hover { anchors.fill: parent; radius: 10; on: pickArea.containsMouse || index === searchBox.sel }
-        Label {
-          x: 12
-          width: parent.width - 24
-          anchors.verticalCenter: parent.verticalCenter
-          text: modelData.label
-          color: modelData.auto ? Theme.accent : Theme.fg
-          font.weight: Font.Medium
-          elide: Text.ElideRight
-        }
-        MouseArea {
-          id: pickArea
-          anchors.fill: parent
-          hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
-          onClicked: results.choose(index)
         }
       }
     }
