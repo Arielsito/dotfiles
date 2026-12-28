@@ -13,8 +13,6 @@ Item {
   property bool arrows: false
   // search fields only act on Enter
   property bool saveOnBlur: true
-  // search: a filled rectangle in the selected color, no outline
-  property bool filled: false
   signal up()
   signal down()
   implicitWidth: 260
@@ -24,13 +22,11 @@ Item {
   Component.onCompleted: input.text = text
   function focusIn() { input.forceActiveFocus(); }
 
+  // filled, a shade under the selected color, no outline
   Rectangle {
     anchors.fill: parent
-    radius: root.filled ? 10 : height / 2
-    color: root.filled ? Qt.darker(Theme.dim, 1.8) : "transparent"
-    border.width: root.filled ? 0 : 1
-    border.color: input.activeFocus ? Qt.alpha(Theme.accent, 0.6) : area.containsMouse ? Theme.occupied : Theme.dim
-    Behavior on border.color { ColorAnimation { duration: Theme.fast } }
+    radius: 10
+    color: Qt.darker(Theme.dim, 1.8)
   }
   MouseArea {
     id: area

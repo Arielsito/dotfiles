@@ -211,7 +211,6 @@ FloatingWindow {
         y: 50
         width: side.width
         placeholder: "Search"
-        filled: true
         height: 36
         saveOnBlur: false
         arrows: win.hits.length > 0
