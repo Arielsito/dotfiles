@@ -13,8 +13,16 @@ Item {
 
   readonly property string title: ({ wifi: "Wi-Fi", bluetooth: "Bluetooth", output: "Sound output", input: "Microphone", power: "Power", focus: "Focus", awake: "Awake", night: "Night light" })[kind] ?? ""
 
-  // shown kind, stable order
+  // shown kind, stable order; held still while a password is typed
   readonly property var items: {
+    if (!asking || !frozen)
+      return current;
+    const by = new Map(current.map(n => [n.name, n]));
+    return frozen.map(k => by.get(k)).filter(Boolean);
+  }
+  property var frozen: null
+  onAskingChanged: frozen = asking ? current.map(n => n.name) : null
+  readonly property var current: {
     if (kind === "wifi")
       return (Osd.wifiDev?.networks?.values ?? [])
         .filter(n => n?.name)
@@ -405,10 +413,8 @@ Item {
         y: 58
         width: parent.width - x - 10
         height: 32
-        radius: 16
-        color: "transparent"
-        border.width: 1
-        border.color: psk.activeFocus ? Theme.accent : Theme.dim
+        radius: 10
+        color: Qt.darker(Theme.dim, 1.8)
         TextInput {
           id: psk
           anchors.fill: parent
