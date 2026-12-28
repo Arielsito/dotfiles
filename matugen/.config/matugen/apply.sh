@@ -63,5 +63,15 @@ for s in $(busctl --user list 2>/dev/null | grep -o "org.pwmt.zathura.PID-[0-9]*
   busctl --user call "$s" /org/pwmt/zathura org.pwmt.zathura ExecuteCommand s source >/dev/null
 done
 
-# firefox (pywalfox)
-if command -v pywalfox >/dev/null; then pywalfox update; fi
+# firefox (pywalfox): its light or dark template, then the colors; a theme from the store is left alone
+# shortcut: Firefox writes prefs.js a moment after a theme change, and a closed Firefox keeps its last mode
+if command -v pywalfox >/dev/null; then
+  prefs=$(ls "$HOME"/.config/mozilla/firefox/*.default*/prefs.js "$HOME"/.mozilla/firefox/*.default*/prefs.js 2>/dev/null | head -1)
+  theme=$(sed -n 's/.*"extensions.activeThemeID", "\([^"]*\)".*/\1/p' "$prefs" 2>/dev/null)
+  case "$theme" in
+    "" | default-theme@mozilla.org | pywalfox@frewacom.org)
+      pywalfox "$mode" >/dev/null 2>&1 || true
+      pywalfox update >/dev/null 2>&1 || true
+      ;;
+  esac
+fi
