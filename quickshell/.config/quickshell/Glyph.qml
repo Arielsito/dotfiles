@@ -46,17 +46,17 @@ Item {
       Shape {
         anchors.fill: parent
         preferredRendererType: Shape.CurveRenderer
+        // a round palette, the thumb hole bitten out at the lower right
         Stroke {
-          startX: 9; startY: 2
-          PathArc { x: 9; y: 16; radiusX: 7; radiusY: 7; direction: PathArc.Counterclockwise }
-          PathArc { x: 11.2; y: 13.4; radiusX: 1.7; radiusY: 1.7 }
-          PathArc { x: 14.2; y: 10.6; radiusX: 2.4; radiusY: 2.4; direction: PathArc.Counterclockwise }
-          PathArc { x: 9; y: 2; radiusX: 7; radiusY: 7; direction: PathArc.Counterclockwise }
+          startX: 15.41; startY: 11.82
+          PathArc { x: 11.82; y: 15.41; radiusX: 7; radiusY: 7; useLargeArc: true; direction: PathArc.Counterclockwise }
+          PathArc { x: 15.41; y: 11.82; radiusX: 2.6; radiusY: 2.6; useLargeArc: true }
         }
       }
-      Rectangle { x: 4.6; y: 7.4; width: 2.6; height: 2.6; radius: 1.3; color: root.color }
-      Rectangle { x: 7.7; y: 4.4; width: 2.6; height: 2.6; radius: 1.3; color: root.color }
-      Rectangle { x: 11.2; y: 6; width: 2.6; height: 2.6; radius: 1.3; color: root.color }
+      Rectangle { x: 4.94 - 1.1; y: 10.09 - 1.1; width: 2.2; height: 2.2; radius: 1.1; color: root.color }
+      Rectangle { x: 5.78 - 1.1; y: 6.3 - 1.1; width: 2.2; height: 2.2; radius: 1.1; color: root.color }
+      Rectangle { x: 9.37 - 1.1; y: 4.82 - 1.1; width: 2.2; height: 2.2; radius: 1.1; color: root.color }
+      Rectangle { x: 12.64 - 1.1; y: 6.9 - 1.1; width: 2.2; height: 2.2; radius: 1.1; color: root.color }
     }
   }
 
@@ -418,6 +418,32 @@ Item {
     }
   }
 
+  // lock, outlined
+  Component {
+    id: lockLineIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        startX: 5.6; startY: 8.6
+        PathLine { x: 5.6; y: 6.4 }
+        PathArc { x: 12.4; y: 6.4; radiusX: 3.4; radiusY: 3.4 }
+        PathLine { x: 12.4; y: 8.6 }
+        PathMove { x: 6; y: 8.6 }
+        PathLine { x: 12; y: 8.6 }
+        PathArc { x: 14.4; y: 11; radiusX: 2.4; radiusY: 2.4 }
+        PathLine { x: 14.4; y: 14.2 }
+        PathArc { x: 12; y: 16.6; radiusX: 2.4; radiusY: 2.4 }
+        PathLine { x: 6; y: 16.6 }
+        PathArc { x: 3.6; y: 14.2; radiusX: 2.4; radiusY: 2.4 }
+        PathLine { x: 3.6; y: 11 }
+        PathArc { x: 6; y: 8.6; radiusX: 2.4; radiusY: 2.4 }
+        PathMove { x: 9; y: 11.6 }
+        PathLine { x: 9; y: 13.6 }
+      }
+    }
+  }
+
   // bell
   Component {
     id: bellIcon
@@ -742,6 +768,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon, palette: paletteIcon, clock: clockIcon, motion: motionIcon, keyboard: keyboardIcon, info: infoIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, lock: lockIcon, lockLine: lockLineIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon, palette: paletteIcon, clock: clockIcon, motion: motionIcon, keyboard: keyboardIcon, info: infoIcon })[root.name] ?? null
   }
 }

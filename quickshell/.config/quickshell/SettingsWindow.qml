@@ -16,9 +16,12 @@ FloatingWindow {
     if (!visible) {
       Settings.open = false;
       reset.held = false;
+      target = "";
+      search.edited = "";
     }
     shown = 0;
     if (visible) {
+      flick.contentY = 0;
       enter.restart();
       root.forceActiveFocus();
     }
@@ -27,9 +30,9 @@ FloatingWindow {
   readonly property var sections: [
     { icon: "palette", name: "Appearance", sub: "Dark or light, the terminal and the wallpapers.", keys: ["appearance"] },
     { icon: "clock", name: "Bar and Hub", sub: "The clock, the week and the weather.", keys: ["clock", "weather"] },
-    { icon: "motion", name: "Motion", sub: "How fast things move, and the bounces.", keys: ["motion"] },
+    { icon: "motion", name: "Motion", sub: "How fast things move.", keys: ["motion"] },
     { icon: "bell", name: "Notifications", sub: "How long they stay, grouping and rules per app.", keys: ["notifications"] },
-    { icon: "lock", name: "Power and lock", sub: "When the screen dims, locks, turns off and sleeps.", keys: ["idle"] },
+    { icon: "lockLine", name: "Power and lock", sub: "When the screen dims, locks, turns off and sleeps.", keys: ["idle"] },
     { icon: "keyboard", name: "Shortcuts", sub: "Your keys, read from niri.", keys: [] },
     { icon: "info", name: "About", sub: "Versions and the dotfiles.", keys: [] }
   ]
@@ -38,7 +41,111 @@ FloatingWindow {
   property int page: 0
   onSelChanged: {
     reset.held = false;
+    target = "";
     swap.restart();
+  }
+
+  // the hub's weather opens here on the city search
+  property bool cityFocus: false
+  Connections {
+    target: Settings
+    function onWantChanged() {
+      if (!Settings.want)
+        return;
+      const i = ({ bar: 1 })[Settings.want] ?? 0;
+      win.cityFocus = Settings.want === "bar";
+      Settings.want = "";
+      // straight to it, no fade from the last section
+      win.sel = i;
+      swap.stop();
+      pageArea.opacity = 1;
+      win.page = i;
+      flick.contentY = 0;
+      win.takeCity();
+    }
+  }
+  function takeCity() {
+    if (cityFocus && visible && rows.item && rows.item.focusCity) {
+      cityFocus = false;
+      rows.item.focusCity();
+    }
+  }
+  // search: every row, its section and words people may type
+  readonly property var index: [
+    { t: "Mode", p: 0, k: "dark light theme" }, { t: "Terminal opacity", p: 0, k: "foot transparency alpha" }, { t: "Wallpaper folder", p: 0, k: "background pictures" },
+    { t: "Clock", p: 1, k: "24 12 hour time am pm format" }, { t: "Week starts on", p: 1, k: "sunday monday calendar" }, { t: "Temperature", p: 1, k: "celsius fahrenheit weather unit" }, { t: "City", p: 1, k: "weather location" },
+    { t: "Speed", p: 2, k: "animation fast slow" },
+    { t: "Duration", p: 3, k: "popup time seconds" }, { t: "Group within", p: 3, k: "grouping stack" }, { t: "Per app", p: 3, k: "mute hide rules apps" },
+    { t: "Dim the screen", p: 4, k: "idle brightness" }, { t: "Lock", p: 4, k: "idle" }, { t: "Turn the screen off", p: 4, k: "idle display monitor" }, { t: "Suspend", p: 4, k: "sleep battery idle" }, { t: "Lock message", p: 4, k: "text" },
+    { t: "Shortcuts", p: 5, k: "keys binds keyboard niri" },
+    { t: "niri", p: 6, k: "about versions quickshell qt" }, { t: "Dotfiles", p: 6, k: "repo github" }
+  ]
+  property string query: ""
+  readonly property var hits: {
+    const q = Weather.plain(query).replace(/\s+/g, "");
+    if (!q)
+      return [];
+    // fuzzy, the title counts double over the section and its words
+    const words = r => (sections[r.p].name + " " + r.k).split(" ").map(w => Weather.fuzzy(q, Weather.plain(w)));
+    return index
+      .map(r => ({ r: r, s: Math.max(2 * Weather.fuzzy(q, Weather.plain(r.t).replace(/\s+/g, "")), ...words(r)) }))
+      .filter(x => x.s >= 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, 7)
+      .map(x => x.r);
+  }
+  property int hit: 0
+  onHitsChanged: hit = 0
+  // the row a search picked, found once its page is loaded
+  property string target: ""
+  function choose(r) {
+    if (!r)
+      return;
+    search.edited = "";
+    root.forceActiveFocus();
+    if (sel !== r.p)
+      sel = r.p;
+    target = r.t;
+    if (page === r.p && !swap.running)
+      findTarget();
+  }
+  function findTarget() {
+    if (!target || !rows.item)
+      return;
+    const walk = it => {
+      if (it.title === win.target && it.glow !== undefined)
+        return it;
+      for (const c of it.children) {
+        const f = walk(c);
+        if (f)
+          return f;
+      }
+      return null;
+    };
+    const row = walk(rows.item);
+    target = "";
+    if (row) {
+      // the page was just loaded: place its rows before measuring
+      for (let p = row.parent; p; p = p.parent)
+        if (p.forceLayout)
+          p.forceLayout();
+      flick.reveal(row);
+      row.flash();
+    }
+  }
+  function inside(item) {
+    for (let p = item; p; p = p.parent)
+      if (p === root)
+        return true;
+    return false;
+  }
+  // Tab past the fold scrolls to it
+  readonly property Item focused: root.Window.activeFocusItem
+  onFocusedChanged: {
+    // a field let go of the keys: the window takes them back
+    if (visible && !inside(focused))
+      Qt.callLater(() => { if (win.visible && !win.inside(win.focused)) root.forceActiveFocus(); });
+    flick.reveal(focused);
   }
 
   property real shown: 0
@@ -58,7 +165,20 @@ FloatingWindow {
     opacity: win.shown
     focus: true
     Keys.onEscapePressed: Settings.open = false
+    // a click on empty space takes the focus out of a field
+    MouseArea {
+      anchors.fill: parent
+      onPressed: root.forceActiveFocus()
+    }
+    // "/" goes to the search
     Keys.onPressed: e => {
+      if (e.text === "/") {
+        search.focusIn();
+        e.accepted = true;
+      } else
+        keys(e);
+    }
+    function keys(e) {
       if (e.key === Qt.Key_Up || e.key === Qt.Key_K) {
         win.sel = Math.max(0, win.sel - 1);
         e.accepted = true;
@@ -85,11 +205,80 @@ FloatingWindow {
       }
 
       // active pill, slides between rows
+      Field {
+        id: search
+        x: 0
+        y: 50
+        width: side.width
+        placeholder: "Search"
+        filled: true
+        height: 36
+        saveOnBlur: false
+        arrows: win.hits.length > 0
+        onEditedChanged: win.query = edited
+        onUp: win.hit = Math.max(0, win.hit - 1)
+        onDown: win.hit = Math.min(win.hits.length - 1, win.hit + 1)
+        onAccepted: win.choose(win.hits[win.hit])
+      }
+
+      // results replace the sections while searching
+      Column {
+        id: found
+        y: list.y
+        width: side.width
+        spacing: 4
+        opacity: win.query.trim() ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        Repeater {
+          model: win.hits
+          Item {
+            id: hitRow
+            required property var modelData
+            required property int index
+            width: found.width
+            height: 44
+            Rectangle {
+              anchors.fill: parent
+              radius: 12
+              color: Theme.dim
+              opacity: win.hit === hitRow.index ? 1 : 0
+              Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+            }
+            Hover { radius: 12; on: hitArea.containsMouse && win.hit !== hitRow.index }
+            Column {
+              x: 14
+              width: parent.width - 28
+              anchors.verticalCenter: parent.verticalCenter
+              Label { width: parent.width; text: hitRow.modelData.t }
+              Label { width: parent.width; text: win.sections[hitRow.modelData.p].name; color: Theme.muted; font.pixelSize: Theme.fontLabel }
+            }
+            MouseArea {
+              id: hitArea
+              anchors.fill: parent
+              enabled: !!win.query.trim()
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: win.choose(hitRow.modelData)
+            }
+          }
+        }
+        Label {
+          x: 14
+          visible: win.hits.length === 0
+          height: 44
+          verticalAlignment: Text.AlignVCenter
+          text: "Nothing found"
+          color: Theme.muted
+        }
+      }
+
       Rectangle {
         y: list.y + win.sel * (list.rowH + list.spacing)
+        opacity: list.opacity
         width: side.width
         height: list.rowH
-        radius: height / 2
+        radius: 12
         color: Theme.dim
         Behavior on y { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       }
@@ -97,8 +286,10 @@ FloatingWindow {
       Column {
         id: list
         readonly property int rowH: 44
-        y: 52
+        y: 96
         width: side.width
+        opacity: 1 - found.opacity
+        visible: opacity > 0
         spacing: 4
         Repeater {
           model: win.sections
@@ -109,7 +300,7 @@ FloatingWindow {
             readonly property bool active: win.sel === index
             width: list.width
             height: list.rowH
-            Hover { radius: height / 2; on: rowArea.containsMouse && !row.active }
+            Hover { radius: 12; on: rowArea.containsMouse && !row.active }
             Rectangle {
               x: 8
               anchors.verticalCenter: parent.verticalCenter
@@ -137,6 +328,7 @@ FloatingWindow {
             MouseArea {
               id: rowArea
               anchors.fill: parent
+              enabled: !win.query.trim()
               hoverEnabled: true
               cursorShape: Qt.PointingHandCursor
               onClicked: win.sel = row.index
@@ -166,9 +358,44 @@ FloatingWindow {
       SequentialAnimation {
         id: swap
         NumberAnimation { target: pageArea; property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.InCubic }
-        ScriptAction { script: win.page = win.sel }
+        ScriptAction { script: { win.page = win.sel; flick.contentY = 0; win.findTarget(); } }
         NumberAnimation { target: pageArea; property: "opacity"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
       }
+
+      Flickable {
+        id: flick
+        anchors.fill: parent
+        contentHeight: content.height
+        boundsBehavior: Flickable.StopAtBounds
+        clip: true
+        // keyboard focus below the fold: scroll to it
+        NumberAnimation { id: scroll; target: flick; property: "contentY"; duration: Theme.morph; easing.type: Easing.OutCubic }
+        onMovementStarted: scroll.stop()
+        function reveal(item) {
+          let p0 = item;
+          while (p0 && p0 !== content)
+            p0 = p0.parent;
+          if (!p0)
+            return;
+          const p = item.mapToItem(content, 0, 0);
+          const top = p.y - 24, bottom = p.y + item.height + 24;
+          let y = contentY;
+          if (top < contentY)
+            y = top;
+          else if (bottom > contentY + height)
+            y = bottom - height;
+          y = Math.max(0, Math.min(contentHeight - height, y));
+          if (Math.abs(y - contentY) > 1) {
+            scroll.to = y;
+            scroll.restart();
+          }
+        }
+      Column {
+        id: content
+        width: flick.width
+        spacing: 14
+        // empty space between the rows takes the focus out of a field
+        TapHandler { onTapped: root.forceActiveFocus() }
 
       // header card
       Rectangle {
@@ -217,7 +444,6 @@ FloatingWindow {
         id: reset
         visible: pageArea.s.keys.length > 0
         anchors.right: parent.right
-        y: card.height + 14
         width: resetText.implicitWidth + 32
         height: 34
         activeFocusOnTab: visible
@@ -288,6 +514,35 @@ FloatingWindow {
           onCanceled: reset.held = false
           // dragged off: no reset
           onContainsMouseChanged: if (!containsMouse && pressed) reset.held = false
+        }
+      }
+      // the section's rows
+      Loader {
+        id: rows
+        width: parent.width
+        source: ["SetAppearance.qml", "SetBar.qml", "SetMotion.qml", "SetNotifs.qml", "SetPower.qml", "SetShortcuts.qml", "SetAbout.qml"][win.page]
+        onLoaded: { win.takeCity(); win.findTarget(); }
+      }
+      Item { width: 1; height: 2 }
+      }
+      }
+
+      // edges fade while there's more to scroll
+      Repeater {
+        model: 2
+        Rectangle {
+          required property int index
+          readonly property bool head: index === 0
+          z: 2
+          width: flick.width
+          height: 24
+          y: head ? 0 : flick.height - height
+          opacity: (head ? flick.contentY > 1 : !flick.atYEnd && flick.contentHeight > flick.height) ? 1 : 0
+          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+          gradient: Gradient {
+            GradientStop { position: 0; color: head ? Theme.barBg : "transparent" }
+            GradientStop { position: 1; color: head ? "transparent" : Theme.barBg }
+          }
         }
       }
     }
