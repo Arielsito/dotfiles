@@ -20,21 +20,41 @@ Singleton {
     }
   }
 
-  readonly property color bg: c.bg ?? "#0f1013"
+  // the island is always dark; only Settings follows the mode (ui)
+  // an older flat file still works until matugen runs again
+  readonly property var d: c.dark ?? c
+  readonly property color bg: d.bg ?? "#0f1013"
   readonly property color barBg: "#000000"
-  readonly property color fg: c.fg ?? "#e6e6ea"
-  readonly property color muted: c.muted ?? "#8b919c"
-  readonly property color accent: c.accent ?? "#8fd6b0"
-  readonly property color occupied: c.occupied ?? "#6b6d76"
-  readonly property color accentDim: c.accentDim ?? "#3d6352"
-  readonly property color dim: c.dim ?? "#2b2d33"
+  readonly property color fg: d.fg ?? "#e6e6ea"
+  readonly property color muted: d.muted ?? "#8b919c"
+  readonly property color accent: d.accent ?? "#8fd6b0"
+  readonly property color occupied: d.occupied ?? "#6b6d76"
+  readonly property color accentDim: d.accentDim ?? "#3d6352"
+  readonly property color dim: d.dim ?? "#2b2d33"
   readonly property color hover: Qt.alpha(fg, 0.06)
   readonly property color rec: "#ff453a"
-  readonly property color danger: c.danger ?? "#e06c75"
-  readonly property color red: c.red ?? "#f07c7c"
-  readonly property color yellow: c.yellow ?? "#ecc86a"
-  readonly property color blue: c.blue ?? "#86b8f5"
-  readonly property color cyan: c.cyan ?? "#72d0dc"
+  readonly property color danger: d.danger ?? "#e06c75"
+  readonly property color red: d.red ?? "#f07c7c"
+  readonly property color yellow: d.yellow ?? "#ecc86a"
+  readonly property color blue: d.blue ?? "#86b8f5"
+  readonly property color cyan: d.cyan ?? "#72d0dc"
+  // Settings window
+  readonly property QtObject ui: QtObject {
+    readonly property var u: root.c.ui ?? root.c
+    readonly property bool light: root.c.mode === "light"
+    readonly property color base: light ? (u.surface ?? "#fdf9f0") : root.barBg
+    readonly property color bg: u.bg ?? root.bg
+    readonly property color fg: u.fg ?? root.fg
+    readonly property color muted: u.muted ?? root.muted
+    readonly property color accent: u.accent ?? root.accent
+    readonly property color occupied: u.occupied ?? root.occupied
+    readonly property color accentDim: u.accentDim ?? root.accentDim
+    readonly property color dim: u.dim ?? root.dim
+    readonly property color hover: Qt.alpha(fg, 0.06)
+    readonly property color danger: u.danger ?? root.danger
+    // text fields: a shade under the selected color
+    readonly property color field: Qt.darker(dim, light ? 1.06 : 1.8)
+  }
   readonly property color shadow: "#99000000"
 
   readonly property string font: "Inter Variable"
