@@ -13,7 +13,7 @@ Singleton {
   // typed password, shared by every screen
   property string buffer: ""
   // optional line under the date, from settings later
-  property string message: ""
+  readonly property string message: Settings.lockMessage
   readonly property bool checking: pam.active
   // a copy of the lock over the session: the clock flies between the bar and the center
   property bool curtain: false

@@ -25,5 +25,8 @@
     "lock": 10,
     "off": 12,
     "suspend": 30
+  },
+  "lock": {
+    "message": ""
   }
 }

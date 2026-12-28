@@ -13,7 +13,8 @@ Singleton {
     weather: { unit: "C" },
     motion: { speed: "normal", reduced: false },
     notifications: { duration: 4, group: 60, apps: {} },
-    idle: { dim: 8, lock: 10, off: 12, suspend: 30 }
+    idle: { dim: 8, lock: 10, off: 12, suspend: 30 },
+    lock: { message: "" }
   })
   // the file as read, last good one
   property var raw: ({})
@@ -29,14 +30,17 @@ Singleton {
   readonly property string timeText: ampm ? "h:mm AP" : "hh:mm"
   readonly property int weekStart: v.clock.weekStart === "monday" ? 1 : 0
   readonly property string unit: v.weather.unit
-  readonly property bool reduced: v.motion.reduced
-  readonly property real speed: reduced ? 0.6 : ({ slow: 1.3, normal: 1, fast: 0.75 })[v.motion.speed]
+  // shortcut: reduced motion is off until it's redesigned; the key is still read and kept
+  readonly property bool reduced: false
+  // reduced: half as long, and nothing bounces (Theme)
+  readonly property real speed: reduced ? 0.5 : ({ slow: 1.3, normal: 1, fast: 0.75 })[v.motion.speed]
   readonly property int notifDuration: v.notifications.duration * 1000
   readonly property int groupWindow: v.notifications.group * 60000
   readonly property int idleDim: v.idle.dim
   readonly property int idleLock: v.idle.lock
   readonly property int idleOff: v.idle.off
   readonly property int idleSuspend: v.idle.suspend
+  readonly property string lockMessage: v.lock.message
 
   // mute or hide, else ""
   function appRule(n) {
@@ -66,7 +70,8 @@ Singleton {
       group: x => isInt(x, 1, 1440),
       apps: x => typeof x === "object" && x !== null && !Array.isArray(x) && Object.values(x).every(oneOf("mute", "hide"))
     },
-    idle: { dim: x => isInt(x, 1, 240), lock: x => isInt(x, 1, 240), off: x => isInt(x, 1, 240), suspend: x => isInt(x, 1, 240) }
+    idle: { dim: x => isInt(x, 1, 240), lock: x => isInt(x, 1, 240), off: x => isInt(x, 1, 240), suspend: x => isInt(x, 1, 240) },
+    lock: { message: x => typeof x === "string" && x.length <= 80 }
   })
 
   function check(s) {
@@ -97,24 +102,60 @@ Singleton {
 
   // window
   property bool open: false
+  // the section to open on, taken by the window
+  property string want: ""
+  function show(name) {
+    open = true;
+    want = name;
+  }
   IpcHandler {
     target: "settings"
     function toggle(): void { root.open = !root.open; }
   }
 
+  // from the window: invalid values never reach the file
+  function set(sec, values) {
+    if (!loaded)
+      return false;
+    const s = JSON.parse(JSON.stringify(raw));
+    if (typeof s[sec] !== "object" || s[sec] === null || Array.isArray(s[sec]))
+      s[sec] = {};
+    for (const key in values) {
+      const ok = rules[sec] && rules[sec][key] ? rules[sec][key](values[key]) : false;
+      if (!ok) {
+        console.warn("settings: refused " + sec + "." + key);
+        return false;
+      }
+      s[sec][key] = values[key];
+    }
+    if (sec === "idle") {
+      const i = Object.assign({}, v.idle, s.idle);
+      if (!(i.dim < i.lock && i.lock < i.off))
+        return false;
+    }
+    save(s);
+    return true;
+  }
+
   // back to the defaults; the other sections stay as they are
   function reset(secs) {
-    if (!loaded)
-      return;
     const s = JSON.parse(JSON.stringify(raw));
     for (const sec of secs)
       s[sec] = JSON.parse(JSON.stringify(defaults[sec]));
+    save(s);
+  }
+  function save(s) {
+    if (!loaded)
+      return;
     raw = s;
     writer.text = JSON.stringify(s, null, 2) + "\n";
-    if (writer.running)
-      writer.dirty = true;
-    else
-      writer.write();
+    // a dragged slider writes once it rests
+    settle.restart();
+  }
+  Timer {
+    id: settle
+    interval: 200
+    onTriggered: writer.running ? (writer.dirty = true) : writer.write()
   }
   Process {
     id: writer
@@ -126,7 +167,7 @@ Singleton {
       running = true;
     }
     // after the last write, read once: catches edits made meanwhile
-    onExited: dirty ? write() : view.reload()
+    onExited: dirty ? write() : (settle.running || view.reload())
   }
 
   FileView {
@@ -135,7 +176,7 @@ Singleton {
     watchChanges: true
     printErrors: false
     // our own write: raw already has it
-    onFileChanged: if (!writer.running && !writer.dirty) reload()
+    onFileChanged: if (!writer.running && !writer.dirty && !settle.running) reload()
     onLoaded: {
       try {
         const s = JSON.parse(text());
