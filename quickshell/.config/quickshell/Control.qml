@@ -99,16 +99,20 @@ Singleton {
     property bool autoProfile: false
     property int nightTemp: 4000
     property bool nightAuto: false
+    // awake survives a reload of the shell
+    property bool awake: false
+    property int awakeFor: -1
+    property real awakeEnd: 0
   }
   // battery health
   readonly property var battery: (UPower.devices?.values ?? []).find(d => d?.isLaptopBattery) ?? null
   readonly property string batHealth: battery?.healthSupported ? Math.round(battery.healthPercentage) + "%" : ""
 
   // awake: Bar's IdleInhibitor follows this
-  property bool awake: false
+  property alias awake: saved.awake
   // minutes it was set for, -1 = until turned off
-  property int awakeFor: -1
-  property real awakeEnd: 0
+  property alias awakeFor: saved.awakeFor
+  property alias awakeEnd: saved.awakeEnd
   onAwakeChanged: if (!awake) awakeFor = -1
   function setAwake(min) {
     awakeFor = min;
