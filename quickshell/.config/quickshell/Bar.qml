@@ -202,15 +202,15 @@ PanelWindow {
   // shape: animates only while out
   property real whole: content === "osd" ? 0 : 1
   Behavior on whole {
-    enabled: root.split > 0
+    enabled: root.split > 0 && !Settings.reduced
     NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic }
   }
 
   readonly property bool opened: Osd.active || picking || reading || controlling || notifying || hubbing || timing || monthing || powering || capturing || listening || authing
   property real split: opened ? 1 : 0
-  Behavior on split { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
+  Behavior on split { enabled: !Settings.reduced; NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
 
-  onOpenedChanged: { fitWindow(); held = false; }
+  onOpenedChanged: { fitWindow(); held = false; swap(); }
 
   readonly property real h: Theme.barHeight + 6 * grow
   readonly property real sideBase: Math.max(statusArea.implicitWidth, leftArea.implicitWidth) + 22
@@ -230,14 +230,14 @@ PanelWindow {
                                   : content === "app" ? notif.implicitHeight : osdH
   property real osdHeight: osdTarget
   Behavior on osdHeight {
-    enabled: root.split > 0 && !history.resizing
+    enabled: root.split > 0 && !history.resizing && !Settings.reduced
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
   readonly property real osdDrop: Theme.osdDrop
   readonly property real hide: whole * split
   // all content fades in over the last 40% of the morph, out over the first 20%
   property real fadeAt: opened ? 0.6 : 0.8
-  Behavior on fadeAt { NumberAnimation { duration: Theme.fast } }
+  Behavior on fadeAt { enabled: !Settings.reduced; NumberAnimation { duration: Theme.fast } }
   readonly property real contentIn: Math.max(0, (split - fadeAt) / (1 - fadeAt))
   // tucked until bar height
   readonly property real tuck: Math.min(1, Math.max(hide * 2.5, whole * (mid.height - h) / 12))
@@ -245,7 +245,7 @@ PanelWindow {
   readonly property real tuckY: h / 2 * tuck
   // side content: tuck can drop in one frame
   property real sideShow: 1 - tuck
-  Behavior on sideShow { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  Behavior on sideShow { enabled: !Settings.reduced; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   // lock
   readonly property real lockShow: Lock.locked ? 0 : Lock.curtain ? 1 - Math.min(1, Lock.show / 0.04) : 1
   readonly property real overlap: (h / 2) * (1 - split)
@@ -274,7 +274,7 @@ PanelWindow {
                         : content === "app" ? notif.implicitWidth + 2 * appPad
                         : (Osd.kind === "notice" ? notice.implicitWidth : osd.implicitWidth) + 2 * osdPad
   Behavior on osdWidth {
-    enabled: root.split > 0
+    enabled: root.split > 0 && !Settings.reduced
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
   readonly property real midWidth: idleWidth + (osdWidth - idleWidth) * split
@@ -317,7 +317,7 @@ PanelWindow {
   readonly property bool sideWanted: controlling && Control.panel !== ""
   readonly property bool sideOut: sideWanted && leftKind(Control.panel) === sideLeft && sideShown !== ""
   property real sideT: sideOut ? 1 : 0
-  Behavior on sideT { NumberAnimation { duration: Theme.base; easing.type: Easing.InOutCubic } }
+  Behavior on sideT { enabled: !Settings.reduced; NumberAnimation { duration: Theme.base; easing.type: Easing.InOutCubic } }
   // content once full width
   property real sideIn: sideOut && sideT > 0.97 ? 1 : 0
   Behavior on sideIn { NumberAnimation { duration: root.sideOut ? Theme.quick : Theme.quick / 2; easing.type: Easing.OutCubic } }
@@ -328,7 +328,10 @@ PanelWindow {
   onSideOutChanged: {
     sidePopAnim.stop();
     sidePopSettle.stop();
-    (sideOut ? sidePopAnim : sidePopSettle).start();
+    if (Settings.reduced)
+      sidePop = 1;
+    else
+      (sideOut ? sidePopAnim : sidePopSettle).start();
   }
   NumberAnimation { id: sidePopSettle; target: root; property: "sidePop"; to: 1; duration: Theme.fast; easing.type: Easing.OutCubic }
   SequentialAnimation {
@@ -372,7 +375,7 @@ PanelWindow {
     fitWindow();
   }
   property real drip: dropping ? 1 : 0
-  Behavior on drip { NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
+  Behavior on drip { enabled: !Settings.reduced; NumberAnimation { duration: Theme.morph; easing.type: Easing.InOutCubic } }
   readonly property real dropIn: Math.max(0, (drip - 0.6) / 0.4)
   readonly property real dropGap: 8
   readonly property real dropTargetW: dropShown === "app" ? dropNotif.implicitWidth + 2 * appPad
@@ -381,11 +384,11 @@ PanelWindow {
   property real dropW: dropTargetW
   property real dropH: dropTargetH
   Behavior on dropW {
-    enabled: root.drip > 0
+    enabled: root.drip > 0 && !Settings.reduced
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
   Behavior on dropH {
-    enabled: root.drip > 0
+    enabled: root.drip > 0 && !Settings.reduced
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
 
@@ -399,8 +402,34 @@ PanelWindow {
     TapHandler { onTapped: p => root.overCenter(p.position.x + topEdge.x) ? root.tapCenter() : root.held || root.openHub() }
   }
 
+  // reduced motion: no morph; the island jumps to its new shape and fades in
+  property real swapIn: 1
+  property bool wasOpen: false
+  function swap() {
+    const was = wasOpen;
+    wasOpen = opened;
+    if (!Settings.reduced || (!opened && !was))
+      return;
+    swapIn = 0.05;
+    swapT = 0;
+    swapping.start();
+  }
+  // only a new mode fades; panels inside change in place
+  onContentChanged: swap()
+  property real swapT: 1
+
   Item {
     id: shape
+    // reduced motion: fade in
+    FrameAnimation {
+      id: swapping
+      onTriggered: {
+        root.swapT = Math.min(1, root.swapT + Math.min(frameTime, 1 / 30) * 1000 / Math.max(1, Theme.swapIn));
+        root.swapIn = 0.05 + 0.95 * (1 - Math.pow(1 - root.swapT, 3));
+        if (root.swapT >= 1)
+          stop();
+      }
+    }
     // lock: the lock's copy takes over once the bar is empty
     // overlaps the copy's pill only a moment, so the two windows never leave a gap and its bounce stays visible
     opacity: (Lock.locked || (Lock.curtain && Lock.show >= (Lock.opening ? 0.12 : 0.4)) ? 0 : 1) * root.dragFade
@@ -412,7 +441,7 @@ PanelWindow {
     width: 2 * Math.ceil(Math.max(root.span / 2 + root.padX, Math.max(-mid.edge[0], mid.edge[1]) + root.pad))
 
     layer.enabled: true
-    layer.effect: IslandShadow {}
+    layer.effect: IslandShadow { opacity: root.swapIn }
 
     ShaderEffect {
       id: goo
@@ -449,7 +478,7 @@ PanelWindow {
         goal: [-root.midW / 2, root.midW / 2, root.pad + root.osdDrop * root.split,
                root.pad + root.osdDrop * root.split + root.h + (root.osdHeight - root.h) * root.split]
         // closed: snap
-        snap: root.split === 0 && !root.centerMoving
+        snap: root.split === 0 && !root.centerMoving || Settings.reduced
         onRunningChanged: if (!running && !centerMorph.running) root.centerMoving = false
         // group opening: follow directly
         follow: history.resizing ? 3 : -1

@@ -75,6 +75,8 @@ Singleton {
   readonly property int idleOff: Settings.idleOff
   readonly property int idleSuspend: Settings.idleSuspend
   readonly property int rebound: Math.round(450 * Settings.speed)
+  // reduced motion: the island fades in in its new shape
+  readonly property int swapIn: Math.round(150 * Settings.speed)
   // list rows: cascade in, clear-all stagger
   readonly property int cascade: Math.round(40 * Settings.speed)
   readonly property int stagger: Math.round(50 * Settings.speed)

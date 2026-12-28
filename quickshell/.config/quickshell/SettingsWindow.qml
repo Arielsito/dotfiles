@@ -74,7 +74,7 @@ FloatingWindow {
   readonly property var index: [
     { t: "Mode", p: 0, k: "dark light theme" }, { t: "Terminal opacity", p: 0, k: "foot transparency alpha" }, { t: "Wallpaper folder", p: 0, k: "background pictures" },
     { t: "Clock", p: 1, k: "24 12 hour time am pm format" }, { t: "Week starts on", p: 1, k: "sunday monday calendar" }, { t: "Temperature", p: 1, k: "celsius fahrenheit weather unit" }, { t: "City", p: 1, k: "weather location" },
-    { t: "Speed", p: 2, k: "animation fast slow" },
+    { t: "Speed", p: 2, k: "animation fast slow" }, { t: "Reduced motion", p: 2, k: "animation morph fade accessibility" },
     { t: "Duration", p: 3, k: "popup time seconds" }, { t: "Group within", p: 3, k: "grouping stack" }, { t: "Per app", p: 3, k: "mute hide rules apps" },
     { t: "Dim the screen", p: 4, k: "idle brightness" }, { t: "Lock", p: 4, k: "idle" }, { t: "Turn the screen off", p: 4, k: "idle display monitor" }, { t: "Suspend", p: 4, k: "sleep battery idle" }, { t: "Lock message", p: 4, k: "text" },
     { t: "Shortcuts", p: 5, k: "keys binds keyboard niri" },

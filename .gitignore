@@ -3,3 +3,4 @@
 # local backups
 *.bak*
 niri/.config/niri/colors.kdl
+niri/.config/niri/*motion.kdl*

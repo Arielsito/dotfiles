@@ -14,5 +14,13 @@ Column {
         onPicked: v => Settings.set("motion", { speed: v })
       }
     }
+    SettingRow {
+      title: "Reduced motion"
+      sub: "No morphing: the island changes, then fades in."
+      Switch {
+        checked: Settings.reduced
+        onToggled: on => Settings.set("motion", { reduced: on })
+      }
+    }
   }
 }
