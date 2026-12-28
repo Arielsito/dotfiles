@@ -13,7 +13,8 @@ Singleton {
   property string current: ""
   property string mode: "dark"
 
-  readonly property string dir: Quickshell.env("HOME") + "/Pictures/Wallpapers"
+  readonly property string dir: Settings.wallpapers
+  onDirChanged: list.running = true
   readonly property string state: Quickshell.env("HOME") + "/.cache/matugen/current"
 
   function toggle() {
@@ -43,7 +44,7 @@ Singleton {
     if (!img)
       return;
     current = img;
-    Quickshell.execDetached([Quickshell.env("HOME") + "/.config/matugen/apply.sh", img, mode]);
+    Quickshell.execDetached([Quickshell.env("HOME") + "/.config/matugen/apply.sh", img, Settings.mode]);
     close();
   }
 
@@ -83,6 +84,54 @@ Singleton {
       const l = text().split("\n");
       root.current = l[0] ?? "";
       root.mode = l[1] || "dark";
+      root.stateRead = true;
+    }
+  }
+
+  // settings: dark/light and the terminal's opacity, applied once they differ
+  property bool stateRead: false
+  property real footAlpha: -1
+  readonly property bool modeOff: Settings.loaded && stateRead && !!current && Settings.mode !== mode
+  readonly property bool alphaOff: Settings.loaded && footAlpha >= 0 && Math.abs(Settings.terminalOpacity - footAlpha) > 0.001
+  // any change while off restarts the wait
+  readonly property string wanted: [modeOff, alphaOff, Settings.mode, Settings.terminalOpacity, mode, footAlpha].join()
+  onWantedChanged: if ((modeOff || alphaOff) && !applying.running) settle.restart()
+  // waits out half-written edits
+  Timer {
+    id: settle
+    interval: 500
+    onTriggered: {
+      const dir = Quickshell.env("HOME") + "/.config/matugen/";
+      // alpha first, so apply.sh recolors with it; one after the other
+      const steps = [];
+      if (root.alphaOff)
+        steps.push('"$0" "$1"');
+      if (root.modeOff)
+        steps.push('"$2" "$3" "$4"', 'gsettings set org.gnome.desktop.interface color-scheme "$5"');
+      if (!steps.length)
+        return;
+      applying.command = ["sh", "-c", steps.join(" && "), dir + "foot.sh", String(Settings.terminalOpacity), dir + "apply.sh", root.current, Settings.mode, Settings.mode === "light" ? "default" : "prefer-dark"];
+      applying.running = true;
+    }
+  }
+  // one run at a time; edits made meanwhile apply after it
+  Process {
+    id: applying
+    onExited: code => {
+      if (code !== 0)
+        console.warn("themes: applying the settings failed");
+      else if (root.modeOff || root.alphaOff)
+        settle.restart();
+    }
+  }
+  FileView {
+    path: Quickshell.env("HOME") + "/.config/foot/foot.ini"
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: {
+      const m = text().match(/^alpha *= *([0-9.]+)/m);
+      root.footAlpha = m ? +m[1] : -1;
     }
   }
 
