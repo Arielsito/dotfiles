@@ -7,7 +7,7 @@ import Quickshell.Io
 Singleton {
   id: root
 
-  // { city, lat, lon }; manual wins over the IP one
+  // { city, lat, lon }; manual wins over the IP one (kept in state, out of the repo)
   property var manual: null
   property var auto: null
   property real autoAt: 0
@@ -85,7 +85,8 @@ Singleton {
     const n = ++fetchSeq;
     get("https://api.open-meteo.com/v1/forecast?latitude=" + place.lat + "&longitude=" + place.lon
       + "&current=temperature_2m,relative_humidity_2m,weather_code,is_day"
-      + "&daily=weather_code,temperature_2m_max,relative_humidity_2m_mean&forecast_days=4&timezone=auto", j => {
+      + "&daily=weather_code,temperature_2m_max,relative_humidity_2m_mean&forecast_days=4&timezone=auto"
+      + (Settings.unit === "F" ? "&temperature_unit=fahrenheit" : ""), j => {
       if (n !== fetchSeq || !j?.current)
         return;
       apply(j);
@@ -112,19 +113,24 @@ Singleton {
 
   function pick(p) {
     manual = p;
-    ready = false;
-    last = null;
-    save();
-    fetch();
+    refresh();
   }
   function useAuto() {
     manual = null;
+    refresh();
+  }
+  // place or unit changed: the old answer no longer fits
+  function refresh() {
+    if (!started)
+      return;
     ready = false;
     fetchSeq++;
     last = null;
     save();
-    auto ? fetch() : locate();
+    place ? fetch() : locate();
   }
+  readonly property string unit: Settings.unit
+  onUnitChanged: refresh()
 
   // city search
   property var matches: []
@@ -218,11 +224,17 @@ Singleton {
         if (root.last)
           root.apply(root.last);
       } catch (e) {}
-      root.start();
+      root.read = true;
     }
-    onLoadFailed: root.start()
+    onLoadFailed: root.read = true
   }
+  // starts once both files are read
+  property bool read: false
+  property bool started: false
+  readonly property bool canStart: read && Settings.loaded
+  onCanStartChanged: if (canStart && !started) start()
   function start() {
+    started = true;
     if (Date.now() - autoAt > 86400000)
       locate();
     fetch();
