@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// idle: dim, lock, screen off, suspend (on battery); Awake (IdleInhibitor) pauses it all
+// idle: dim, lock, screen off, suspend (on battery); Awake pauses it all (niri ignores the bar's IdleInhibitor)
 Scope {
   id: root
   readonly property int minute: 60
@@ -12,7 +12,7 @@ Scope {
   IdleMonitor {
     timeout: Theme.idleDim * root.minute
     respectInhibitors: true
-    enabled: Osd.hasBacklight && Osd.brightness > 0
+    enabled: !Control.awake && Osd.hasBacklight && Osd.brightness > 0
     onIsIdleChanged: Quickshell.execDetached(isIdle
       ? ["brightnessctl", "-q", "-c", "backlight", "-s", "set", Math.max(1, Math.round(Osd.brightness * 30)) + "%"]
       : ["brightnessctl", "-q", "-c", "backlight", "-r"])
@@ -22,6 +22,7 @@ Scope {
   IdleMonitor {
     timeout: Theme.idleLock * root.minute
     respectInhibitors: true
+    enabled: !Control.awake
     onIsIdleChanged: if (isIdle) Lock.lock()
   }
 
@@ -29,6 +30,7 @@ Scope {
   IdleMonitor {
     timeout: Theme.idleOff * root.minute
     respectInhibitors: true
+    enabled: !Control.awake
     onIsIdleChanged: if (isIdle) Quickshell.execDetached(["niri", "msg", "action", "power-off-monitors"])
   }
 
@@ -36,7 +38,7 @@ Scope {
   IdleMonitor {
     timeout: Theme.idleSuspend * root.minute
     respectInhibitors: true
-    enabled: Osd.hasBattery && !Osd.plugged
+    enabled: !Control.awake && Osd.hasBattery && !Osd.plugged
     onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
   }
 
