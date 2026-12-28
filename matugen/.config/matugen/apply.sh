@@ -52,6 +52,8 @@ fi
 
 conf="${state%/*}/config.toml"
 awk -v dom="$dom" '{ print } /^\[config.custom_colors\]/ { print dom }' ~/.config/matugen/config.toml > "$conf"
+# pywalfox: always the dark palette (pywalfox-host.sh reads it)
+printf '\n[templates.pywalfox]\ninput_path = "~/.config/matugen/templates/pywalfox.json"\noutput_path = "~/.cache/matugen/pywalfox/wal/colors.json"\n' >> "$conf"
 matugen -c "$conf" image "$src" -m "$mode" --source-color-index 0 -q
 
 # open foot terminals
