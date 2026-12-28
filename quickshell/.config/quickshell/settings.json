@@ -1,0 +1,29 @@
+{
+  "appearance": {
+    "mode": "dark",
+    "terminalOpacity": 0.85,
+    "wallpapers": "~/Pictures/Wallpapers"
+  },
+  "clock": {
+    "format": "24h",
+    "weekStart": "sunday"
+  },
+  "weather": {
+    "unit": "C"
+  },
+  "motion": {
+    "speed": "normal",
+    "reduced": false
+  },
+  "notifications": {
+    "duration": 4,
+    "group": 60,
+    "apps": {}
+  },
+  "idle": {
+    "dim": 8,
+    "lock": 10,
+    "off": 12,
+    "suspend": 30
+  }
+}
