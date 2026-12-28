@@ -20,6 +20,25 @@ Singleton {
   function toggle() { Shell.toggle("control"); }
   function close() { Shell.close("control"); }
 
+  // TUIs: a floating foot (niri: app-id float-tui), only for what's installed
+  property var tools: ({})
+  Process {
+    running: true
+    command: ["sh", "-c", "for t in nmtui; do command -v $t >/dev/null && echo $t; done"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const t = {};
+        for (const n of text.split("\n").filter(Boolean))
+          t[n] = true;
+        root.tools = t;
+      }
+    }
+  }
+  function tui(cmd) {
+    close();
+    Quickshell.execDetached(["foot", "--app-id=float-tui", "-e"].concat(cmd));
+  }
+
   // side panel: wifi, bluetooth, output, input, power
   property string panel: ""
   function openPanel(p) { panel = panel === p ? "" : p; }

@@ -77,7 +77,7 @@ FloatingWindow {
   }
   // search: every row, its section and words people may type
   readonly property var index: [
-    { t: "Wi-Fi", p: "wifi", k: "network wireless internet forget password ip dns" }, { t: "Saved, not nearby", p: "wifi", k: "network forget known" },
+    { t: "Wi-Fi", p: "wifi", k: "network wireless internet forget password ip dns advanced nmtui" }, { t: "Saved, not nearby", p: "wifi", k: "network forget known" },
     { t: "Bluetooth", p: "bluetooth", k: "devices pair unpair forget headphones battery" }, { t: "Pair new device", p: "bluetooth", k: "add connect search" },
     { t: "Mode", p: "appearance", k: "dark light theme" }, { t: "Terminal opacity", p: "appearance", k: "foot transparency alpha" }, { t: "Wallpaper folder", p: "appearance", k: "background pictures" },
     { t: "Clock", p: "bar", k: "24 12 hour time am pm format" }, { t: "Week starts on", p: "bar", k: "sunday monday calendar" }, { t: "Temperature", p: "bar", k: "celsius fahrenheit weather unit" }, { t: "City", p: "bar", k: "weather location" },
@@ -230,21 +230,48 @@ FloatingWindow {
       }
 
       // results replace the sections while searching
-      Column {
+      Item {
         id: found
         y: list.y
         width: side.width
-        spacing: 4
+        height: side.height - y
         opacity: win.query.trim() ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-        Repeater {
-          model: win.hits
-          Item {
+        ListView {
+          id: hitList
+          width: parent.width
+          height: contentHeight
+          interactive: false
+          spacing: 4
+          // rows that stay are kept: only new ones come in
+          model: ScriptModel { values: win.hits }
+          add: Transition {
+            // reduced motion: only the fade
+            SequentialAnimation {
+              PropertyAction { property: "opacity"; value: 0 }
+              PropertyAction { property: "scale"; value: Settings.reduced ? 1 : 0.96 }
+              PauseAnimation { duration: Settings.reduced ? 0 : Math.max(0, Math.min(ViewTransition.index, 6)) * Theme.cascade }
+              ParallelAnimation {
+                NumberAnimation { property: "opacity"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+                NumberAnimation { property: "scale"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+              }
+            }
+          }
+          populate: add
+          remove: Transition {
+            NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic }
+            NumberAnimation { property: "scale"; to: Settings.reduced ? 1 : 0.96; duration: Theme.fast; easing.type: Easing.OutCubic }
+          }
+          displaced: Transition {
+            NumberAnimation { properties: "y"; duration: Settings.reduced ? 0 : Theme.base; easing.type: Easing.OutCubic }
+            NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+          }
+          delegate: Item {
             id: hitRow
             required property var modelData
             required property int index
-            width: found.width
+            width: hitList.width
             height: 44
             Rectangle {
               anchors.fill: parent
@@ -273,7 +300,8 @@ FloatingWindow {
         }
         Label {
           x: 14
-          visible: win.hits.length === 0
+          opacity: win.hits.length === 0 ? 1 : 0
+          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
           height: 44
           verticalAlignment: Text.AlignVCenter
           text: "Nothing found"

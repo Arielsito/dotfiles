@@ -42,7 +42,10 @@ Column {
   // a Binding isn't undone when the page goes, so stop by hand
   Binding { target: Osd; property: "scanSettings"; value: root.scanning }
   Component.onDestruction: Osd.scanSettings = false
+  // rows found after the page opened grow in
+  property bool ready: false
   Component.onCompleted: {
+    Qt.callLater(() => root.ready = true);
     saved.reload();
     if (net && Osd.wifiDev)
       details.running = true;
@@ -96,6 +99,13 @@ Column {
       sub: Osd.wifiDev ? Osd.wifiDev.name + " · " + Osd.wifiDev.address : ""
       Switch { checked: Control.wifiOn; onToggled: Control.toggleWifi() }
     }
+    // nmtui in a floating foot, when installed
+    SettingRow {
+      visible: !!Control.tools.nmtui
+      title: "Advanced"
+      sub: "Every NetworkManager setting, in nmtui."
+      Pill { text: "Open"; onClicked: Control.tui(["nmtui"]) }
+    }
   }
 
   component Detail: Row {
@@ -114,130 +124,141 @@ Column {
     font.weight: Font.DemiBold
   }
 
-  Head { visible: Control.wifiOn; text: "Networks" }
-  SettingCard {
-    visible: Control.wifiOn
-    Item {
-      visible: root.nets.length === 0
-      width: parent.width
-      height: 58
-      Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "Looking for networks…"; color: Theme.ui.muted; font.family: Theme.font; font.pixelSize: Theme.fontSize }
-    }
-    Repeater {
-      model: ScriptModel { values: root.nets }
-      ManageRow {
-        id: row
-        required property var modelData
-        required property int index
-        readonly property var it: modelData
-        readonly property bool isOpen: root.openName === it.name
-        function join(t) {
-          if (!t)
-            return;
-          root.failed = "";
-          it.connectWithPsk(t);
-          key.clear();
+  Fold {
+    shown: Control.wifiOn
+    Head { text: "Networks" }
+    SettingCard {
+      Fold {
+        shown: root.nets.length === 0
+        clip: true
+        Item {
+          width: parent.width
+          height: 58
+          Text { x: 18; anchors.verticalCenter: parent.verticalCenter; text: "Looking for networks…"; color: Theme.ui.muted; font.family: Theme.font; font.pixelSize: Theme.fontSize }
         }
-        readonly property bool needsKey: !it.known && it.security !== WifiSecurityType.Open
-        readonly property bool enterprise: it.security === WifiSecurityType.Wpa2Eap || it.security === WifiSecurityType.WpaEap || it.security === WifiSecurityType.Wpa3SuiteB192
-        line: index > 0
-        last: index === root.nets.length - 1
-        title: it.name
-        sub: root.failed === it.name ? "Couldn't connect" : it.stateChanging ? "Connecting…" : it.connected ? "Connected" : it.known ? "Saved" : it.security === WifiSecurityType.Open ? "Open" : "Secured"
-        inUse: it.connected
-        open: isOpen
-        confirming: isOpen && root.confirm === it.name
-        onToggle: root.pick(it.name)
-        onCancel: root.confirm = ""
-        onForget: {
-          root.confirm = "";
-          root.openName = "";
-          it.forget();
-        }
-        Connections {
-          target: row.it
-          function onConnectionFailed() { root.failed = row.it.name; }
-        }
-        icon: WifiIcon {
-          anchors.centerIn: parent
-          signal: Math.round(row.it.signalStrength * 100)
-          tint: row.inUse ? Theme.ui.accent : Theme.ui.fg
-          unlit: Theme.ui.occupied
-        }
-        Detail { k: "Signal"; v: Math.round(row.it.signalStrength * 100) + "%" }
-        Detail { k: "Security"; v: WifiSecurityType.toString(row.it.security) }
-        Detail { k: "IP"; v: row.inUse ? (root.addr[0] ?? "") : "" }
-        Detail { k: "Gateway"; v: row.inUse ? (root.addr[1] ?? "") : "" }
-        Detail { k: "DNS"; v: row.inUse ? (root.addr[2] ?? "").replace(/ \| /g, ", ") : "" }
-        Text {
-          visible: row.enterprise && !row.it.known
-          text: "Enterprise networks need nmcli for now."
-          color: Theme.ui.muted
-          font.family: Theme.font
-          font.pixelSize: Theme.fontSmall
-        }
-        // shortcut: enterprise (EAP) networks can't be joined here, add a form if one is ever needed
-        Field {
-          id: key
-          visible: row.needsKey && !row.enterprise
-          width: Math.min(260, parent.width)
-          secret: true
-          saveOnBlur: false
-          placeholder: "Password"
-          onTypingChanged: root.typing = typing
-          onAccepted: t => row.join(t)
+      }
+      Repeater {
+        model: ScriptModel { values: root.nets }
+        ManageRow {
+          id: row
+          required property var modelData
+          required property int index
+          readonly property var it: modelData
+          readonly property bool isOpen: root.openName === it.name
+          function join(t) {
+            if (!t)
+              return;
+            root.failed = "";
+            it.connectWithPsk(t);
+            key.clear();
+          }
+          readonly property bool needsKey: !it.known && it.security !== WifiSecurityType.Open
+          readonly property bool enterprise: it.security === WifiSecurityType.Wpa2Eap || it.security === WifiSecurityType.WpaEap || it.security === WifiSecurityType.Wpa3SuiteB192
+          grow: root.ready
+          order: index
+          line: index > 0
+          last: index === root.nets.length - 1
+          title: it.name
+          sub: root.failed === it.name ? "Couldn't connect" : it.stateChanging ? "Connecting…" : it.connected ? "Connected" : it.known ? "Saved" : it.security === WifiSecurityType.Open ? "Open" : "Secured"
+          inUse: it.connected
+          open: isOpen
+          confirming: isOpen && root.confirm === it.name
+          onToggle: root.pick(it.name)
+          onCancel: root.confirm = ""
+          onForget: {
+            root.confirm = "";
+            root.openName = "";
+            it.forget();
+          }
           Connections {
-            target: row
-            function onIsOpenChanged() { if (!row.isOpen) key.clear(); }
+            target: row.it
+            function onConnectionFailed() { root.failed = row.it.name; }
           }
-        }
-        Row {
-          spacing: 8
-          Pill {
+          icon: WifiIcon {
+            anchors.centerIn: parent
+            signal: Math.round(row.it.signalStrength * 100)
+            tint: row.inUse ? Theme.ui.accent : Theme.ui.fg
+            unlit: Theme.ui.occupied
+          }
+          Detail { k: "Signal"; v: Math.round(row.it.signalStrength * 100) + "%" }
+          Detail { k: "Security"; v: WifiSecurityType.toString(row.it.security) }
+          Detail { k: "IP"; v: row.inUse ? (root.addr[0] ?? "") : "" }
+          Detail { k: "Gateway"; v: row.inUse ? (root.addr[1] ?? "") : "" }
+          Detail { k: "DNS"; v: row.inUse ? (root.addr[2] ?? "").replace(/ \| /g, ", ") : "" }
+          Text {
+            visible: row.enterprise && !row.it.known
+            text: "Enterprise networks need nmcli for now."
+            color: Theme.ui.muted
+            font.family: Theme.font
+            font.pixelSize: Theme.fontSmall
+          }
+          // shortcut: enterprise (EAP) networks can't be joined here, add a form if one is ever needed
+          Field {
+            id: key
             visible: row.needsKey && !row.enterprise
-            text: "Connect"
-            strong: true
-            enabled: !!key.edited
-            onClicked: row.join(key.edited)
+            width: Math.min(260, parent.width)
+            secret: true
+            saveOnBlur: false
+            placeholder: "Password"
+            onTypingChanged: root.typing = typing
+            onAccepted: t => row.join(t)
+            Connections {
+              target: row
+              function onIsOpenChanged() { if (!row.isOpen) key.clear(); }
+            }
           }
-          Pill {
-            visible: !row.it.connected && !row.needsKey
-            text: "Connect"
-            strong: true
-            onClicked: { root.failed = ""; row.it.connect(); }
+          Row {
+            spacing: 8
+            Pill {
+              visible: row.needsKey && !row.enterprise
+              text: "Connect"
+              strong: true
+              enabled: !!key.edited
+              onClicked: row.join(key.edited)
+            }
+            Pill {
+              visible: !row.it.connected && !row.needsKey
+              text: "Connect"
+              strong: true
+              onClicked: { root.failed = ""; row.it.connect(); }
+            }
+            Pill { visible: row.it.connected; text: "Disconnect"; onClicked: row.it.disconnect() }
+            Pill { visible: row.it.known; text: "Forget"; onClicked: root.confirm = row.it.name }
           }
-          Pill { visible: row.it.connected; text: "Disconnect"; onClicked: row.it.disconnect() }
-          Pill { visible: row.it.known; text: "Forget"; onClicked: root.confirm = row.it.name }
         }
       }
     }
-  }
 
-  Head { visible: root.away.length > 0; text: "Saved, not nearby" }
-  SettingCard {
-    visible: root.away.length > 0
-    Repeater {
-      model: root.away
-      ManageRow {
-        id: far
-        required property var modelData
-        required property int index
-        readonly property string key: "saved:" + modelData.uuid
-        line: index > 0
-        last: index === root.away.length - 1
-        title: modelData.name
-        sub: "Saved"
-        open: root.openName === key
-        confirming: open && root.confirm === key
-        onToggle: root.pick(key)
-        onCancel: root.confirm = ""
-        onForget: {
-          root.confirm = "";
-          root.openName = "";
-          drop.exec(["nmcli", "connection", "delete", "uuid", modelData.uuid]);
+    Fold {
+      shown: root.away.length > 0
+      Head { text: "Saved, not nearby" }
+      SettingCard {
+        Repeater {
+          model: ScriptModel { values: root.away; objectProp: "uuid" }
+          ManageRow {
+            id: far
+            required property var modelData
+            required property int index
+            readonly property string key: "saved:" + modelData.uuid
+            grow: root.ready
+            order: index
+            line: index > 0
+            last: index === root.away.length - 1
+            title: modelData.name
+            sub: "Saved"
+            open: root.openName === key
+            confirming: open && root.confirm === key
+            onToggle: root.pick(key)
+            onCancel: root.confirm = ""
+            onForget: {
+              root.confirm = "";
+              root.openName = "";
+              drop.exec(["nmcli", "connection", "delete", "uuid", modelData.uuid]);
+            }
+            icon: WifiIcon { anchors.centerIn: parent; signal: -1; unlit: Theme.ui.occupied }
+            Pill { text: "Forget"; onClicked: root.confirm = far.key }
+          }
         }
-        icon: WifiIcon { anchors.centerIn: parent; signal: -1; unlit: Theme.ui.occupied }
-        Pill { text: "Forget"; onClicked: root.confirm = far.key }
       }
     }
   }

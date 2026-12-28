@@ -18,10 +18,27 @@ Item {
   property alias icon: tile.data
   property alias trail: trailSlot.data
   default property alias body: bodyCol.data
+  // found after the page opened: grows in, in a cascade
+  property bool grow: false
+  property int order: 0
+  property real born: 1
+  SequentialAnimation {
+    id: bornAnim
+    PauseAnimation { duration: Settings.reduced ? 0 : Math.max(0, Math.min(root.order, 8)) * Theme.cascade }
+    NumberAnimation { target: root; property: "born"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+  }
+  Component.onCompleted: if (grow) { born = 0; bornAnim.start(); }
+  // reduced motion: only the fade
+  readonly property real move: Settings.reduced ? 1 : born
   width: parent?.width ?? 0
-  height: head.height + (open ? panel.height : 0)
+  height: (head.height + (open ? panel.height : 0)) * move
   clip: true
-  Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  Behavior on height { enabled: root.born === 1; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  opacity: born
+  transform: [
+    Translate { y: -10 * (1 - root.move) },
+    Scale { origin.x: root.width / 2; xScale: 0.96 + 0.04 * root.move; yScale: xScale }
+  ]
 
   Item {
     id: head
