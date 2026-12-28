@@ -53,7 +53,7 @@ Singleton {
     id: fill
     interval: 1000
     running: true
-    onTriggered: Quickshell.execDetached(["sh", "-c", 'img=$(sed -n 1p "$1"); [ -f "$img" ] || exit; awww query 2>/dev/null | sed -n "s/^[^:]*: \\([^:]*\\):.*displaying: color.*/\\1/p" | while read -r o; do awww img -o "$o" "$img" --transition-type fade; done', "sh", root.state])
+    onTriggered: Quickshell.execDetached(["sh", "-c", 'img=$(sed -n 1p "$1"); [ -f "$img" ] || exit; awww query 2>/dev/null | sed -n "s/^[^:]*: \\([^:]*\\):.*displaying: color.*/\\1/p" | while read -r o; do awww img -o "$o" "$img" --transition-type "$2"; done', "sh", root.state, Settings.reduced ? "none" : "fade"])
   }
   Connections {
     target: Quickshell

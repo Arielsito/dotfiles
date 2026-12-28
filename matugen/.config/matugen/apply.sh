@@ -9,8 +9,13 @@ mode="${mode:-dark}"
 mkdir -p "${state%/*}"
 printf '%s\n%s\n' "$img" "$mode" > "$state"
 
-awww img "$img" --transition-type grow --transition-pos top \
-  --transition-duration 0.8 --transition-bezier .33,1,.68,1 --transition-fps 60
+# reduced motion (quickshell settings): no transition
+if grep -Eq '"reduced"[[:space:]]*:[[:space:]]*true' "$HOME/.config/quickshell/settings.json" 2>/dev/null; then
+  awww img "$img" --transition-type none
+else
+  awww img "$img" --transition-type grow --transition-pos top \
+    --transition-duration 0.8 --transition-bezier .33,1,.68,1 --transition-fps 60
+fi
 # small copy to read colors from, cached per image
 thumbs="${state%/*}/thumbs"
 src="$thumbs/$(printf '%s' "$img" | md5sum | cut -c1-16).png"
