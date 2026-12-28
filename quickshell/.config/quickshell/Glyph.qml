@@ -38,6 +38,96 @@ Item {
     joinStyle: ShapePath.RoundJoin
   }
 
+  // settings: appearance, palette with three dots
+  Component {
+    id: paletteIcon
+    Item {
+      anchors.fill: parent
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          startX: 9; startY: 2
+          PathArc { x: 9; y: 16; radiusX: 7; radiusY: 7; direction: PathArc.Counterclockwise }
+          PathArc { x: 11.2; y: 13.4; radiusX: 1.7; radiusY: 1.7 }
+          PathArc { x: 14.2; y: 10.6; radiusX: 2.4; radiusY: 2.4; direction: PathArc.Counterclockwise }
+          PathArc { x: 9; y: 2; radiusX: 7; radiusY: 7; direction: PathArc.Counterclockwise }
+        }
+      }
+      Rectangle { x: 4.6; y: 7.4; width: 2.6; height: 2.6; radius: 1.3; color: root.color }
+      Rectangle { x: 7.7; y: 4.4; width: 2.6; height: 2.6; radius: 1.3; color: root.color }
+      Rectangle { x: 11.2; y: 6; width: 2.6; height: 2.6; radius: 1.3; color: root.color }
+    }
+  }
+
+  // settings: bar and hub, clock
+  Component {
+    id: clockIcon
+    Shape {
+      anchors.fill: parent
+      preferredRendererType: Shape.CurveRenderer
+      Stroke {
+        PathAngleArc { centerX: 9; centerY: 9; radiusX: 7; radiusY: 7; startAngle: 0; sweepAngle: 360 }
+      }
+      Stroke {
+        startX: 9; startY: 5
+        PathLine { x: 9; y: 9 }
+        PathLine { x: 11.8; y: 10.8 }
+      }
+    }
+  }
+
+  // settings: motion, an eased curve ending in a dot
+  Component {
+    id: motionIcon
+    Item {
+      anchors.fill: parent
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          startX: 2.5; startY: 15
+          PathCubic { x: 12.5; y: 4.5; control1X: 9; control1Y: 15; control2X: 7; control2Y: 4.5 }
+        }
+      }
+      Rectangle { x: 12.6; y: 2.6; width: 3.8; height: 3.8; radius: 1.9; color: root.color }
+    }
+  }
+
+  // settings: shortcuts, keyboard
+  Component {
+    id: keyboardIcon
+    Item {
+      anchors.fill: parent
+      Rectangle { x: 1.6; y: 4; width: 14.8; height: 10; radius: 2.6; color: "transparent"; border.width: 1.8; border.color: root.color }
+      Repeater {
+        model: 4
+        Rectangle { required property int index; x: 4.4 + index * 2.6; y: 6.6; width: 1.6; height: 1.6; radius: 0.8; color: root.color }
+      }
+      Rectangle { x: 5.8; y: 10; width: 6.4; height: 1.6; radius: 0.8; color: root.color }
+    }
+  }
+
+  // settings: about, info
+  Component {
+    id: infoIcon
+    Item {
+      anchors.fill: parent
+      Shape {
+        anchors.fill: parent
+        preferredRendererType: Shape.CurveRenderer
+        Stroke {
+          PathAngleArc { centerX: 9; centerY: 9; radiusX: 7; radiusY: 7; startAngle: 0; sweepAngle: 360 }
+        }
+        Stroke {
+          startX: 9; startY: 8.4
+          PathLine { x: 9; y: 12.6 }
+        }
+      }
+      Rectangle { x: 7.95; y: 4.6; width: 2.1; height: 2.1; radius: 1.05; color: root.color }
+    }
+  }
+
   // bluetooth, struck through when off
   Component {
     id: bluetoothIcon
@@ -652,6 +742,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, lock: lockIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon, palette: paletteIcon, clock: clockIcon, motion: motionIcon, keyboard: keyboardIcon, info: infoIcon })[root.name] ?? null
   }
 }
