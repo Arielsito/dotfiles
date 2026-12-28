@@ -71,7 +71,7 @@ Singleton {
   property int lowStage: 0
 
   function checkLow() {
-    if (!hasBattery)
+    if (!hasBattery || !ready || !(bat.energyCapacity > 0))
       return;
     if (plugged || batLevel > 0.2) {
       lowStage = 0;
@@ -82,8 +82,44 @@ Singleton {
       lowStage = 1;
       notify("battery", "Battery low", batPercent, true, 3500);
     }
+    // last, so its warning is the one left on screen
+    if (plugged || batLevel > 0.04)
+      dying = false;
+    else if (batLevel <= 0.03)
+      dying = true;
   }
   onBatLevelChanged: checkLow()
+
+  // critical: suspend before UPower powers off at 2% (no hibernate here)
+  // on at 3%, off past 4% or plugged, so jitter around 3% doesn't restart it
+  property bool dying: false
+  property bool armed: false
+  function warnDying() {
+    armed = true;
+    notify("battery", "Suspending in 30 s", batPercent, true, 5000);
+  }
+  onDyingChanged: {
+    armed = false;
+    if (dying) {
+      warnDying();
+      dyingTimer.restart();
+    }
+  }
+  // warn, 30 s, suspend; after waking still low it warns again
+  Timer {
+    id: dyingTimer
+    interval: 30000
+    repeat: true
+    running: root.dying
+    onTriggered: {
+      if (!root.armed) {
+        root.warnDying();
+      } else {
+        root.armed = false;
+        Quickshell.execDetached(["systemctl", "suspend"]);
+      }
+    }
+  }
   onPluggedChanged: {
     if (hasBattery)
       notify("battery", plugged ? "Charging" : "On battery", batPercent, false, 2500);
