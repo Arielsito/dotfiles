@@ -114,7 +114,7 @@ Item {
         id: big
         anchors.centerIn: parent
         opacity: Math.min(1, root.ft * 1.6)
-        text: Qt.formatDateTime(clock.date, "hh:mm")
+        text: Qt.formatDateTime(clock.date, Settings.timeFormat)
         color: Qt.alpha(Theme.fg, 0.94)
         font.family: Theme.lockFont
         font.pixelSize: Math.round(root.height * 0.3)

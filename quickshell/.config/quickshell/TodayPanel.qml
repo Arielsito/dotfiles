@@ -18,6 +18,9 @@ Item {
   readonly property real recX: col.x + head.x + 6
   readonly property real recY: col.y + head.y + time.y + time.height / 2
   readonly property real timeY: col.y + head.y
+  // am/pm sits above the date
+  readonly property real merX: col.x + head.x + date.x + date.leftPadding
+  readonly property real merY: col.y + head.y + date.y + mer.y
 
 
   // time + date: back to the bar
@@ -50,7 +53,7 @@ Item {
       }
       Text {
         id: time
-        text: Qt.formatDateTime(root.today, "hh:mm")
+        text: Qt.formatDateTime(root.today, Settings.timeFormat)
         opacity: root.showTime ? 1 : 0
         color: Theme.fg
         font.family: Theme.font
@@ -59,6 +62,7 @@ Item {
         font.weight: Font.DemiBold
       }
       Text {
+        id: date
         anchors.baseline: time.baseline
         leftPadding: 10
         text: Qt.formatDate(root.today, "ddd, MMM d")
@@ -66,6 +70,19 @@ Item {
         font.family: Theme.font
         font.pixelSize: Theme.fontSize
         font.weight: Font.Medium
+        // am/pm
+        Text {
+          id: mer
+          x: date.leftPadding
+          y: -height
+          opacity: root.showTime && Settings.ampm ? 1 : 0
+          Behavior on opacity { NumberAnimation { duration: Theme.base } }
+          text: Qt.formatDateTime(root.today, "AP")
+          color: Theme.accent
+          font.family: Theme.font
+          font.pixelSize: Theme.fontSize
+          font.weight: Font.Medium
+        }
       }
     }
 

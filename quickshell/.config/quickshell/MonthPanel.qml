@@ -29,7 +29,7 @@ Item {
       go(n);
   }
   readonly property string todayKey: today.toDateString()
-  readonly property int lead: new Date(year, month, 1).getDay()
+  readonly property int lead: (new Date(year, month, 1).getDay() - Settings.weekStart + 7) % 7
 
   // back on today each time it opens
   onVisibleChanged: if (visible) {
@@ -337,7 +337,7 @@ Item {
     Row {
       y: 30
       Repeater {
-        model: ["S", "M", "T", "W", "T", "F", "S"]
+        model: ["S", "M", "T", "W", "T", "F", "S", "S"].slice(Settings.weekStart, Settings.weekStart + 7)
         Label {
           required property string modelData
           required property int index
@@ -400,7 +400,7 @@ Item {
           Label {
             anchors.centerIn: parent
             text: parent.d.getDate()
-            color: parent.isToday ? Theme.fg : !parent.inMonth ? Qt.alpha(Theme.dim, 0.55) : index % 7 === 0 || index % 7 === 6 ? Theme.danger : Theme.fg
+            color: parent.isToday ? Theme.fg : !parent.inMonth ? Qt.alpha(Theme.dim, 0.55) : parent.d.getDay() % 6 === 0 ? Theme.danger : Theme.fg
           }
         }
       }

@@ -345,9 +345,9 @@ Item {
             if (!it)
               return "";
             if (root.kind === "focus")
-              return row.active && Notifs.focusEnd > 0 ? "Until " + Qt.formatTime(new Date(Notifs.focusEnd), "hh:mm") : it.sub ?? "";
+              return row.active && Notifs.focusEnd > 0 ? "Until " + Qt.formatTime(new Date(Notifs.focusEnd), Settings.timeText) : it.sub ?? "";
             if (root.kind === "awake")
-              return row.active && Control.awakeFor > 0 ? "Until " + Qt.formatTime(new Date(Control.awakeEnd), "hh:mm") : "";
+              return row.active && Control.awakeFor > 0 ? "Until " + Qt.formatTime(new Date(Control.awakeEnd), Settings.timeText) : "";
             if (root.kind === "night")
               return it.auto ? Control.nightFrom + " – " + Control.nightTo + (row.active ? " · " + Control.nightTemp + " K" : "") : it.temp + " K";
             if (root.kind === "power")

@@ -253,7 +253,11 @@ PanelWindow {
   property real recFade: Control.recording ? 1 : 0
   // sequential: never both at once
   Behavior on recFade { NumberAnimation { duration: Theme.base } }
-  property real centerW: Control.recording ? recRow.implicitWidth : clockText.implicitWidth
+  // 12 h: AM/PM beside the time
+  property real merOn: Settings.ampm ? 1 : 0
+  Behavior on merOn { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  readonly property real merW: merOn * (4 + pillMer.implicitWidth)
+  property real centerW: Control.recording ? recRow.implicitWidth : clockText.implicitWidth + (Settings.ampm ? 4 + pillMer.implicitWidth : 0)
   Behavior on centerW { NumberAnimation { id: centerMorph; duration: Theme.base; easing.type: Easing.OutCubic; onStarted: root.centerMoving = true; onStopped: if (!springs.running) root.centerMoving = false } }
   property bool centerMoving: false
   readonly property real idleWidth: centerW + 2 * Theme.spacing + 6 * grow
@@ -480,15 +484,28 @@ PanelWindow {
       Text {
         id: clockText
         // pinned on screen
-        x: Math.round(shape.parent.width / 2 - width / 2) - shape.x - mid.x
+        x: Math.round(shape.parent.width / 2 - (width + root.merW) / 2) - shape.x - mid.x
         y: Math.round(root.restTop + Theme.barHeight / 2 - height / 2) - shape.y - mid.y
         opacity: root.lockShow * Math.max(0, 1 - 2 * root.recFade) * (root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split))
-        text: Qt.formatDateTime(clock.date, "hh:mm")
+        text: Qt.formatDateTime(clock.date, Settings.timeFormat)
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
         font.pixelSize: Theme.fontSize
         font.weight: Font.DemiBold
+      }
+      // am/pm
+      Text {
+        id: pillMer
+        x: clockText.x + clockText.width + 4
+        y: clockText.y
+        opacity: clockText.opacity * root.merOn
+        visible: opacity > 0
+        text: Qt.formatDateTime(clock.date, "AP")
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        font.weight: Font.Medium
       }
 
       // rec
@@ -679,12 +696,24 @@ PanelWindow {
           transformOrigin: Item.TopLeft
           x: (clockText.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
           y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
-          text: Qt.formatDateTime(clock.date, "hh:mm")
+          text: Qt.formatDateTime(clock.date, Settings.timeFormat)
           color: Theme.fg
           font.family: Theme.font
           font.features: { "tnum": 1 }
           font.pixelSize: Theme.fontSize
           font.weight: Font.DemiBold
+        }
+
+        // am/pm: pill -> above the hub's date, turning accent
+        Text {
+          readonly property real t: bigClock.t
+          visible: t > 0 && opacity > 0
+          opacity: fade7.v * root.merOn
+          x: (pillMer.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.merX) * t
+          y: (pillMer.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.merY) * t
+          text: pillMer.text
+          color: Qt.rgba(Theme.fg.r + (Theme.accent.r - Theme.fg.r) * t, Theme.fg.g + (Theme.accent.g - Theme.fg.g) * t, Theme.fg.b + (Theme.accent.b - Theme.fg.b) * t, 1)
+          font: pillMer.font
         }
 
         // flying rec dot: pill -> hub time
