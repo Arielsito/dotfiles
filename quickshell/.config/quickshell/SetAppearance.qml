@@ -1,0 +1,39 @@
+import QtQuick
+
+// appearance
+Column {
+  width: parent?.width ?? 0
+  SettingCard {
+    SettingRow {
+      line: false
+      title: "Mode"
+      sub: "Colors from the wallpaper, dark or light."
+      Choice {
+        options: [{ label: "Dark", value: "dark" }, { label: "Light", value: "light" }]
+        value: Settings.mode
+        onPicked: v => Settings.set("appearance", { mode: v })
+      }
+    }
+    SettingRow {
+      title: "Terminal opacity"
+      sub: "foot's background."
+      SettingSlider {
+        from: 0.3
+        to: 1
+        stepSize: 0.05
+        value: Settings.terminalOpacity
+        label: v => Math.round(v * 100) + " %"
+        onMoved: v => Settings.set("appearance", { terminalOpacity: v })
+      }
+    }
+    SettingRow {
+      title: "Wallpaper folder"
+      sub: "Where the theme picker looks."
+      Field {
+        text: Settings.v.appearance.wallpapers
+        placeholder: "~/Pictures/Wallpapers"
+        onAccepted: t => t.trim() && Settings.set("appearance", { wallpapers: t.trim() })
+      }
+    }
+  }
+}

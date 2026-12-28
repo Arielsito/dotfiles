@@ -228,7 +228,7 @@ Item {
       Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
 
       required property int index
-      readonly property real lin: Math.max(0, Math.min(1, (root.wave * (Theme.base + 8 * Theme.cascade) - Math.min(index, 8) * Theme.cascade) / Theme.base))
+      readonly property real lin: Theme.base === 0 ? root.wave : Math.max(0, Math.min(1, (root.wave * (Theme.base + 8 * Theme.cascade) - Math.min(index, 8) * Theme.cascade) / Theme.base))
       // a row found later (scan) drops in on its own
       property real born: 1
       NumberAnimation on born { id: bornAnim; running: false; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }

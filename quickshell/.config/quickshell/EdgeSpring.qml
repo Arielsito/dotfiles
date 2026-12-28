@@ -43,9 +43,10 @@ QtObject {
       let moving = false;
       for (let i = 0; i < g.length; i++) {
         const gv = (g[i] - root.was[i]) / dt;
-        for (let n = 0; n < 4; n++) {
-          v[i] += (k * (g[i] - e[i]) + c * (gv - v[i])) * dt / 4;
-          e[i] += v[i] * dt / 4;
+        // 8 steps a frame: stiff springs stay stable down to 30 fps
+        for (let n = 0; n < 8; n++) {
+          v[i] += (k * (g[i] - e[i]) + c * (gv - v[i])) * dt / 8;
+          e[i] += v[i] * dt / 8;
         }
         if (root.settle && (e[i] - g[i]) * gv > 0) {
           e[i] = g[i];

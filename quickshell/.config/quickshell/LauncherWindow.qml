@@ -11,7 +11,7 @@ PanelWindow {
   readonly property int maxRows: 7
 
   property real shown: Launcher.open ? 1 : 0
-  Behavior on shown { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+  Behavior on shown { NumberAnimation { duration: Math.round(180 * Settings.speed); easing.type: Easing.OutCubic } }
   onShownChanged: {
     if (shown === 0) {
       Launcher.mode = "apps";
@@ -85,7 +85,7 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
 
         property real t: Launcher.mode !== "apps" ? 1 : 0
-        Behavior on t { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+        Behavior on t { NumberAnimation { duration: Math.round(120 * Settings.speed); easing.type: Easing.OutCubic } }
 
         property string chipMode: "run"
         readonly property var chipInfo: Launcher.modes[chipMode]
@@ -219,7 +219,7 @@ PanelWindow {
 
       Behavior on height {
         enabled: win.shown === 1
-        NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+        NumberAnimation { duration: Math.round(160 * Settings.speed); easing.type: Easing.OutCubic }
       }
 
       MouseArea { anchors.fill: parent }
