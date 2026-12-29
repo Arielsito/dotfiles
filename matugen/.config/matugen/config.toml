@@ -35,8 +35,21 @@ input_path = "~/.config/matugen/templates/wal.vim"
 output_path = "~/.cache/wal/colors-wal.vim"
 
 [templates.zed]
-input_path = "~/.config/matugen/templates/zed-colors.json"
+input_path = "~/.config/matugen/templates/zed.json"
 output_path = "~/.config/zed/themes/matugen.json"
+
+[templates.emacs]
+input_path = "~/.config/matugen/templates/emacs.el"
+output_path = "~/.config/doom/themes/matugen-theme.el"
+post_hook = '''emacsclient -e "(my/matugen-reload)" || true'''
+
+[templates.firefox]
+input_path = "~/.config/matugen/templates/userChrome.css"
+output_path = "~/.cache/matugen/userChrome.css"
+
+[templates.firefox_content]
+input_path = "~/.config/matugen/templates/userContent.css"
+output_path = "~/.cache/matugen/userContent.css"
 
 [templates.imv]
 input_path = "~/.config/matugen/templates/imv.ini"

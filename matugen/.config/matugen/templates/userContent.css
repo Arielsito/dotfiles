@@ -1,0 +1,11 @@
+@keyframes hold-page {
+  from, to {
+    background-color: {{colors.surface.default.hex}};
+  }
+}
+
+@-moz-document url-prefix("about:home"), url-prefix("about:newtab") {
+  body {
+    animation: hold-page 1s !important;
+  }
+}
