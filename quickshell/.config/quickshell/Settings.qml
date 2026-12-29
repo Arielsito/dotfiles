@@ -103,8 +103,24 @@ Singleton {
   // the section to open on, taken by the window
   property string want: ""
   function show(name) {
+    if (open)
+      bring();
     open = true;
     want = name;
+  }
+  // open on another workspace: it comes to the focused one, as it was
+  // shortcut: the workspace index is the focused monitor's, a second monitor may need the output too
+  function elsewhere() {
+    const id = Niri.find("org.quickshell");
+    const ws = Niri.workspaces.find(w => w.is_focused);
+    return open && id >= 0 && !!ws && Niri.windows[id] !== ws.id;
+  }
+  function bring() {
+    const id = Niri.find("org.quickshell");
+    const ws = Niri.workspaces.find(w => w.is_focused);
+    if (id < 0 || !ws)
+      return;
+    Quickshell.execDetached(["sh", "-c", 'niri msg action move-window-to-workspace --window-id "$1" "$2" && niri msg action focus-window --id "$1"', "sh", String(id), String(ws.idx)]);
   }
   // niri: reduced motion sets its three springs to damping 1.0, keeping the rest of each line;
   // off leaves motion.kdl empty, so config.kdl's own values apply
@@ -136,7 +152,7 @@ Singleton {
 
   IpcHandler {
     target: "settings"
-    function toggle(): void { root.open = !root.open; }
+    function toggle(): void { root.elsewhere() ? root.bring() : (root.open = !root.open); }
   }
 
   // from the window: invalid values never reach the file

@@ -8,6 +8,14 @@ Singleton {
 
   property var workspaces: []
   property var windows: ({})
+  // id: app-id
+  property var apps: ({})
+  function find(app) {
+    for (const id in apps)
+      if (apps[id] === app)
+        return Number(id);
+    return -1;
+  }
   readonly property string focusedOutput: workspaces.find(w => w.is_focused)?.output ?? ""
   property int casts: 0
 
@@ -42,15 +50,19 @@ Singleton {
       if (ev.WindowFocusChanged.id !== null)
         moved();
     } else if (ev.WindowsChanged) {
-      const m = {};
-      for (const w of ev.WindowsChanged.windows)
+      const m = {}, a = {};
+      for (const w of ev.WindowsChanged.windows) {
         m[w.id] = w.workspace_id;
+        a[w.id] = w.app_id;
+      }
       windows = m;
+      apps = a;
     } else if (ev.WindowOpenedOrChanged) {
       const w = ev.WindowOpenedOrChanged.window;
       // a new window moves you away, a title change doesn't
       const fresh = !(w.id in windows);
       windows = Object.assign({}, windows, { [w.id]: w.workspace_id });
+      apps = Object.assign({}, apps, { [w.id]: w.app_id });
       if (fresh)
         moved();
     } else if (ev.OverviewOpenedOrClosed) {
@@ -64,6 +76,9 @@ Singleton {
       const m = Object.assign({}, windows);
       delete m[ev.WindowClosed.id];
       windows = m;
+      const a = Object.assign({}, apps);
+      delete a[ev.WindowClosed.id];
+      apps = a;
     }
   }
 
