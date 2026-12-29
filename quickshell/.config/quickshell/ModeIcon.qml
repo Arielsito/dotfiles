@@ -4,7 +4,9 @@ import QtQuick.Shapes
 Item {
   id: root
   property string mode: "apps"
-  property color color: Theme.fg
+  // the launcher passes Theme.ui
+  property var pal: Theme
+  property color color: pal.fg
 
   width: 16
   height: 16
@@ -49,8 +51,8 @@ Item {
     visible: root.mode === "calc"
     anchors.fill: parent
     Rectangle { x: 1; y: 1; width: 14; height: 14; radius: 4; color: root.color }
-    Rectangle { x: 4.5; y: 5.6; width: 7; height: 1.6; radius: 0.8; color: Theme.bg }
-    Rectangle { x: 4.5; y: 8.8; width: 7; height: 1.6; radius: 0.8; color: Theme.bg }
+    Rectangle { x: 4.5; y: 5.6; width: 7; height: 1.6; radius: 0.8; color: root.pal.bg }
+    Rectangle { x: 4.5; y: 8.8; width: 7; height: 1.6; radius: 0.8; color: root.pal.bg }
   }
 
   // files: folder
@@ -66,8 +68,8 @@ Item {
     visible: root.mode === "file"
     anchors.fill: parent
     Rectangle { x: 2.5; y: 1; width: 11; height: 14; radius: 2.2; color: root.color }
-    Rectangle { x: 9; y: 1; width: 4.5; height: 4.5; color: Theme.dim }
-    Rectangle { x: 8.6; y: 0.6; width: 5.3; height: 5.3; radius: 1.4; color: Theme.dim }
+    Rectangle { x: 9; y: 1; width: 4.5; height: 4.5; color: root.pal.dim }
+    Rectangle { x: 8.6; y: 0.6; width: 5.3; height: 5.3; radius: 1.4; color: root.pal.dim }
     Rectangle { x: 9.2; y: 1.2; width: 3.4; height: 3.4; radius: 1; color: Qt.darker(root.color, 1.35) }
   }
 

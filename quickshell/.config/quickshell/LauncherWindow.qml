@@ -73,7 +73,7 @@ PanelWindow {
       width: win.inputW
       height: win.inputH
       radius: height / 2
-      color: Theme.barBg
+      color: Theme.ui.base
 
       MouseArea { anchors.fill: parent }
 
@@ -104,9 +104,10 @@ PanelWindow {
           height: parent.height
           clip: true
           ModeIcon {
+            pal: Theme.ui
             anchors.verticalCenter: parent.verticalCenter
             mode: "apps"
-            color: Theme.occupied
+            color: Theme.ui.occupied
             opacity: 1 - lead.t
             scale: 1.25
             x: 2
@@ -126,6 +127,7 @@ PanelWindow {
           visible: lead.t > 0
 
           ModeIcon {
+            pal: Theme.ui
             anchors.centerIn: parent
             scale: 1.1 * (0.8 + 0.2 * lead.t)
             mode: lead.chipMode
@@ -139,7 +141,7 @@ PanelWindow {
         x: lead.x + lead.width + 12
         width: pill.width - x - 24
         anchors.verticalCenter: parent.verticalCenter
-        color: Theme.fg
+        color: Theme.ui.fg
         selectionColor: Qt.alpha(win.mode.color, 0.35)
         cursorDelegate: Rectangle {
           width: 2
@@ -155,7 +157,7 @@ PanelWindow {
           visible: !input.text
           anchors.verticalCenter: parent.verticalCenter
           text: win.mode.hint
-          color: Theme.occupied
+          color: Theme.ui.occupied
           font: input.font
         }
 
@@ -213,7 +215,7 @@ PanelWindow {
             : Launcher.runResult ? Math.min(outText.implicitHeight, win.maxRows * win.rowHeight) + 32
             : Launcher.results.length ? Math.min(Launcher.results.length, win.maxRows) * win.rowHeight + 16 : 0
       radius: 22
-      color: Theme.barBg
+      color: Theme.ui.base
       visible: height > 0
       clip: true
 
@@ -237,7 +239,7 @@ PanelWindow {
           id: outText
           width: parent.width
           text: Launcher.runResult?.text ?? ""
-          color: Launcher.runResult?.code ? Theme.danger : Theme.fg
+          color: Launcher.runResult?.code ? Theme.ui.danger : Theme.ui.fg
           wrapMode: Text.WrapAnywhere
           font.family: "monospace"
           font.pixelSize: Theme.fontSize
@@ -297,7 +299,7 @@ PanelWindow {
             Rectangle {
               anchors.fill: parent
               radius: 9
-              color: row.modelData.kind === "app" ? Theme.dim : Qt.alpha(row.kindColor, 0.14)
+              color: row.modelData.kind === "app" ? Theme.ui.dim : Qt.alpha(row.kindColor, 0.14)
 
               Image {
                 visible: icon.path !== ""
@@ -311,10 +313,11 @@ PanelWindow {
               }
 
               ModeIcon {
+                pal: Theme.ui
                 visible: icon.path === ""
                 anchors.centerIn: parent
                 mode: row.modelData.kind === "app" ? "apps" : row.modelData.kind
-                color: row.modelData.kind === "app" ? Theme.occupied : row.kindColor
+                color: row.modelData.kind === "app" ? Theme.ui.occupied : row.kindColor
               }
             }
           }
@@ -328,7 +331,7 @@ PanelWindow {
             Text {
               width: parent.width
               text: row.modelData.name
-              color: Theme.fg
+              color: Theme.ui.fg
               elide: Text.ElideRight
               font.family: Theme.font
               font.pixelSize: Theme.fontMedium
@@ -338,7 +341,7 @@ PanelWindow {
               visible: text !== ""
               width: parent.width
               text: row.modelData.detail ?? ""
-              color: Theme.muted
+              color: Theme.ui.muted
               elide: Text.ElideMiddle
               font.family: Theme.font
               font.pixelSize: Theme.fontSize

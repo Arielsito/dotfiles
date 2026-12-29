@@ -17,14 +17,14 @@ Singleton {
   property var runResult: null
 
   readonly property string home: Quickshell.env("HOME")
-  readonly property color calcColor: Theme.blue
+  readonly property color calcColor: Theme.ui.blue
 
   readonly property var modes: ({
-    apps: { prefix: "", name: "Apps", color: Theme.accent, hint: "Search apps" },
-    run: { prefix: ">", name: "Run", color: Theme.red, hint: "Run a command" },
-    files: { prefix: "/", name: "Files", color: Theme.yellow, hint: "Search files" },
-    web: { prefix: "?", name: "Web", color: Theme.cyan, hint: "Search the web" },
-    clip: { prefix: ":", name: "Clipboard", color: Theme.blue, hint: "Search the clipboard" }
+    apps: { prefix: "", name: "Apps", color: Theme.ui.accent, hint: "Search apps" },
+    run: { prefix: ">", name: "Run", color: Theme.ui.red, hint: "Run a command" },
+    files: { prefix: "/", name: "Files", color: Theme.ui.yellow, hint: "Search files" },
+    web: { prefix: "?", name: "Web", color: Theme.ui.cyan, hint: "Search the web" },
+    clip: { prefix: ":", name: "Clipboard", color: Theme.ui.blue, hint: "Search the clipboard" }
   })
 
   function toggle() {

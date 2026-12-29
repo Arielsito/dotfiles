@@ -531,7 +531,7 @@ FloatingWindow {
         property bool held: false
         readonly property bool lit: resetArea.containsMouse || activeFocus
         property real how: lit ? 1 : 0
-        Behavior on how { NumberAnimation { duration: Theme.fast } }
+        Behavior on how { NumberAnimation { duration: Theme.base; easing.type: Easing.InOutCubic } }
         property real p: 0
         onHeldChanged: held ? (empty.stop(), fill.restart()) : (fill.stop(), empty.restart())
         NumberAnimation { id: fill; target: reset; property: "p"; to: 1; duration: Theme.hold; onFinished: if (reset.held && reset.visible && win.visible && win.page === win.sel) { Settings.reset(pageArea.s.keys); reset.held = false; } }
@@ -578,12 +578,15 @@ FloatingWindow {
           text: "Reset to default"
           opacity: Math.max(0, 1 - 2 * reset.how)
           color: Theme.ui.fg
+          // out upward, the hint comes up from below; reduced motion: only the fade
+          transform: Translate { y: Settings.reduced ? 0 : -8 * Math.min(1, 2 * reset.how) }
         }
         Label {
           anchors.centerIn: parent
           text: "Hold to reset"
           opacity: Math.max(0, 2 * reset.how - 1)
           color: Theme.ui.accent
+          transform: Translate { y: Settings.reduced ? 0 : 8 * Math.min(1, 2 - 2 * reset.how) }
         }
         MouseArea {
           id: resetArea

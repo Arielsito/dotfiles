@@ -20,7 +20,7 @@ Singleton {
     }
   }
 
-  // the island is always dark; only Settings follows the mode (ui)
+  // the island is always dark; Settings and the launcher follow the mode (ui)
   // an older flat file still works until matugen runs again
   readonly property var d: c.dark ?? c
   readonly property color bg: d.bg ?? "#0f1013"
@@ -38,7 +38,7 @@ Singleton {
   readonly property color yellow: d.yellow ?? "#ecc86a"
   readonly property color blue: d.blue ?? "#86b8f5"
   readonly property color cyan: d.cyan ?? "#72d0dc"
-  // Settings window
+  // Settings window and the launcher: follow the mode
   readonly property QtObject ui: QtObject {
     readonly property var u: root.c.ui ?? root.c
     readonly property bool light: root.c.mode === "light"
@@ -52,6 +52,10 @@ Singleton {
     readonly property color dim: u.dim ?? root.dim
     readonly property color hover: Qt.alpha(fg, 0.06)
     readonly property color danger: u.danger ?? root.danger
+    readonly property color red: u.red ?? root.red
+    readonly property color yellow: u.yellow ?? root.yellow
+    readonly property color blue: u.blue ?? root.blue
+    readonly property color cyan: u.cyan ?? root.cyan
     // text fields: a shade under the selected color
     readonly property color field: Qt.darker(dim, light ? 1.06 : 1.8)
   }

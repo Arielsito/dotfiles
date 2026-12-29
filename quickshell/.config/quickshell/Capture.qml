@@ -32,8 +32,9 @@ Singleton {
       Control.toggleRecord();
     else if (open)
       Shell.close("capture", true);
-    else
-      openFrom(kind, "");
+    else if (Shell.mode !== "auth")
+      // an open panel stays in the photo: that's how the shell's own parts get captured
+      freeze(Niri.focusedOutput || Quickshell.screens[0]?.name || "");
   }
   // opened from the control center
   property string from: ""

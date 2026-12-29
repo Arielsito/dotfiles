@@ -47,7 +47,7 @@ Item {
     opacity: Launcher.clipsLoaded && !Launcher.results.length ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.base } }
     text: Launcher.clips.length ? "No matches" : "Nothing copied yet"
-    color: Theme.muted
+    color: Theme.ui.muted
     font.family: Theme.font
     font.pixelSize: Theme.fontMedium
     font.weight: Font.Medium
@@ -127,7 +127,7 @@ Item {
         anchors.rightMargin: 14
         y: Math.round((root.rowH - height) / 2)
         name: "chevron"
-        color: Theme.muted
+        color: Theme.ui.muted
         rotation: row.isOpen ? 90 : 0
         Behavior on rotation {
           enabled: root.visible
@@ -160,7 +160,7 @@ Item {
         width: 36
         height: 36
         radius: 9
-        color: Theme.dim
+        color: Theme.ui.dim
         Image {
           anchors.fill: parent
           source: Launcher.thumbs[row.modelData.id] ?? ""
@@ -180,7 +180,7 @@ Item {
         width: row.width - x - 44
         y: Math.round((root.rowH - implicitHeight) / 2)
         text: row.image ? "Image · " + row.modelData.text.replace(/^\[\[ binary data |\s*\]\]$/g, "") : row.modelData.text
-        color: row.image ? Theme.muted : Theme.fg
+        color: row.image ? Theme.ui.muted : Theme.ui.fg
         elide: Text.ElideRight
         textFormat: Text.PlainText
         font.family: row.mono ? Theme.mono : Theme.font
@@ -196,7 +196,7 @@ Item {
         y: line.y
         width: row.width - 60
         text: row.image ? "" : row.full
-        color: Theme.fg
+        color: Theme.ui.fg
         wrapMode: Text.WrapAnywhere
         maximumLineCount: 5
         elide: Text.ElideRight
@@ -232,16 +232,16 @@ Item {
     width: warn.implicitWidth + 28
     height: 30
     radius: 15
-    color: Theme.barBg
+    color: Theme.ui.base
     border.width: 1
-    border.color: Qt.alpha(Theme.danger, 0.4)
+    border.color: Qt.alpha(Theme.ui.danger, 0.4)
     opacity: Launcher.wipeArmed ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.base } }
     Text {
       id: warn
       anchors.centerIn: parent
       text: "Ctrl+Shift+D again clears everything"
-      color: Theme.danger
+      color: Theme.ui.danger
       font.family: Theme.font
       font.pixelSize: Theme.fontLabel
       font.weight: Font.DemiBold

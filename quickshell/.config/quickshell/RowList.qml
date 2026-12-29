@@ -45,7 +45,7 @@ ListView {
   clip: true
 
   // edges fade into the panel while there's more to scroll
-  property color fade: Theme.barBg
+  property color fade: Theme.ui.base
   readonly property int fadeH: 24
   Repeater {
     model: 2
@@ -94,7 +94,7 @@ ListView {
     width: list.width
     height: (list.currentItem?.height ?? list.rowH) + list.dh
     radius: Math.max(0, list.outerRadius - list.x)
-    color: Theme.hover
+    color: Theme.ui.hover
     Rectangle {
       x: 3
       y: list.rowH / 4
