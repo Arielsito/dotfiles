@@ -4,6 +4,16 @@ layer-rule {
 }
 
 window-rule {
+    geometry-corner-radius 10
+    clip-to-geometry true
+}
+
+window-rule {
+  match is-active=false
+  opacity 0.95
+}
+
+window-rule {
   match app-id=r#"^float$"#
   open-floating true
   default-column-width { fixed 1000; }
@@ -13,9 +23,16 @@ window-rule {
 window-rule {
   match app-id=r#"^foot(client)?$"#
   match app-id=r#"^float$"#
+  match app-id=r#"^float-tui$"#
   background-effect {
     blur true
   }
+}
+
+window-rule {
+  match app-id="^org.quickshell$" title="^Settings"
+  open-floating true
+  geometry-corner-radius 24
 }
 
 window-rule {
@@ -30,11 +47,8 @@ window-rule {
 }
 
 window-rule {
-    geometry-corner-radius 10
-    clip-to-geometry true
-}
-
-window-rule {
-  match is-active=false
-  opacity 0.95
+  match app-id=r#"^float-tui$"#
+  open-floating true
+  default-column-width { fixed 1000; }
+  default-window-height { fixed 650; }
 }

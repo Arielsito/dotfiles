@@ -34,3 +34,4 @@ animations {
   }
 }
 
+include optional=true "motion.kdl"

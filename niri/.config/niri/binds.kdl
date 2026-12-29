@@ -74,7 +74,6 @@ binds {
   Mod+Shift+9 { move-column-to-workspace 9; }
 
   // ss
-  // Print { screenshot; }
   Print hotkey-overlay-title="Screenshot" { spawn "qs" "ipc" "call" "capture" "toggle"; }
   Ctrl+Print { screenshot-screen; }
   Alt+Print { screenshot-window; }
@@ -92,6 +91,7 @@ binds {
   XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
 
   // custom
+  Mod+I hotkey-overlay-title="Settings" { spawn "qs" "ipc" "call" "settings" "toggle"; }
   Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "foot"; }
   Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
   Mod+Alt+V hotkey-overlay-title="Clipboard" { spawn "qs" "ipc" "call" "launcher" "clipboard"; }
@@ -115,7 +115,7 @@ binds {
   Mod+Page_Down      { focus-workspace-down; }
   Mod+Page_Up        { focus-workspace-up; }
   Mod+U              { focus-workspace-down; }
-  Mod+I              { focus-workspace-up; }
+  // Mod+I              { focus-workspace-up; }
   Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
   Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
   Mod+Ctrl+U         { move-column-to-workspace-down; }
