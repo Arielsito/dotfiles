@@ -25,7 +25,11 @@ Singleton {
   readonly property string tmp: Quickshell.env("XDG_RUNTIME_DIR") + "/qs-cap-"
 
   function toggle() {
-    settle.stop();
+    // a pending open from the control center is dropped
+    if (settle.running) {
+      settle.stop();
+      from = "";
+    }
     if (busy)
       return;
     if (Control.recording)
