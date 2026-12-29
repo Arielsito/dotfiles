@@ -26,14 +26,48 @@ Item {
     id: bornAnim
     PauseAnimation { duration: Settings.reduced ? 0 : Math.max(0, Math.min(root.order, 8)) * Theme.cascade }
     NumberAnimation { target: root; property: "born"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+    ScriptAction { script: root.still = true }
   }
-  Component.onCompleted: if (grow) { born = 0; bornAnim.start(); }
+  // the height eases only when opening details, not while growing or leaving
+  property bool still: true
+  Component.onCompleted: {
+    keptTitle = title;
+    keptSub = sub;
+    if (grow) {
+      still = false;
+      born = 0;
+      bornAnim.start();
+    }
+  }
+  // gone from the list: folds away, then gone() lets it go; its thing may no longer exist, so it keeps its last words
+  property bool leaving: false
+  signal gone()
+  property string keptTitle
+  property string keptSub
+  onTitleChanged: if (!leaving && title) keptTitle = title
+  onSubChanged: if (!leaving && sub) keptSub = sub
+  readonly property string shownTitle: leaving ? keptTitle : title
+  readonly property string shownSub: leaving ? keptSub : sub
+  NumberAnimation {
+    id: leaveAnim
+    target: root
+    property: "born"
+    duration: Theme.base
+    easing.type: Easing.OutCubic
+    onFinished: root.leaving ? root.gone() : (root.still = true)
+  }
+  onLeavingChanged: {
+    still = false;
+    bornAnim.stop();
+    leaveAnim.to = leaving ? 0 : 1;
+    leaveAnim.restart();
+  }
   // reduced motion: only the fade
   readonly property real move: Settings.reduced ? 1 : born
   width: parent?.width ?? 0
   height: (head.height + (open ? panel.height : 0)) * move
   clip: true
-  Behavior on height { enabled: root.born === 1; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  Behavior on height { enabled: root.still; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   opacity: born
   transform: [
     Translate { y: -10 * (1 - root.move) },
@@ -44,7 +78,7 @@ Item {
     id: head
     width: parent.width
     height: 58
-    activeFocusOnTab: true
+    activeFocusOnTab: !root.leaving
     Keys.onSpacePressed: root.toggle()
     Keys.onReturnPressed: root.toggle()
     // follows the card's corners at the first and last row
@@ -81,7 +115,7 @@ Item {
       spacing: 2
       Text {
         width: parent.width
-        text: root.title
+        text: root.shownTitle
         color: Theme.ui.fg
         elide: Text.ElideRight
         font.family: Theme.font
@@ -90,8 +124,8 @@ Item {
       }
       Text {
         width: parent.width
-        visible: !!root.sub
-        text: root.sub
+        visible: !!root.shownSub
+        text: root.shownSub
         color: root.inUse ? Theme.ui.accent : Theme.ui.muted
         elide: Text.ElideRight
         font.family: Theme.font
@@ -119,6 +153,7 @@ Item {
     }
     MouseArea {
       id: headArea
+      enabled: !root.leaving
       anchors.fill: parent
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
@@ -153,7 +188,7 @@ Item {
       Behavior on opacity { NumberAnimation { duration: Theme.fast } }
       Text {
         width: parent.width
-        text: "Forget " + root.title + "?" + (root.inUse ? " You'll be disconnected." : "")
+        text: "Forget " + root.shownTitle + "?" + (root.inUse ? " You'll be disconnected." : "")
         color: Theme.ui.fg
         wrapMode: Text.Wrap
         font.family: Theme.font

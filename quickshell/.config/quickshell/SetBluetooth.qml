@@ -29,6 +29,10 @@ Column {
   }
   readonly property var mine: devs.filter(d => d.paired)
   readonly property var fresh: devs.filter(d => !d.paired)
+  // rows that left fold away first; a device that moved lists is still found in devs
+  KeepList { id: keepMine; source: root.mine; key: "address" }
+  KeepList { id: keepFresh; source: root.fresh; key: "address" }
+  function dev(a) { return devs.find(d => d.address === a) ?? null; }
   onDevsChanged: if (confirm && !devs.some(d => d.address === confirm)) confirm = ""
   function pick(a) {
     confirm = "";
@@ -73,7 +77,7 @@ Column {
     Head { text: "My devices" }
     SettingCard {
       Fold {
-        shown: root.mine.length === 0
+        shown: keepMine.rows.length === 0
         clip: true
         Item {
           width: parent.width
@@ -82,44 +86,47 @@ Column {
         }
       }
       Repeater {
-        model: ScriptModel { values: root.mine }
+        model: ScriptModel { values: keepMine.rows }
         ManageRow {
           id: row
-          required property var modelData
+          required property string modelData
           required property int index
-          readonly property var it: modelData
-          readonly property bool isOpen: root.openName === it.address
-          readonly property string battery: it.batteryAvailable ? Math.round(it.battery * 100) + "%" : ""
+          readonly property var it: root.dev(modelData)
+          leaving: keepMine.leaving(modelData)
+          onGone: keepMine.done(modelData)
+          readonly property bool isOpen: root.openName === modelData
+          readonly property string battery: it?.batteryAvailable ? Math.round(it.battery * 100) + "%" : ""
           grow: root.ready
           order: index
           line: index > 0
-          last: index === root.mine.length - 1
-          title: it.name
-          sub: it.state === BluetoothDeviceState.Connecting ? "Connecting…" : it.connected ? "Connected" + (battery ? " · " + battery : "") : "Not connected"
-          inUse: it.connected
+          last: index === keepMine.rows.length - 1
+          title: it?.name ?? ""
+          sub: !it ? "" : it.state === BluetoothDeviceState.Connecting ? "Connecting…" : it.connected ? "Connected" + (battery ? " · " + battery : "") : "Not connected"
+          inUse: !!it?.connected
           open: isOpen
-          confirming: isOpen && root.confirm === it.address
-          onToggle: root.pick(it.address)
+          confirming: isOpen && root.confirm === modelData
+          onToggle: root.pick(modelData)
           onCancel: root.confirm = ""
           onForget: {
             root.confirm = "";
             root.openName = "";
-            it.forget();
+            if (it)
+              it.forget();
           }
           icon: Glyph { anchors.centerIn: parent; name: "bluetooth"; on: true; color: row.inUse ? Theme.ui.accent : Theme.ui.fg }
-          Detail { k: "Type"; v: root.kind(row.it) }
+          Detail { k: "Type"; v: row.it ? root.kind(row.it) : "" }
           Detail { k: "Battery"; v: row.battery }
-          Detail { k: "Address"; v: row.it.address }
+          Detail { k: "Address"; v: row.modelData }
           Row {
             spacing: 10
             Text { anchors.verticalCenter: parent.verticalCenter; width: 90; text: "Auto-connect"; color: Theme.ui.muted; font.family: Theme.font; font.pixelSize: Theme.fontSmall }
-            Switch { checked: row.it.trusted; onToggled: on => row.it.trusted = on }
+            Switch { checked: !!row.it?.trusted; onToggled: on => { if (row.it) row.it.trusted = on; } }
           }
           Row {
             spacing: 8
-            Pill { visible: !row.it.connected; text: "Connect"; strong: true; onClicked: row.it.connect() }
-            Pill { visible: row.it.connected; text: "Disconnect"; onClicked: row.it.disconnect() }
-            Pill { text: "Forget"; onClicked: root.confirm = row.it.address }
+            Pill { visible: !row.it?.connected; text: "Connect"; strong: true; onClicked: { if (row.it) row.it.connect(); } }
+            Pill { visible: !!row.it?.connected; text: "Disconnect"; onClicked: { if (row.it) row.it.disconnect(); } }
+            Pill { text: "Forget"; onClicked: root.confirm = row.modelData }
           }
         }
       }
@@ -145,7 +152,7 @@ Column {
       shown: root.searching
       SettingCard {
         Fold {
-          shown: root.fresh.length === 0
+          shown: keepFresh.rows.length === 0
           clip: true
           Item {
             width: parent.width
@@ -154,29 +161,32 @@ Column {
           }
         }
         Repeater {
-          model: ScriptModel { values: root.fresh }
+          model: ScriptModel { values: keepFresh.rows }
           ManageRow {
             id: nu
-            required property var modelData
+            required property string modelData
             required property int index
-            readonly property var it: modelData
+            readonly property var it: root.dev(modelData)
+            leaving: keepFresh.leaving(modelData)
+            onGone: keepFresh.done(modelData)
             grow: root.ready
             order: index
             line: index > 0
-            last: index === root.fresh.length - 1
-            title: it.name
-            sub: root.failed === it.address ? "Couldn't pair" : it.pairing ? "Pairing…" : root.kind(it)
-            open: root.openName === it.address
-            onToggle: root.pick(it.address)
+            last: index === keepFresh.rows.length - 1
+            title: it?.name ?? ""
+            sub: !it ? "" : root.failed === modelData ? "Couldn't pair" : it.pairing ? "Pairing…" : root.kind(it)
+            open: root.openName === modelData
+            onToggle: root.pick(modelData)
             icon: Glyph { anchors.centerIn: parent; name: "bluetooth"; on: true; color: Theme.ui.fg }
             // shortcut: no BlueZ agent, so devices that ask for a PIN won't pair; add an agent if one is ever needed
             Pill {
               text: "Pair"
               strong: true
-              enabled: !nu.it.pairing
+              enabled: !nu.it?.pairing
               onClicked: {
                 root.failed = "";
-                nu.it.pair();
+                if (nu.it)
+                  nu.it.pair();
               }
             }
             Connections {

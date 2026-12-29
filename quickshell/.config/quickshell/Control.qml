@@ -34,9 +34,17 @@ Singleton {
       }
     }
   }
+  // newt (nmtui) in the terminal's own colors: fields on color0, accent green
+  readonly property string newt: "root=default,default;border=gray,default;window=default,default;shadow=default,default;title=green,default;"
+    + "button=default,black;actbutton=black,green;compactbutton=default,default;checkbox=default,default;actcheckbox=black,green;"
+    + "entry=default,black;disentry=gray,default;label=lightgray,default;listbox=default,default;actlistbox=black,green;"
+    + "sellistbox=green,default;actsellistbox=black,green;textbox=default,default;acttextbox=black,green;"
+    + "helpline=lightgray,default;roottext=lightgray,default;emptyscale=,black;fullscale=,green"
   function tui(cmd) {
     close();
-    Quickshell.execDetached(["foot", "--app-id=float-tui", "-e"].concat(cmd));
+    // the pty starts at 24x80 until foot gets its size, and newt never redraws on a resize
+    const wait = 'for i in $(seq 20); do [ "$(stty size)" != "24 80" ] && break; sleep 0.05; done; exec "$@"';
+    Quickshell.execDetached(["env", "NEWT_COLORS=" + newt, "foot", "--app-id=float-tui", "-e", "sh", "-c", wait, "sh"].concat(cmd));
   }
 
   // side panel: wifi, bluetooth, output, input, power

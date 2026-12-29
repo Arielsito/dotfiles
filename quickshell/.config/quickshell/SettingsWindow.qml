@@ -158,7 +158,12 @@ FloatingWindow {
   }
 
   property real shown: 0
-  NumberAnimation { id: enter; target: win; property: "shown"; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+  SequentialAnimation {
+    id: enter
+    // after niri's window-open scale
+    PauseAnimation { duration: 280 }
+    NumberAnimation { target: win; property: "shown"; from: 0; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+  }
 
   component Label: Text {
     color: Theme.ui.fg
