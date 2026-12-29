@@ -13,7 +13,7 @@ PanelWindow {
   color: "transparent"
 
   readonly property bool mine: Capture.frozen !== "" && Capture.output === modelData.name
-  onMineChanged: if (mine) photo.source = "file://" + Capture.frozen + "?" + Capture.stamp
+  onMineChanged: if (mine) photo.source = "file://" + Capture.frozen + "?" + Capture.stamp; else if (shown === 0) photo.source = ""
   // fade out only
   property real shown: mine && photo.status === Image.Ready ? 1 : 0
   Behavior on shown { enabled: win.shown > 0; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
@@ -29,6 +29,11 @@ PanelWindow {
     opacity: win.shown
     visible: opacity > 0
     onStatusChanged: {
+      if (status === Image.Error && win.mine) {
+        Capture.from = "";
+        Qt.callLater(Capture.thaw);
+        Osd.notify("", "Capture failed", "", true, 3000);
+      }
       if (status !== Image.Ready || !win.mine)
         return;
       Capture.scale = sourceSize.width / win.width;

@@ -15,8 +15,8 @@ Item {
   readonly property real ft: warm ? 0.97 + 0.03 * Lock.wob : curtain || Lock.bouncing ? Lock.flight : 1
   // after the bar has emptied
   readonly property real late: Math.max(0, (t - 0.35) / 0.65)
-  // the field only on the focused screen
-  readonly property bool here: !Niri.focusedOutput || Niri.focusedOutput === output
+  // the field only on the focused screen; every screen if that one is gone
+  readonly property bool here: Niri.focusedOutput === output || !Quickshell.screens.some(s => s.name === Niri.focusedOutput)
   readonly property bool main: !curtain && here
 
   SystemClock { id: clock; precision: SystemClock.Minutes }

@@ -58,21 +58,37 @@ Scope {
     target: Lock
     function onSecureChanged() { root.release(); }
   }
+  // PrepareForSleep: dbus-monitor, or gdbus; dies with the shell, restarted if it dies alone;
+  // with neither, the hold would only delay sleep, so it goes
   Process {
+    id: watch
     running: true
-    command: ["sh", "-c", "q=$PPID; dbus-monitor --system \"type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'\" & m=$!; tail --pid=$q -f /dev/null & t=$!; trap 'kill $m $t 2>/dev/null' EXIT TERM INT; wait $t"]
+    command: ["sh", "-c", "if command -v dbus-monitor >/dev/null; then exec setpriv --pdeathsig TERM dbus-monitor --system \"type='signal',interface='org.freedesktop.login1.Manager',member='PrepareForSleep'\"; "
+      + "elif command -v gdbus >/dev/null; then exec setpriv --pdeathsig TERM gdbus monitor --system --dest org.freedesktop.login1 --object-path /org/freedesktop/login1; "
+      + "else echo none; fi"]
     stdout: SplitParser {
       onRead: line => {
-        if (line.includes("boolean true")) {
+        if (line === "none") {
+          console.warn("idle: no dbus-monitor or gdbus, sleep won't wait for the lock");
+          root.watching = false;
+          hold.running = false;
+        } else if (line.includes("boolean true") || line.includes("PrepareForSleep (true")) {
           root.sleeping = true;
           // going to sleep: no animation, locked at once
           Lock.lock(true);
           root.release();
-        } else if (line.includes("boolean false")) {
+        } else if (line.includes("boolean false") || line.includes("PrepareForSleep (false")) {
           root.sleeping = false;
-          hold.running = true;
+          hold.running = root.watching;
         }
       }
     }
+    onExited: if (root.watching) rewatch.start()
+  }
+  property bool watching: true
+  Timer {
+    id: rewatch
+    interval: 2000
+    onTriggered: watch.running = true
   }
 }

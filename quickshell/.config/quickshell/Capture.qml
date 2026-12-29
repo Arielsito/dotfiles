@@ -33,15 +33,22 @@ Singleton {
     else if (open)
       Shell.close("capture", true);
     else
-      freeze(Niri.focusedOutput || Quickshell.screens[0]?.name || "");
+      openFrom(kind, "");
   }
   // opened from the control center
   property string from: ""
   function openFrom(k, f) {
+    if (Shell.mode === "auth")
+      return;
     kind = k;
     from = f ?? "";
-    Shell.close(Shell.mode, true);
-    settle.restart();
+    if (Shell.mode === "none")
+      freeze(Niri.focusedOutput || Quickshell.screens[0]?.name || "");
+    else {
+      // panels leave before the photo
+      Shell.close(Shell.mode, true);
+      settle.restart();
+    }
   }
   Timer {
     id: settle
@@ -79,6 +86,9 @@ Singleton {
   function covered() {
     Shell.toggle("capture", output, from);
     from = "";
+    // refused (auth)
+    if (!open)
+      Qt.callLater(thaw);
   }
   function thaw(keep) {
     if (!frozen)
