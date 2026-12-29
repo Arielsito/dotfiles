@@ -13,6 +13,7 @@ Item {
   opacity: enabled ? 1 : 0.5
   Keys.onSpacePressed: clicked()
   Keys.onReturnPressed: clicked()
+  Keys.onEnterPressed: clicked()
   readonly property bool lit: area.containsMouse || activeFocus
   Rectangle {
     anchors.fill: parent

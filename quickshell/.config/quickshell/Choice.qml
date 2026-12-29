@@ -32,15 +32,23 @@ Item {
     Behavior on border.color { ColorAnimation { duration: Theme.fast } }
   }
   Rectangle {
+    id: pill
     x: 4 + Math.max(0, root.idx) * root.segW
     y: 4
     width: root.segW
     height: parent.height - 8
     radius: height / 2
     color: Qt.alpha(Theme.ui.accent, 0.18)
-    opacity: root.idx >= 0 ? 1 : 0
-    Behavior on x { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+    property real dip: 1
+    opacity: (root.idx >= 0 ? 1 : 0) * dip
+    // reduced motion: out, across, in
+    Behavior on x { SequentialAnimation {
+      NumberAnimation { target: pill; property: "dip"; to: Settings.reduced ? 0 : 1; duration: Settings.reduced ? Theme.fast / 2 : 0 }
+      NumberAnimation { duration: Settings.reduced ? 0 : Theme.base; easing.type: Easing.OutCubic }
+      NumberAnimation { target: pill; property: "dip"; to: 1; duration: Settings.reduced ? Theme.fast / 2 : 0 }
+    } }
+    // the pill's own on/off; dip fades it across
+    Behavior on opacity { enabled: pill.dip === 1; NumberAnimation { duration: Theme.fast } }
   }
   Row {
     x: 4

@@ -42,9 +42,15 @@ Column {
   function parse(text) {
     const out = [];
     let cur = { name: "General", binds: [] };
-    for (const raw of text.split("\n")) {
-      const l = raw.trim();
+    const lines = text.split("\n").map(l => l.trim());
+    for (let n = 0; n < lines.length; n++) {
+      const l = lines[n];
       const c = l.match(/^\/\/\s*([^{]*)$/);
+      // a heading: one short comment line after a blank one, right above a bind; notes are skipped
+      const prev = n > 0 ? lines[n - 1] : "";
+      const next = lines[n + 1] ?? "";
+      if (c && (c[1].trim().endsWith(".") || !(prev === "" || prev.endsWith("{")) || next === "" || next.startsWith("//")))
+        continue;
       if (c) {
         if (cur.binds.length)
           out.push(cur);
@@ -82,6 +88,8 @@ Column {
         height: 40
         verticalAlignment: Text.AlignBottom
         bottomPadding: 10
+        width: parent.width - 36
+        elide: Text.ElideRight
         text: group.modelData.name
         color: Theme.ui.muted
         font.family: Theme.font
@@ -131,7 +139,7 @@ Column {
             horizontalAlignment: Text.AlignRight
             text: bind.modelData.what
             color: Theme.ui.muted
-            elide: Text.ElideLeft
+            elide: Text.ElideRight
             font.family: Theme.font
             font.pixelSize: Theme.fontLabel
           }

@@ -67,7 +67,8 @@ Item {
   width: parent?.width ?? 0
   height: (head.height + (open ? panel.height : 0)) * move
   clip: true
-  Behavior on height { enabled: root.still; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  // reduced motion: the space at once, the panel fades
+  Behavior on height { enabled: root.still && !Settings.reduced; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   opacity: born
   transform: [
     Translate { y: -10 * (1 - root.move) },
@@ -81,6 +82,7 @@ Item {
     activeFocusOnTab: !root.leaving
     Keys.onSpacePressed: root.toggle()
     Keys.onReturnPressed: root.toggle()
+    Keys.onEnterPressed: root.toggle()
     // follows the card's corners at the first and last row
     Hover {
       color: Theme.ui.hover

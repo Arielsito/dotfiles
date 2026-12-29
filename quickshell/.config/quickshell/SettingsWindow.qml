@@ -36,7 +36,7 @@ FloatingWindow {
     { id: "bar", file: "SetBar.qml", icon: "clock", name: "Bar and Hub", sub: "The clock, the week and the weather.", keys: ["clock", "weather"] },
     { id: "motion", file: "SetMotion.qml", icon: "motion", name: "Motion", sub: "How fast things move.", keys: ["motion"] },
     { id: "notifications", file: "SetNotifs.qml", icon: "bell", name: "Notifications", sub: "How long they stay, grouping and rules per app.", keys: ["notifications"] },
-    { id: "power", file: "SetPower.qml", icon: "lockLine", name: "Power and lock", sub: "When the screen dims, locks, turns off and sleeps.", keys: ["idle"] },
+    { id: "power", file: "SetPower.qml", icon: "lockLine", name: "Power and lock", sub: "When the screen dims, locks, turns off and sleeps.", keys: ["idle", "lock"] },
     { id: "shortcuts", file: "SetShortcuts.qml", icon: "keyboard", name: "Shortcuts", sub: "Your keys, read from niri.", keys: [] },
     { id: "about", file: "SetAbout.qml", icon: "info", name: "About", sub: "Versions and the dotfiles.", keys: [] }
   ].filter(x => x.ok !== false)
@@ -85,7 +85,7 @@ FloatingWindow {
     { t: "Duration", p: "notifications", k: "popup time seconds" }, { t: "Group within", p: "notifications", k: "grouping stack" }, { t: "Per app", p: "notifications", k: "mute hide rules apps" },
     { t: "Dim the screen", p: "power", k: "idle brightness" }, { t: "Lock", p: "power", k: "idle" }, { t: "Turn the screen off", p: "power", k: "idle display monitor" }, { t: "Suspend", p: "power", k: "sleep battery idle" }, { t: "Lock message", p: "power", k: "text" },
     { t: "Shortcuts", p: "shortcuts", k: "keys binds keyboard niri" },
-    { t: "niri", p: "about", k: "about versions quickshell qt" }, { t: "Dotfiles", p: "about", k: "repo github" }
+    { t: "niri", p: "about", k: "about versions" }, { t: "Quickshell", p: "about", k: "about versions shell" }, { t: "Qt", p: "about", k: "about versions" }, { t: "Dotfiles", p: "about", k: "repo github" }
   ]
   property string query: ""
   readonly property var hits: {
@@ -121,17 +121,19 @@ FloatingWindow {
   function findTarget() {
     if (!target || !rows.item)
       return;
-    const walk = it => {
-      if (it.title === win.target && it.glow !== undefined)
+    // a row first, else a heading or button with that text
+    const walk = (it, hit) => {
+      if (hit(it))
         return it;
       for (const c of it.children) {
-        const f = walk(c);
+        const f = walk(c, hit);
         if (f)
           return f;
       }
       return null;
     };
-    const row = walk(rows.item);
+    const row = walk(rows.item, it => it.title === win.target && it.glow !== undefined)
+      ?? walk(rows.item, it => (it.text === win.target || it.title === win.target) && it.visible);
     target = "";
     if (row) {
       // the page was just loaded: place its rows before measuring
@@ -139,7 +141,8 @@ FloatingWindow {
         if (p.forceLayout)
           p.forceLayout();
       flick.reveal(row);
-      row.flash();
+      if (row.flash)
+        row.flash();
     }
   }
   function inside(item) {
@@ -199,6 +202,9 @@ FloatingWindow {
       } else if (e.key === Qt.Key_Down || e.key === Qt.Key_J) {
         win.sel = Math.min(win.sections.length - 1, win.sel + 1);
         e.accepted = true;
+      } else if (e.key === Qt.Key_PageDown || e.key === Qt.Key_PageUp) {
+        flick.page(e.key === Qt.Key_PageDown ? 1 : -1);
+        e.accepted = true;
       }
     }
 
@@ -234,15 +240,16 @@ FloatingWindow {
         onAccepted: win.choose(win.hits[win.hit])
       }
 
-      // results replace the sections while searching
+      // results replace the sections while searching: one out, then the other in
+      property real swapT: win.query.trim() ? 1 : 0
+      Behavior on swapT { NumberAnimation { duration: 2 * Theme.fast } }
       Item {
         id: found
         y: list.y
         width: side.width
         height: side.height - y
-        opacity: win.query.trim() ? 1 : 0
+        opacity: Math.max(0, 2 * side.swapT - 1)
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         ListView {
           id: hitList
           width: parent.width
@@ -251,33 +258,31 @@ FloatingWindow {
           spacing: 4
           // rows that stay are kept: only new ones come in
           model: ScriptModel { values: win.hits }
-          add: Transition {
-            // reduced motion: only the fade
-            SequentialAnimation {
-              PropertyAction { property: "opacity"; value: 0 }
-              PropertyAction { property: "scale"; value: Settings.reduced ? 1 : 0.96 }
-              PauseAnimation { duration: Settings.reduced ? 0 : Math.max(0, Math.min(ViewTransition.index, 6)) * Theme.cascade }
-              ParallelAnimation {
-                NumberAnimation { property: "opacity"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
-                NumberAnimation { property: "scale"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
-              }
-            }
-          }
-          populate: add
           remove: Transition {
             NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic }
             NumberAnimation { property: "scale"; to: Settings.reduced ? 1 : 0.96; duration: Theme.fast; easing.type: Easing.OutCubic }
           }
           displaced: Transition {
             NumberAnimation { properties: "y"; duration: Settings.reduced ? 0 : Theme.base; easing.type: Easing.OutCubic }
-            NumberAnimation { properties: "opacity,scale"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
           }
+          move: displaced
           delegate: Item {
             id: hitRow
             required property var modelData
             required property int index
             width: hitList.width
             height: 44
+            // new rows come in, in a short cascade; reduced motion: only the fade
+            property real born: 0
+            opacity: born
+            scale: Settings.reduced ? 1 : 0.96 + 0.04 * born
+            // started once the index is known
+            Component.onCompleted: bornAnim.start()
+            SequentialAnimation {
+              id: bornAnim
+              PauseAnimation { duration: Settings.reduced ? 0 : Math.max(0, Math.min(hitRow.index, 6)) * Theme.cascade }
+              NumberAnimation { target: hitRow; property: "born"; to: 1; duration: Theme.base; easing.type: Easing.OutCubic }
+            }
             Rectangle {
               anchors.fill: parent
               radius: 12
@@ -304,9 +309,14 @@ FloatingWindow {
           }
         }
         Label {
+          id: nothing
           x: 14
-          opacity: win.hits.length === 0 ? 1 : 0
-          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+          opacity: win.query.trim() && win.hits.length === 0 ? 1 : 0
+          // in once the last row is out
+          Behavior on opacity { SequentialAnimation {
+            PauseAnimation { duration: nothing.opacity < 0.5 ? Theme.fast : 0 }
+            NumberAnimation { duration: Theme.fast }
+          } }
           height: 44
           verticalAlignment: Text.AlignVCenter
           text: "Nothing found"
@@ -315,13 +325,20 @@ FloatingWindow {
       }
 
       Rectangle {
+        id: pill
         y: list.y + win.sel * (list.rowH + list.spacing)
-        opacity: list.opacity
+        property real dip: 1
+        opacity: list.opacity * dip
         width: side.width
         height: list.rowH
         radius: 12
         color: Theme.ui.dim
-        Behavior on y { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        // reduced motion: out, across, in
+        Behavior on y { SequentialAnimation {
+          NumberAnimation { target: pill; property: "dip"; to: Settings.reduced ? 0 : 1; duration: Settings.reduced ? Theme.fast / 2 : 0 }
+          NumberAnimation { duration: Settings.reduced ? 0 : Theme.base; easing.type: Easing.OutCubic }
+          NumberAnimation { target: pill; property: "dip"; to: 1; duration: Settings.reduced ? Theme.fast / 2 : 0 }
+        } }
       }
 
       Column {
@@ -329,7 +346,7 @@ FloatingWindow {
         readonly property int rowH: 44
         y: 96
         width: side.width
-        opacity: 1 - found.opacity
+        opacity: Math.max(0, 1 - 2 * side.swapT)
         visible: opacity > 0
         spacing: 4
         Repeater {
@@ -388,6 +405,7 @@ FloatingWindow {
       }
       // wheel moves through the sections
       WheelHandler {
+        enabled: !win.query.trim()
         acceptedDevices: PointerDevice.Mouse
         onWheel: e => {
           if (e.angleDelta.y !== 0)
@@ -421,6 +439,10 @@ FloatingWindow {
         // keyboard focus below the fold: scroll to it
         NumberAnimation { id: scroll; target: flick; property: "contentY"; duration: Theme.morph; easing.type: Easing.OutCubic }
         onMovementStarted: scroll.stop()
+        function page(d) {
+          scroll.to = Math.max(0, Math.min(contentHeight - height, (scroll.running ? scroll.to : contentY) + d * (height - 60)));
+          scroll.restart();
+        }
         function reveal(item) {
           let p0 = item;
           while (p0 && p0 !== content)
@@ -508,6 +530,8 @@ FloatingWindow {
         activeFocusOnTab: visible
         property bool held: false
         readonly property bool lit: resetArea.containsMouse || activeFocus
+        property real how: lit ? 1 : 0
+        Behavior on how { NumberAnimation { duration: Theme.fast } }
         property real p: 0
         onHeldChanged: held ? (empty.stop(), fill.restart()) : (fill.stop(), empty.restart())
         NumberAnimation { id: fill; target: reset; property: "p"; to: 1; duration: Theme.hold; onFinished: if (reset.held && reset.visible && win.visible && win.page === win.sel) { Settings.reset(pageArea.s.keys); reset.held = false; } }
@@ -552,16 +576,14 @@ FloatingWindow {
           anchors.centerIn: parent
           // hover: says how
           text: "Reset to default"
-          opacity: reset.lit ? 0 : 1
+          opacity: Math.max(0, 1 - 2 * reset.how)
           color: Theme.ui.fg
-          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
         Label {
           anchors.centerIn: parent
           text: "Hold to reset"
-          opacity: reset.lit ? 1 : 0
+          opacity: Math.max(0, 2 * reset.how - 1)
           color: Theme.ui.accent
-          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
         }
         MouseArea {
           id: resetArea

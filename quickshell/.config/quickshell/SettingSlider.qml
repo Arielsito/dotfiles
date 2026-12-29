@@ -33,6 +33,7 @@ Item {
   }
   TickSlider {
     pal: Theme.ui
+    wheel: false
     x: 6
     width: parent.width - valueText.width - 22
     anchors.verticalCenter: parent.verticalCenter

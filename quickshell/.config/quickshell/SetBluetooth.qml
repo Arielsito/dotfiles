@@ -14,11 +14,15 @@ Column {
   // looks for devices only while this is on and the section is on screen
   property bool pairing: false
   readonly property bool searching: pairing && Settings.open && Control.btOn
+  Connections {
+    target: Control
+    function onBtOnChanged() { if (!Control.btOn) root.pairing = false; }
+  }
   Binding { target: Control; property: "findSettings"; value: root.searching }
   Component.onDestruction: Control.findSettings = false
 
   // both lists hold still while confirming or with a new device open
-  readonly property bool hold: !!confirm || (pairing && !!openName)
+  readonly property bool hold: !!confirm || (pairing && Control.btList.some(d => d.address === openName && !d.paired))
   property var frozen: null
   onHoldChanged: frozen = hold ? Control.btList.map(d => d.address) : null
   readonly property var devs: {

@@ -58,27 +58,40 @@ Singleton {
     appearance: {
       mode: oneOf("dark", "light"),
       terminalOpacity: x => isNum(x, 0.3, 1),
-      wallpapers: x => typeof x === "string" && x.length > 0
+      wallpapers: x => typeof x === "string" && x.trim().length > 0
     },
     clock: { format: oneOf("24h", "12h"), weekStart: oneOf("sunday", "monday") },
     weather: { unit: oneOf("C", "F") },
     motion: { speed: oneOf("slow", "normal", "fast"), reduced: x => typeof x === "boolean" },
     notifications: {
-      duration: x => isNum(x, 2, 30),
+      duration: x => isNum(x, 2, 15),
       group: x => isInt(x, 1, 1440),
       apps: x => typeof x === "object" && x !== null && !Array.isArray(x) && Object.values(x).every(oneOf("mute", "hide"))
     },
-    idle: { dim: x => isInt(x, 1, 240), lock: x => isInt(x, 1, 240), off: x => isInt(x, 1, 240), suspend: x => isInt(x, 1, 240) },
+    // the sliders' ranges
+    idle: { dim: x => isInt(x, 1, 58), lock: x => isInt(x, 2, 59), off: x => isInt(x, 3, 60), suspend: x => isInt(x, 5, 120) },
     lock: { message: x => typeof x === "string" && x.length <= 80 }
   })
 
+  function goodApps(x) {
+    if (typeof x !== "object" || x === null || Array.isArray(x))
+      return x;
+    const out = {};
+    for (const a in x)
+      if (x[a] === "mute" || x[a] === "hide")
+        out[a] = x[a];
+      else
+        console.warn("settings: invalid notifications.apps." + a + ", dropped");
+    return out;
+  }
   function check(s) {
     const out = {};
     for (const sec in defaults) {
       out[sec] = {};
       const got = s && typeof s[sec] === "object" && s[sec] !== null ? s[sec] : {};
       for (const key in defaults[sec]) {
-        const x = got[key];
+        // a bad app rule drops only itself
+        const x = sec === "notifications" && key === "apps" ? goodApps(got[key]) : got[key];
         const ok = x !== undefined && rules[sec][key](x);
         if (x !== undefined && !ok)
           console.warn("settings: invalid " + sec + "." + key + ", using the default");
@@ -109,7 +122,6 @@ Singleton {
     want = name;
   }
   // open on another workspace: it comes to the focused one, as it was
-  // shortcut: the workspace index is the focused monitor's, a second monitor may need the output too
   function elsewhere() {
     const id = Niri.find("org.quickshell");
     const ws = Niri.workspaces.find(w => w.is_focused);
@@ -120,7 +132,8 @@ Singleton {
     const ws = Niri.workspaces.find(w => w.is_focused);
     if (id < 0 || !ws)
       return;
-    Quickshell.execDetached(["sh", "-c", 'niri msg action move-window-to-workspace --window-id "$1" "$2" && niri msg action focus-window --id "$1"', "sh", String(id), String(ws.idx)]);
+    // the index is per monitor: to the focused one first
+    Quickshell.execDetached(["sh", "-c", 'niri msg action move-window-to-monitor --id "$1" "$3" && niri msg action move-window-to-workspace --window-id "$1" "$2" && niri msg action focus-window --id "$1"', "sh", String(id), String(ws.idx), ws.output]);
   }
   // niri: reduced motion sets its three springs to damping 1.0, keeping the rest of each line;
   // off leaves motion.kdl empty, so config.kdl's own values apply
@@ -162,6 +175,9 @@ Singleton {
     const s = JSON.parse(JSON.stringify(raw));
     if (typeof s[sec] !== "object" || s[sec] === null || Array.isArray(s[sec]))
       s[sec] = {};
+    // from the values in use: a broken triple on disk doesn't block the edit
+    if (sec === "idle")
+      s.idle = Object.assign({}, v.idle);
     for (const key in values) {
       const ok = rules[sec] && rules[sec][key] ? rules[sec][key](values[key]) : false;
       if (!ok) {
@@ -171,7 +187,7 @@ Singleton {
       s[sec][key] = values[key];
     }
     if (sec === "idle") {
-      const i = Object.assign({}, v.idle, s.idle);
+      const i = s.idle;
       if (!(i.dim < i.lock && i.lock < i.off))
         return false;
     }

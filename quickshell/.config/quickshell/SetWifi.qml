@@ -56,10 +56,25 @@ Column {
   Process {
     id: details
     command: ["nmcli", "-t", "-g", "IP4.ADDRESS,IP4.GATEWAY,IP4.DNS", "device", "show", Osd.wifiDev?.name ?? ""]
-    stdout: StdioCollector { onStreamFinished: root.addr = text.split("\n") }
+    stdout: StdioCollector {
+      onStreamFinished: {
+        root.addr = text.split("\n");
+        // just connected: no address until DHCP is done, so ask again
+        if (!root.addr[0] && root.net && redo.tries++ < 10)
+          redo.start();
+      }
+    }
+  }
+  Timer {
+    id: redo
+    property int tries: 0
+    interval: 2000
+    onTriggered: if (root.net && Osd.wifiDev) details.running = true
   }
   onNetChanged: {
     addr = [];
+    redo.stop();
+    redo.tries = 0;
     if (net && Osd.wifiDev)
       details.running = true;
   }
@@ -214,7 +229,10 @@ Column {
             Connections {
               target: row
               function onIsOpenChanged() { if (!row.isOpen) key.clear(); }
+              // the network went away mid-typing: the list lets go
+              function onLeavingChanged() { if (row.leaving) { key.clear(); root.typing = false; } }
             }
+            Component.onDestruction: if (typing) root.typing = false
           }
           Row {
             spacing: 8

@@ -34,11 +34,15 @@ Column {
       title: "Dotfiles"
       Text {
         text: root.repo.replace(/^https:\/\//, "") || "…"
-        color: repoArea.containsMouse ? Theme.ui.accent : Theme.ui.fg
+        color: repoArea.containsMouse || activeFocus ? Theme.ui.accent : Theme.ui.fg
         font.family: Theme.font
         font.pixelSize: Theme.fontLabel
-        font.underline: repoArea.containsMouse
+        font.underline: repoArea.containsMouse || activeFocus
         Behavior on color { ColorAnimation { duration: Theme.fast } }
+        activeFocusOnTab: repoArea.enabled
+        Keys.onReturnPressed: repoArea.clicked(null)
+        Keys.onEnterPressed: repoArea.clicked(null)
+        Keys.onSpacePressed: repoArea.clicked(null)
         MouseArea {
           id: repoArea
           anchors.fill: parent

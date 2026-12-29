@@ -46,7 +46,8 @@ Item {
     color: Theme.ui.muted
     font: input.font
     opacity: input.text ? 0 : 1
-    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+    // out fast, under the first letter
+    Behavior on opacity { NumberAnimation { duration: input.text ? Theme.fast / 3 : Theme.fast } }
   }
   TextInput {
     id: input
@@ -67,7 +68,9 @@ Item {
     onActiveFocusChanged: {
       if (activeFocus)
         return;
-      if (root.saveOnBlur && text !== root.text)
+      if (!root.saveOnBlur)
+        return;
+      if (text !== root.text)
         root.accepted(text);
       // a refused value goes back to the saved one
       Qt.callLater(() => { if (!input.activeFocus) input.text = root.text; });

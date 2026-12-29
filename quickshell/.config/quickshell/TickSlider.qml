@@ -63,8 +63,10 @@ Item {
     onCanceled: dragging = false
   }
 
+  // off in scrolled pages, where the wheel scrolls
+  property bool wheel: true
   WheelHandler {
-    enabled: root.interactive
+    enabled: root.interactive && root.wheel
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
     onWheel: e => root.send(root.value + (e.angleDelta.y > 0 ? 0.05 : -0.05))
   }

@@ -54,6 +54,7 @@ Column {
           activeFocusOnTab: visible
           Keys.onSpacePressed: Weather.useAuto()
           Keys.onReturnPressed: Weather.useAuto()
+          Keys.onEnterPressed: Weather.useAuto()
           Rectangle {
             anchors.fill: parent
             radius: height / 2
@@ -101,7 +102,10 @@ Column {
       width: parent.width
       height: query.arrows ? resultCol.height + 12 : 0
       clip: true
-      Behavior on height { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      opacity: query.arrows ? 1 : 0
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      // reduced motion: the space at once
+      Behavior on height { enabled: !Settings.reduced; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       Column {
         id: resultCol
         x: 10
