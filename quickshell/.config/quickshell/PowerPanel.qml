@@ -18,7 +18,7 @@ Item {
     { icon: "snow", name: "Hibernate", cmd: ["systemctl", "hibernate"], hidden: !Control.canHibernate },
     { icon: "logout", name: "Log out", cmd: ["niri", "msg", "action", "quit", "--skip-confirmation"], hold: true },
     { icon: "reboot", name: "Reboot", cmd: ["systemctl", "reboot"], hold: true, danger: true },
-    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true, danger: true }
+    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true }
   ].filter(a => !a.hidden)
 
   property int sel: -1
