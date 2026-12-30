@@ -14,8 +14,14 @@ GridView {
   height: Math.min(Math.ceil(count / cols), rows) * cellH
   cellWidth: width / cols
   cellHeight: cellH
-  model: Launcher.allApps
+  // by id: a hidden app leaves alone, the rest slide into place
+  model: ScriptModel { values: Launcher.allApps; objectProp: "id" }
   currentIndex: Launcher.gridSel
+  // a changed list can reset the view's index: back to the selection
+  onCountChanged: currentIndex = Qt.binding(() => Launcher.gridSel)
+  remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast } }
+  add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.fast } }
+  displaced: Transition { NumberAnimation { properties: "x,y"; duration: Settings.reduced ? 0 : Theme.base; easing.type: Easing.OutCubic } }
   boundsBehavior: Flickable.StopAtBounds
   clip: true
   // icons load as cells show; a row past the edge is ready before it scrolls in
@@ -23,10 +29,15 @@ GridView {
 
   // a real mouse move over a cell
   property point cursor: Qt.point(-1, -1)
+  // the first event after it shows is where the mouse already was
+  property bool fresh: true
   function hover(index, area, mouse) {
     const p = area.mapToItem(grid, mouse.x, mouse.y);
-    if (p.x === cursor.x && p.y === cursor.y)
+    if (fresh || (p.x === cursor.x && p.y === cursor.y)) {
+      fresh = false;
+      cursor = p;
       return;
+    }
     cursor = p;
     Launcher.gridSel = index;
   }
@@ -34,8 +45,13 @@ GridView {
   // the keyboard keeps the selected cell clear of the edge fades
   onCurrentIndexChanged: ensure()
   // reopens at the top
-  // the cursor is kept: a cell appearing under a still mouse doesn't select it
-  onVisibleChanged: if (!visible) { scroll.stop(); contentY = originY; }
+  onVisibleChanged: {
+    fresh = true;
+    if (!visible) {
+      scroll.stop();
+      contentY = originY;
+    }
+  }
   NumberAnimation { id: scroll; target: grid; property: "contentY"; duration: Settings.reduced ? 0 : Theme.fast; easing.type: Easing.OutCubic }
   onMovementStarted: scroll.stop()
   function ensure() {

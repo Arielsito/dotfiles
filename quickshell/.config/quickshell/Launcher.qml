@@ -153,6 +153,14 @@ Singleton {
     gridSel = 0;
     gridOpen = !gridOpen;
   }
+  // hidden from the grid only; the search still finds them
+  function hide(id) {
+    if (id && !Settings.hiddenApps.includes(id))
+      Settings.set("launcher", { hidden: Settings.hiddenApps.concat([id]) });
+  }
+  function unhide(id) {
+    Settings.set("launcher", { hidden: Settings.hiddenApps.filter(x => x !== id) });
+  }
   function gridMove(dx, dy, cols) {
     const n = allApps.length;
     if (!n)
