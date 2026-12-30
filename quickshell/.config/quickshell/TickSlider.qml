@@ -40,7 +40,7 @@ Item {
       height: 6 + 12 * hill
       y: (root.height - height) / 2
       radius: 1
-      color: root.muted ? (d < 0.5 ? root.pal.muted : root.pal.dim) : d < 0.5 ? Qt.lighter(root.pal.accent, 1.3) : filled ? root.pal.accent : root.pal.dim
+      color: root.muted ? (d < 0.5 ? root.pal.muted : root.pal.dim) : d < 0.5 ? (root.pal === Theme.ui && Theme.ui.light ? Qt.darker(root.pal.accent, 1.35) : Qt.lighter(root.pal.accent, 1.3)) : filled ? root.pal.accent : root.pal.dim
       opacity: filled && !root.muted ? 0.7 + 0.3 * hill : 1
     }
   }
