@@ -34,11 +34,21 @@ Column {
       title: "Dotfiles"
       Text {
         text: root.repo.replace(/^https:\/\//, "") || "…"
-        color: repoArea.containsMouse || activeFocus ? Theme.ui.accent : Theme.ui.fg
+        id: repoText
+        readonly property bool lit: repoArea.containsMouse || activeFocus
+        // a link: accent and a faint underline, both brighten on hover
+        color: lit ? Qt.lighter(Theme.ui.accent, Theme.ui.light ? 0.8 : 1.2) : Theme.ui.accent
         font.family: Theme.font
         font.pixelSize: Theme.fontLabel
-        font.underline: repoArea.containsMouse || activeFocus
         Behavior on color { ColorAnimation { duration: Theme.fast } }
+        Rectangle {
+          y: parent.height - 1
+          width: parent.width
+          height: 1
+          color: parent.color
+          opacity: repoText.lit ? 1 : 0.35
+          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        }
         activeFocusOnTab: repoArea.enabled
         Keys.onReturnPressed: repoArea.clicked(null)
         Keys.onEnterPressed: repoArea.clicked(null)
