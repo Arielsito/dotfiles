@@ -307,6 +307,8 @@ PanelWindow {
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
   // side panel room
+  // half the shape the pills need, whole pixels
+  readonly property real sideEdge: Math.ceil(span / 2 + padX)
   readonly property real padX: pad + (controlling || sideT > 0 ? sideW + dropGap : 0)
 
   // side panel
@@ -439,8 +441,9 @@ PanelWindow {
     x: Math.round((parent.width - width) / 2)
     y: Math.round(root.top - root.pad)
     height: Math.ceil(Math.max(root.osdDrop + root.osdHeight + 2 * root.pad + (root.dropping || root.drip > 0 ? root.dropGap + root.dropH : 0), mid.y + mid.height + root.pad))
-    // never narrower than the springing middle, like the height
-    width: 2 * Math.ceil(Math.max(root.span / 2 + root.padX, Math.max(-mid.edge[0], mid.edge[1]) + root.pad))
+    // never narrower than the springing middle or the droplet, like the height
+    width: 2 * Math.max(root.sideEdge, Math.ceil(Math.max(Math.max(-mid.edge[0], mid.edge[1]) + root.pad,
+                                                              root.dropping || root.drip > 0 ? root.dropW / 2 + root.pad : 0)))
 
     layer.enabled: true
     layer.effect: IslandShadow { opacity: root.swapIn }
@@ -903,7 +906,8 @@ PanelWindow {
     // left circle
     Item {
       id: leftCircle
-      x: root.padX + root.tuckX
+      // from the center: the shape may be wider for the droplet
+      x: shape.width / 2 - root.sideEdge + root.padX + root.tuckX
       y: root.pad + root.tuckY
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
@@ -974,7 +978,7 @@ PanelWindow {
     // right piece
     Item {
       id: rightCircle
-      x: shape.width - root.padX - width - root.tuckX
+      x: shape.width / 2 + root.sideEdge - root.padX - width - root.tuckX
       y: root.pad + root.tuckY
       width: root.sideWidth * Math.pow(1 - root.tuck, 2)
       height: root.h * (1 - root.tuck)
