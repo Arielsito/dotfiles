@@ -132,9 +132,9 @@ Column {
         Repeater {
           id: results
           readonly property var found: Weather.matches.slice(0, 5)
-          model: found
+          model: results.found
           function choose(i) {
-            const m = found[i];
+            const m = results.found[i];
             if (!m)
               return;
             Weather.pick({ city: m.city, lat: m.lat, lon: m.lon });
