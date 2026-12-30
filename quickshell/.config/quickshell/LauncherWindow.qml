@@ -213,12 +213,19 @@ PanelWindow {
         font.pixelSize: 20
         clip: true
 
-        Text {
-          visible: !input.text
-          anchors.verticalCenter: parent.verticalCenter
-          text: win.mode.hint
-          color: Theme.ui.occupied
-          font: input.font
+        // placeholder: the old hint fades out, the new one in, with the mode icon
+        Repeater {
+          model: Object.keys(Launcher.modes)
+          Text {
+            required property string modelData
+            anchors.verticalCenter: parent.verticalCenter
+            opacity: !input.text && Launcher.mode === modelData ? 1 : 0
+            visible: opacity > 0
+            Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+            text: Launcher.modes[modelData].hint
+            color: Theme.ui.occupied
+            font: input.font
+          }
         }
 
         onTextChanged: {
