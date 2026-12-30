@@ -446,7 +446,7 @@ FloatingWindow {
         }
         function reveal(item) {
           let p0 = item;
-          while (p0 && p0 !== content)
+          while (p0 && p0 !== content && p0 !== reset)
             p0 = p0.parent;
           if (!p0)
             return;
