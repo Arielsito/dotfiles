@@ -39,14 +39,21 @@ GridView {
       return;
     }
     cursor = p;
+    byMouse = true;
     Launcher.gridSel = index;
+    byMouse = false;
   }
+  property bool byMouse: false
 
-  // the keyboard keeps the selected cell clear of the edge fades
-  onCurrentIndexChanged: ensure()
+  // the keyboard keeps the selected cell clear of the edge fades; hover never scrolls
+  onCurrentIndexChanged: if (!byMouse) ensure()
   // reopens at the top
   onVisibleChanged: {
     fresh = true;
+    // the highlight starts on its cell, then slides
+    settled = false;
+    if (visible)
+      Qt.callLater(() => settled = grid.visible);
     if (!visible) {
       scroll.stop();
       contentY = originY;
@@ -55,21 +62,27 @@ GridView {
   NumberAnimation { id: scroll; target: grid; property: "contentY"; duration: Settings.reduced ? 0 : Theme.fast; easing.type: Easing.OutCubic }
   onMovementStarted: scroll.stop()
   function ensure() {
-    const it = currentItem;
-    if (!it || moving)
+    // by index: a cell far off has no item yet
+    if (currentIndex < 0 || moving)
       return;
+    const y = originY + Math.floor(currentIndex / cols) * cellH;
     const lo = originY, hi = Math.max(lo, originY + contentHeight - height);
-    const to = it.y + it.height + fadeH > contentY + height ? Math.min(hi, it.y + it.height + fadeH - height)
-             : it.y - fadeH < contentY ? Math.max(lo, it.y - fadeH) : contentY;
+    const to = y + cellH + fadeH > contentY + height ? Math.min(hi, y + cellH + fadeH - height)
+             : y - fadeH < contentY ? Math.max(lo, y - fadeH) : contentY;
     if (scroll.running ? to === scroll.to : to === contentY)
       return;
     scroll.to = to;
     scroll.restart();
   }
 
-  highlightFollowsCurrentItem: true
-  highlightMoveDuration: Settings.reduced ? 0 : Theme.quick
+  property bool settled: false
+  // moved by hand: the view's own follow scrolls on hover
+  highlightFollowsCurrentItem: false
   highlight: Rectangle {
+    x: (Math.max(0, grid.currentIndex) % grid.cols) * grid.cellWidth
+    y: grid.originY + Math.floor(Math.max(0, grid.currentIndex) / grid.cols) * grid.cellH
+    Behavior on x { enabled: grid.settled && !Settings.reduced; NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
+    Behavior on y { enabled: grid.settled && !Settings.reduced; NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
     width: grid.cellWidth
     height: grid.cellHeight
     radius: grid.outerRadius - 8
@@ -121,7 +134,7 @@ GridView {
         pal: Theme.ui
         visible: cell.path === ""
         anchors.centerIn: parent
-        mode: "apps"
+        mode: "grid"
         color: Theme.ui.occupied
       }
     }

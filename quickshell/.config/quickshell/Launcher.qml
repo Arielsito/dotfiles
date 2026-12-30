@@ -52,9 +52,10 @@ Singleton {
   }
 
   onOpenChanged: {
-    gridOpen = false;
+    // closing: the grid fades out with the window, reset once it's gone
     if (!open)
       return;
+    gridOpen = false;
     session++;
     output = Shell.output;
     mode = startMode;
@@ -166,8 +167,9 @@ Singleton {
     if (!n)
       return;
     const i = gridSel + dx + dy * cols;
-    // left/right wrap along the rows; up/down stop at the edges
-    gridSel = dy ? (i >= 0 && i < n ? i : gridSel) : (i + n) % n;
+    // left/right wrap along the rows; up/down stop at the edges, down onto a short last row lands on its end
+    const lastRow = Math.floor((n - 1) / cols);
+    gridSel = !dy ? (i + n) % n : i < 0 ? gridSel : i < n ? i : Math.floor(gridSel / cols) < lastRow ? n - 1 : gridSel;
   }
 
   // apps

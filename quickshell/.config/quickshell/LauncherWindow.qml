@@ -18,6 +18,7 @@ PanelWindow {
   Behavior on shown { NumberAnimation { duration: Math.round(180 * Settings.speed); easing.type: Easing.OutCubic } }
   onShownChanged: {
     if (shown === 0) {
+      Launcher.gridOpen = false;
       Launcher.mode = "apps";
       input.text = "";
     }
@@ -224,7 +225,7 @@ PanelWindow {
               Launcher.gridMove(0, -1, win.cols);
             else if (e.key === Qt.Key_Down || (ctrl && e.key === Qt.Key_J))
               Launcher.gridMove(0, 1, win.cols);
-            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
+            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space)
               Launcher.activate();
             else if (ctrl && e.key === Qt.Key_H)
               Launcher.hide(Launcher.allApps[Launcher.gridSel]?.id);
