@@ -219,8 +219,9 @@ PanelWindow {
           Text {
             required property string modelData
             anchors.verticalCenter: parent.verticalCenter
-            opacity: !input.text && Launcher.mode === modelData ? 1 : 0
-            visible: opacity > 0
+            // typing hides it at once; only a mode change fades it
+            opacity: Launcher.mode === modelData ? 1 : 0
+            visible: !input.text && opacity > 0
             Behavior on opacity { NumberAnimation { duration: Theme.quick } }
             text: Launcher.modes[modelData].hint
             color: Theme.ui.occupied
