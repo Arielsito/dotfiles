@@ -44,7 +44,8 @@ Item {
   Text {
     anchors.centerIn: parent
     // only once the list is read, or it flashes while loading
-    opacity: Launcher.clipsLoaded && !Launcher.results.length ? 1 : 0
+    // "No matches" only for a search: an empty query lists every clip
+    opacity: Launcher.clipsLoaded && !Launcher.results.length && (Launcher.query || !Launcher.clips.length) ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.base } }
     text: Launcher.clips.length ? "No matches" : "Nothing copied yet"
     color: Theme.ui.muted

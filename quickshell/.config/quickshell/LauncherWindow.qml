@@ -345,13 +345,14 @@ PanelWindow {
         }
       }
 
-      // frozen while it fades out, so it never shows clipboard rows
-      Binding {
-        target: view
-        property: "model"
-        value: Launcher.results
-        when: !win.clipping
-        restoreMode: Binding.RestoreNone
+      // frozen while it fades out, so it never shows clipboard rows; the mode is already set when results change
+      Connections {
+        target: Launcher
+        Component.onCompleted: if (Launcher.mode !== "clip") view.model = Launcher.results
+        function onResultsChanged() {
+          if (Launcher.mode !== "clip")
+            view.model = Launcher.results;
+        }
       }
       Text {
         x: 24

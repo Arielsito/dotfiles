@@ -12,11 +12,17 @@ ListView {
 
   property bool byMouse: false
   property point cursor: Qt.point(-1, -1)
+  // the first event after it shows or its rows change is where the mouse already was
+  property bool fresh: true
+  onCountChanged: fresh = true
   // rows sliding under a still cursor don't count
   function hover(index, area, mouse) {
     const p = area.mapToItem(list, mouse.x, mouse.y);
-    if (p.x === cursor.x && p.y === cursor.y)
+    if (fresh || (p.x === cursor.x && p.y === cursor.y)) {
+      fresh = false;
+      cursor = p;
       return;
+    }
     cursor = p;
     if (index === currentIndex)
       return;
@@ -68,7 +74,11 @@ ListView {
   // only the keyboard animates the scroll; the wheel takes over at once
   NumberAnimation { id: scroll; target: list; property: "contentY"; duration: Theme.morph; easing.type: Easing.OutCubic }
   onMovementStarted: scroll.stop()
-  onVisibleChanged: if (!visible) scroll.stop()
+  onVisibleChanged: {
+    fresh = true;
+    if (!visible)
+      scroll.stop();
+  }
 
   // slides between rows, then follows the row as it grows or moves
   highlightFollowsCurrentItem: false
