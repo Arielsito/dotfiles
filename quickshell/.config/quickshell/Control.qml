@@ -59,10 +59,12 @@ Singleton {
 
   // wifi
   readonly property bool wifiOn: Networking.wifiEnabled
+  readonly property bool hasWifi: !!Osd.wifiDev
   function toggleWifi() { Networking.wifiEnabled = !Networking.wifiEnabled; }
 
   // bluetooth
   readonly property var adapter: Bluetooth.defaultAdapter
+  readonly property bool hasBt: !!adapter
   // the same list for the CC and Settings; unnamed devices left out
   readonly property var btList: (Bluetooth.devices?.values ?? [])
     .filter(d => d?.name && d.name !== d.address?.replace(/:/g, "-"))

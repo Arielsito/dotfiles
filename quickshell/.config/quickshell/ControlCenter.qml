@@ -32,6 +32,8 @@ Item {
     property string sub
     property bool on
     property string panel
+    // no adapter: dimmed, says so, does nothing
+    property bool available: true
     signal toggled()
     property Component glyph
     readonly property bool open: panel !== "" && Control.panel === panel
@@ -41,6 +43,8 @@ Item {
     border.width: on ? 0 : 1
     border.color: Theme.dim
     Behavior on color { ColorAnimation { duration: Theme.fast } }
+    opacity: available ? 1 : 0.5
+    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     Hover { radius: big.radius; on: bText.containsMouse || iconArea.containsMouse }
 
     Item {
@@ -66,6 +70,7 @@ Item {
         id: iconArea
         anchors.fill: parent
         anchors.margins: -10
+        enabled: big.available
         hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: big.toggled()
@@ -77,6 +82,7 @@ Item {
       id: bText
       anchors.fill: parent
       anchors.leftMargin: 54
+      enabled: big.available
       hoverEnabled: true
       acceptedButtons: Qt.LeftButton | Qt.RightButton
       cursorShape: Qt.PointingHandCursor
@@ -85,6 +91,7 @@ Item {
     MouseArea {
       width: 54
       height: parent.height
+      enabled: big.available
       acceptedButtons: Qt.RightButton
       onClicked: Control.openPanel(big.panel)
     }
@@ -95,8 +102,8 @@ Item {
       anchors.verticalCenter: parent.verticalCenter
       name: "chevron"
       color: big.on ? Theme.barBg : Theme.muted
-      // always there, so it reads as expandable
-      opacity: bText.containsMouse || big.open ? 1 : 0.5
+      // always there, so it reads as expandable; not when unavailable
+      opacity: !big.available ? 0 : bText.containsMouse || big.open ? 1 : 0.5
       Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     }
 
@@ -115,7 +122,7 @@ Item {
       }
       Label {
         width: parent.width
-        text: big.sub
+        text: big.available ? big.sub : "Unavailable"
         color: big.on ? Qt.alpha(Theme.barBg, 0.7) : Theme.muted
         font.weight: Font.Medium
         font.pixelSize: Theme.fontSize
@@ -411,14 +418,15 @@ Item {
           signal: Osd.wifiSignal
           wifiOff: Osd.wifiOff
           // off: the tile is clear, the icon light
-          tint: Control.wifiOn ? Theme.barBg : Theme.fg
-          unlit: Control.wifiOn ? Qt.alpha(Theme.barBg, 0.3) : Theme.dim
+          tint: Control.wifiOn && Control.hasWifi ? Theme.barBg : Theme.fg
+          unlit: Control.wifiOn && Control.hasWifi ? Qt.alpha(Theme.barBg, 0.3) : Theme.dim
           cut: Theme.barBg
         }
         title: "Wi-Fi"
         panel: "wifi"
         sub: !Control.wifiOn ? "Off" : Osd.ssid || "Not connected"
-        on: Control.wifiOn
+        available: Control.hasWifi
+        on: Control.wifiOn && available
         onToggled: Control.toggleWifi()
       }
       BigTile {
@@ -427,7 +435,8 @@ Item {
         title: "Bluetooth"
         panel: "bluetooth"
         sub: !Control.btOn ? "Off" : Control.btDevice ? Control.btDevice.name : "On"
-        on: Control.btOn
+        available: Control.hasBt
+        on: Control.btOn && available
         onToggled: Control.toggleBt()
       }
     }

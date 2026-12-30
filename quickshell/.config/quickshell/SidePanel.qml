@@ -77,7 +77,10 @@ Item {
     id: radio
     readonly property bool shown: root.kind === "wifi" || root.kind === "bluetooth"
     readonly property bool on: root.kind === "wifi" ? Control.wifiOn : Control.btOn
+    readonly property bool available: root.kind === "wifi" ? Control.hasWifi : root.kind === "bluetooth" ? Control.hasBt : true
     visible: shown
+    opacity: available ? 1 : 0.4
+    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     anchors.right: parent.right
     anchors.rightMargin: root.pad
     anchors.verticalCenter: head.verticalCenter
@@ -99,6 +102,7 @@ Item {
     MouseArea {
       id: radioArea
       anchors.fill: parent
+      enabled: radio.available
       hoverEnabled: true
       cursorShape: Qt.PointingHandCursor
       onClicked: root.kind === "wifi" ? Control.toggleWifi() : Control.toggleBt()
@@ -452,7 +456,7 @@ Item {
     x: root.pad
     y: list.y + 18
     width: root.width - 2 * root.pad
-    text: off ? root.title + " is off" : root.kind === "wifi" ? "No networks nearby" : root.kind === "bluetooth" ? "No devices nearby" : "Nothing available"
+    text: !radio.available ? root.title + " unavailable: no adapter" : off ? root.title + " is off" : root.kind === "wifi" ? "No networks nearby" : root.kind === "bluetooth" ? "No devices nearby" : "Nothing available"
     color: Theme.muted
     opacity: root.items.length === 0 && root.live ? 1 : 0
     visible: opacity > 0
