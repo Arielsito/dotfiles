@@ -219,8 +219,8 @@ Item {
       property real p: Countdown.paused ? 0 : 1
       Behavior on p { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       onClicked: root.go()
-      Glyph { anchors.centerIn: parent; name: "pause"; color: Theme.accent; opacity: parent.iconT * parent.p; scale: 0.6 + 0.4 * parent.p }
-      Glyph { anchors.centerIn: parent; name: "play"; color: Theme.accent; opacity: parent.iconT * (1 - parent.p); scale: 1 - 0.4 * parent.p }
+      Glyph { anchors.centerIn: parent; name: "pause"; color: Theme.accent; opacity: Math.max(0, 2 * parent.iconT - 1) * parent.p; scale: 0.6 + 0.4 * parent.p }
+      Glyph { anchors.centerIn: parent; name: "play"; color: Theme.accent; opacity: Math.max(0, 2 * parent.iconT - 1) * (1 - parent.p); scale: 1 - 0.4 * parent.p }
     }
     Button {
       opacity: Countdown.active ? 1 : 0
