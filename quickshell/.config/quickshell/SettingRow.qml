@@ -7,6 +7,8 @@ Item {
   property string sub
   // a problem: takes the sub's place, cross-fading
   property string warning
+  // an app icon before the title
+  property string icon
   // the line above it; the first row in a card has none
   property bool line: true
   default property alias control: slot.data
@@ -38,10 +40,22 @@ Item {
     height: 1
     color: Theme.ui.dim
   }
+  Image {
+    id: lead
+    visible: !!root.icon
+    x: 18
+    anchors.verticalCenter: parent.verticalCenter
+    width: 22
+    height: 22
+    source: root.icon
+    sourceSize: Qt.size(44, 44)
+    asynchronous: true
+    mipmap: true
+  }
   Column {
     id: texts
-    x: 18
-    width: parent.width - slot.width - 54
+    x: lead.visible ? lead.x + lead.width + 12 : 18
+    width: parent.width - slot.width - 36 - x
     anchors.verticalCenter: parent.verticalCenter
     spacing: 2
     Text {

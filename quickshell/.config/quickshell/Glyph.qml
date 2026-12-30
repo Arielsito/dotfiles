@@ -108,6 +108,28 @@ Item {
     }
   }
 
+  // settings: launcher, four rounded squares
+  Component {
+    id: gridIcon
+    Item {
+      anchors.fill: parent
+      Repeater {
+        model: 4
+        Rectangle {
+          required property int index
+          x: 2 + (index % 2) * 8
+          y: 2 + Math.floor(index / 2) * 8
+          width: 6
+          height: 6
+          radius: 1.8
+          color: "transparent"
+          border.width: 1.6
+          border.color: root.color
+        }
+      }
+    }
+  }
+
   // settings: about, info
   Component {
     id: infoIcon
@@ -768,6 +790,6 @@ Item {
 
   Loader {
     anchors.fill: parent
-    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, lock: lockIcon, lockLine: lockLineIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon, palette: paletteIcon, clock: clockIcon, motion: motionIcon, keyboard: keyboardIcon, info: infoIcon })[root.name] ?? null
+    sourceComponent: ({ bluetooth: bluetoothIcon, gauge: gaugeIcon, moon: moonIcon, cup: cupIcon, sunset: sunsetIcon, camera: cameraIcon, record: recordIcon, area: areaIcon, screen: screenIcon, lock: lockIcon, lockLine: lockLineIcon, power: powerIcon, bell: bellIcon, timer: timerIcon, cloud: cloudIcon, rain: rainIcon, storm: stormIcon, snow: snowIcon, fog: fogIcon, drop: dropIcon, play: playIcon, pause: pauseIcon, next: nextIcon, prev: prevIcon, mic: micIcon, speaker: speakerIcon, sun: sunIcon, chevron: chevronIcon, logout: logoutIcon, reboot: rebootIcon, palette: paletteIcon, clock: clockIcon, motion: motionIcon, keyboard: keyboardIcon, info: infoIcon, grid: gridIcon })[root.name] ?? null
   }
 }
