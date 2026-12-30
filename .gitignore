@@ -4,3 +4,5 @@
 *.bak*
 niri/.config/niri/colors.kdl
 niri/.config/niri/*motion.kdl*
+foot/.config/foot/colors.ini
+foot/.config/foot/alpha.ini
