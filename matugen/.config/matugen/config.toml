@@ -5,6 +5,9 @@ yellow = "#e5c07b"
 blue = "#61afef"
 magenta = "#c678dd"
 cyan = "#56b6c2"
+orange = "#d19a66"
+teal = "#3fd9b8"
+violet = "#b196ff"
 
 [templates.quickshell]
 input_path = "~/.config/matugen/templates/quickshell.json"

@@ -8,13 +8,13 @@
       "appearance": "dark",
       "style": {
         "accents": [
-          "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-          "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-          "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-          "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-          "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-          "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-          "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}"
+          "{{colors.blue.dark.hex}}",
+          "{{colors.magenta.dark.hex}}",
+          "{{colors.cyan.dark.hex}}",
+          "{{colors.green.dark.hex}}",
+          "{{colors.yellow.dark.hex}}",
+          "{{colors.orange.dark.hex}}",
+          "{{colors.red.dark.hex}}"
         ],
         "background.appearance": "opaque",
         "border": "#00000000",
@@ -54,8 +54,8 @@
         "tab_bar.background": "{{colors.surface.dark.hex}}",
         "tab.inactive_background": "{{colors.surface.dark.hex}}",
         "tab.active_background": "{{colors.surface.dark.hex}}",
-        "search.match_background": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}40",
-        "search.active_match_background": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
+        "search.match_background": "{{colors.yellow.dark.hex}}40",
+        "search.active_match_background": "{{colors.orange.dark.hex}}66",
         "panel.background": "{{colors.surface.dark.hex}}",
         "panel.focused_border": "{{colors.primary.dark.hex}}",
         "pane.focused_border": "#00000000",
@@ -84,80 +84,80 @@
         "terminal.foreground": "{{colors.on_surface.dark.hex}}",
         "terminal.bright_foreground": "{{colors.on_surface.dark.hex}}",
         "terminal.dim_foreground": "{{colors.on_surface_variant.dark.hex}}",
-        "link_text.hover": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+        "link_text.hover": "{{colors.blue.dark.hex}}",
         "terminal.ansi.black": "{{colors.surface_container_highest.dark.hex}}",
         "terminal.ansi.bright_black": "{{colors.outline.dark.hex}}",
         "terminal.ansi.dim_black": "{{colors.surface_container_highest.dark.hex}}",
         "terminal.ansi.white": "{{colors.on_surface_variant.dark.hex}}",
         "terminal.ansi.bright_white": "{{colors.on_surface.dark.hex}}",
         "terminal.ansi.dim_white": "{{colors.on_surface_variant.dark.hex}}",
-        "terminal.ansi.red": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.bright_red": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.dim_red": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}b3",
-        "terminal.ansi.green": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.bright_green": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.dim_green": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}b3",
-        "terminal.ansi.yellow": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.bright_yellow": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.dim_yellow": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}b3",
-        "terminal.ansi.blue": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.bright_blue": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.dim_blue": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}b3",
-        "terminal.ansi.magenta": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.bright_magenta": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.dim_magenta": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}b3",
-        "terminal.ansi.cyan": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.bright_cyan": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "terminal.ansi.dim_cyan": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}b3",
-        "version_control.added": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "version_control.modified": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "version_control.deleted": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "version_control.word_added": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}4d",
-        "version_control.word_deleted": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}4d",
-        "version_control.conflict_marker.ours": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "version_control.conflict_marker.theirs": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "conflict": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "conflict.background": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "conflict.border": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
-        "created": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "created.background": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "created.border": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
-        "deleted": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "deleted.background": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "deleted.border": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
-        "error": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "error.background": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "error.border": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
+        "terminal.ansi.red": "{{colors.red.dark.hex}}",
+        "terminal.ansi.bright_red": "{{colors.red.dark.hex}}",
+        "terminal.ansi.dim_red": "{{colors.red.dark.hex}}b3",
+        "terminal.ansi.green": "{{colors.green.dark.hex}}",
+        "terminal.ansi.bright_green": "{{colors.green.dark.hex}}",
+        "terminal.ansi.dim_green": "{{colors.green.dark.hex}}b3",
+        "terminal.ansi.yellow": "{{colors.yellow.dark.hex}}",
+        "terminal.ansi.bright_yellow": "{{colors.yellow.dark.hex}}",
+        "terminal.ansi.dim_yellow": "{{colors.yellow.dark.hex}}b3",
+        "terminal.ansi.blue": "{{colors.blue.dark.hex}}",
+        "terminal.ansi.bright_blue": "{{colors.blue.dark.hex}}",
+        "terminal.ansi.dim_blue": "{{colors.blue.dark.hex}}b3",
+        "terminal.ansi.magenta": "{{colors.magenta.dark.hex}}",
+        "terminal.ansi.bright_magenta": "{{colors.magenta.dark.hex}}",
+        "terminal.ansi.dim_magenta": "{{colors.magenta.dark.hex}}b3",
+        "terminal.ansi.cyan": "{{colors.cyan.dark.hex}}",
+        "terminal.ansi.bright_cyan": "{{colors.cyan.dark.hex}}",
+        "terminal.ansi.dim_cyan": "{{colors.cyan.dark.hex}}b3",
+        "version_control.added": "{{colors.green.dark.hex}}",
+        "version_control.modified": "{{colors.yellow.dark.hex}}",
+        "version_control.deleted": "{{colors.red.dark.hex}}",
+        "version_control.word_added": "{{colors.green.dark.hex}}4d",
+        "version_control.word_deleted": "{{colors.red.dark.hex}}4d",
+        "version_control.conflict_marker.ours": "{{colors.green.dark.hex}}26",
+        "version_control.conflict_marker.theirs": "{{colors.blue.dark.hex}}26",
+        "conflict": "{{colors.orange.dark.hex}}",
+        "conflict.background": "{{colors.orange.dark.hex}}26",
+        "conflict.border": "{{colors.orange.dark.hex}}66",
+        "created": "{{colors.green.dark.hex}}",
+        "created.background": "{{colors.green.dark.hex}}26",
+        "created.border": "{{colors.green.dark.hex}}66",
+        "deleted": "{{colors.red.dark.hex}}",
+        "deleted.background": "{{colors.red.dark.hex}}26",
+        "deleted.border": "{{colors.red.dark.hex}}66",
+        "error": "{{colors.red.dark.hex}}",
+        "error.background": "{{colors.red.dark.hex}}26",
+        "error.border": "{{colors.red.dark.hex}}66",
         "hidden": "{{colors.outline.dark.hex}}",
         "hidden.background": "{{colors.outline.dark.hex}}26",
         "hidden.border": "{{colors.outline.dark.hex}}66",
-        "hint": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "hint.background": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "hint.border": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
+        "hint": "{{colors.cyan.dark.hex}}",
+        "hint.background": "{{colors.cyan.dark.hex}}26",
+        "hint.border": "{{colors.cyan.dark.hex}}66",
         "ignored": "{{colors.outline.dark.hex}}",
         "ignored.background": "{{colors.outline.dark.hex}}26",
         "ignored.border": "{{colors.outline.dark.hex}}66",
-        "info": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "info.background": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "info.border": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
-        "modified": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "modified.background": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "modified.border": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
+        "info": "{{colors.blue.dark.hex}}",
+        "info.background": "{{colors.blue.dark.hex}}26",
+        "info.border": "{{colors.blue.dark.hex}}66",
+        "modified": "{{colors.yellow.dark.hex}}",
+        "modified.background": "{{colors.yellow.dark.hex}}26",
+        "modified.border": "{{colors.yellow.dark.hex}}66",
         "predictive": "{{colors.outline.dark.hex}}",
         "predictive.background": "{{colors.outline.dark.hex}}26",
         "predictive.border": "{{colors.outline.dark.hex}}66",
-        "renamed": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "renamed.background": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "renamed.border": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
-        "success": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "success.background": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "success.border": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
+        "renamed": "{{colors.blue.dark.hex}}",
+        "renamed.background": "{{colors.blue.dark.hex}}26",
+        "renamed.border": "{{colors.blue.dark.hex}}66",
+        "success": "{{colors.green.dark.hex}}",
+        "success.background": "{{colors.green.dark.hex}}26",
+        "success.border": "{{colors.green.dark.hex}}66",
         "unreachable": "{{colors.outline.dark.hex}}",
         "unreachable.background": "{{colors.outline.dark.hex}}26",
         "unreachable.border": "{{colors.outline.dark.hex}}66",
-        "warning": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-        "warning.background": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}26",
-        "warning.border": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}66",
+        "warning": "{{colors.orange.dark.hex}}",
+        "warning.background": "{{colors.orange.dark.hex}}26",
+        "warning.border": "{{colors.orange.dark.hex}}66",
         "players": [
           {
             "cursor": "{{colors.primary.dark.hex}}",
@@ -165,49 +165,49 @@
             "selection": "{{colors.primary.dark.hex}}3d"
           },
           {
-            "cursor": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "background": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "selection": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}3d"
+            "cursor": "{{colors.magenta.dark.hex}}",
+            "background": "{{colors.magenta.dark.hex}}",
+            "selection": "{{colors.magenta.dark.hex}}3d"
           },
           {
-            "cursor": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "background": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "selection": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}3d"
+            "cursor": "{{colors.cyan.dark.hex}}",
+            "background": "{{colors.cyan.dark.hex}}",
+            "selection": "{{colors.cyan.dark.hex}}3d"
           },
           {
-            "cursor": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "background": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "selection": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}3d"
+            "cursor": "{{colors.green.dark.hex}}",
+            "background": "{{colors.green.dark.hex}}",
+            "selection": "{{colors.green.dark.hex}}3d"
           },
           {
-            "cursor": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "background": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "selection": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}3d"
+            "cursor": "{{colors.orange.dark.hex}}",
+            "background": "{{colors.orange.dark.hex}}",
+            "selection": "{{colors.orange.dark.hex}}3d"
           },
           {
-            "cursor": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "background": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "selection": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}3d"
+            "cursor": "{{colors.red.dark.hex}}",
+            "background": "{{colors.red.dark.hex}}",
+            "selection": "{{colors.red.dark.hex}}3d"
           },
           {
-            "cursor": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "background": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "selection": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}3d"
+            "cursor": "{{colors.yellow.dark.hex}}",
+            "background": "{{colors.yellow.dark.hex}}",
+            "selection": "{{colors.yellow.dark.hex}}3d"
           },
           {
-            "cursor": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "background": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
-            "selection": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}3d"
+            "cursor": "{{colors.blue.dark.hex}}",
+            "background": "{{colors.blue.dark.hex}}",
+            "selection": "{{colors.blue.dark.hex}}3d"
           }
         ],
         "syntax": {
           "attribute": {
-            "color": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.red.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "boolean": {
-            "color": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.orange.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -222,22 +222,22 @@
             "font_weight": null
           },
           "constant": {
-            "color": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.orange.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "constructor": {
-            "color": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.yellow.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "diff.minus": {
-            "color": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.red.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "diff.plus": {
-            "color": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.green.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -247,22 +247,22 @@
             "font_weight": null
           },
           "emphasis": {
-            "color": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.magenta.dark.hex}}",
             "font_style": "italic",
             "font_weight": null
           },
           "emphasis.strong": {
-            "color": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.orange.dark.hex}}",
             "font_style": null,
             "font_weight": 700
           },
           "enum": {
-            "color": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.yellow.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "function": {
-            "color": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.blue.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -272,32 +272,32 @@
             "font_weight": null
           },
           "keyword": {
-            "color": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.magenta.dark.hex}}",
             "font_style": null,
             "font_weight": 600
           },
           "label": {
-            "color": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.blue.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "link_text": {
-            "color": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.blue.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "link_uri": {
-            "color": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.cyan.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "namespace": {
-            "color": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.yellow.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "number": {
-            "color": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.orange.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -312,7 +312,7 @@
             "font_weight": null
           },
           "preproc": {
-            "color": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.red.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -322,7 +322,7 @@
             "font_weight": null
           },
           "property": {
-            "color": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.cyan.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -342,7 +342,7 @@
             "font_weight": null
           },
           "punctuation.list_marker": {
-            "color": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.orange.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -352,62 +352,62 @@
             "font_weight": null
           },
           "punctuation.special": {
-            "color": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.cyan.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "selector": {
-            "color": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.yellow.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "selector.pseudo": {
-            "color": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.magenta.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string": {
-            "color": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.green.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.escape": {
-            "color": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.cyan.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.regex": {
-            "color": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.cyan.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.special": {
-            "color": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.cyan.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.special.symbol": {
-            "color": "{{ "#5fd7dc" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.cyan.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "tag": {
-            "color": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.red.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "text.literal": {
-            "color": "{{ "#8dd88f" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.green.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "title": {
-            "color": "{{ "#a9c7ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.blue.dark.hex}}",
             "font_style": null,
             "font_weight": 700
           },
           "type": {
-            "color": "{{ "#e0c64c" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.yellow.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -417,17 +417,17 @@
             "font_weight": null
           },
           "variable.parameter": {
-            "color": "{{ "#ffb3b4" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.red.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "variable.special": {
-            "color": "{{ "#dcb8ff" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.magenta.dark.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "variant": {
-            "color": "{{ "#ffb68e" | to_color | harmonize: {{ colors.primary.dark.hex | to_color }} }}",
+            "color": "{{colors.orange.dark.hex}}",
             "font_style": null,
             "font_weight": null
           }
@@ -439,13 +439,13 @@
       "appearance": "light",
       "style": {
         "accents": [
-          "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-          "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-          "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-          "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-          "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-          "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-          "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}"
+          "{{colors.blue.light.hex}}",
+          "{{colors.magenta.light.hex}}",
+          "{{colors.cyan.light.hex}}",
+          "{{colors.green.light.hex}}",
+          "{{colors.yellow.light.hex}}",
+          "{{colors.orange.light.hex}}",
+          "{{colors.red.light.hex}}"
         ],
         "background.appearance": "opaque",
         "border": "#00000000",
@@ -485,8 +485,8 @@
         "tab_bar.background": "{{colors.surface.light.hex}}",
         "tab.inactive_background": "{{colors.surface.light.hex}}",
         "tab.active_background": "{{colors.surface.light.hex}}",
-        "search.match_background": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}40",
-        "search.active_match_background": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
+        "search.match_background": "{{colors.yellow.light.hex}}40",
+        "search.active_match_background": "{{colors.orange.light.hex}}66",
         "panel.background": "{{colors.surface.light.hex}}",
         "panel.focused_border": "{{colors.primary.light.hex}}",
         "pane.focused_border": "#00000000",
@@ -515,80 +515,80 @@
         "terminal.foreground": "{{colors.on_surface.light.hex}}",
         "terminal.bright_foreground": "{{colors.on_surface.light.hex}}",
         "terminal.dim_foreground": "{{colors.on_surface_variant.light.hex}}",
-        "link_text.hover": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+        "link_text.hover": "{{colors.blue.light.hex}}",
         "terminal.ansi.black": "{{colors.on_surface.light.hex}}",
         "terminal.ansi.bright_black": "{{colors.on_surface_variant.light.hex}}",
         "terminal.ansi.dim_black": "{{colors.on_surface.light.hex}}",
         "terminal.ansi.white": "{{colors.outline_variant.light.hex}}",
         "terminal.ansi.bright_white": "{{colors.surface_container_high.light.hex}}",
         "terminal.ansi.dim_white": "{{colors.outline_variant.light.hex}}",
-        "terminal.ansi.red": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.bright_red": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.dim_red": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}b3",
-        "terminal.ansi.green": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.bright_green": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.dim_green": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}b3",
-        "terminal.ansi.yellow": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.bright_yellow": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.dim_yellow": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}b3",
-        "terminal.ansi.blue": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.bright_blue": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.dim_blue": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}b3",
-        "terminal.ansi.magenta": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.bright_magenta": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.dim_magenta": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}b3",
-        "terminal.ansi.cyan": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.bright_cyan": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "terminal.ansi.dim_cyan": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}b3",
-        "version_control.added": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "version_control.modified": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "version_control.deleted": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "version_control.word_added": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}4d",
-        "version_control.word_deleted": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}4d",
-        "version_control.conflict_marker.ours": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "version_control.conflict_marker.theirs": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "conflict": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "conflict.background": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "conflict.border": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
-        "created": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "created.background": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "created.border": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
-        "deleted": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "deleted.background": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "deleted.border": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
-        "error": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "error.background": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "error.border": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
+        "terminal.ansi.red": "{{colors.red.light.hex}}",
+        "terminal.ansi.bright_red": "{{colors.red.light.hex}}",
+        "terminal.ansi.dim_red": "{{colors.red.light.hex}}b3",
+        "terminal.ansi.green": "{{colors.green.light.hex}}",
+        "terminal.ansi.bright_green": "{{colors.green.light.hex}}",
+        "terminal.ansi.dim_green": "{{colors.green.light.hex}}b3",
+        "terminal.ansi.yellow": "{{colors.yellow.light.hex}}",
+        "terminal.ansi.bright_yellow": "{{colors.yellow.light.hex}}",
+        "terminal.ansi.dim_yellow": "{{colors.yellow.light.hex}}b3",
+        "terminal.ansi.blue": "{{colors.blue.light.hex}}",
+        "terminal.ansi.bright_blue": "{{colors.blue.light.hex}}",
+        "terminal.ansi.dim_blue": "{{colors.blue.light.hex}}b3",
+        "terminal.ansi.magenta": "{{colors.magenta.light.hex}}",
+        "terminal.ansi.bright_magenta": "{{colors.magenta.light.hex}}",
+        "terminal.ansi.dim_magenta": "{{colors.magenta.light.hex}}b3",
+        "terminal.ansi.cyan": "{{colors.cyan.light.hex}}",
+        "terminal.ansi.bright_cyan": "{{colors.cyan.light.hex}}",
+        "terminal.ansi.dim_cyan": "{{colors.cyan.light.hex}}b3",
+        "version_control.added": "{{colors.green.light.hex}}",
+        "version_control.modified": "{{colors.yellow.light.hex}}",
+        "version_control.deleted": "{{colors.red.light.hex}}",
+        "version_control.word_added": "{{colors.green.light.hex}}4d",
+        "version_control.word_deleted": "{{colors.red.light.hex}}4d",
+        "version_control.conflict_marker.ours": "{{colors.green.light.hex}}26",
+        "version_control.conflict_marker.theirs": "{{colors.blue.light.hex}}26",
+        "conflict": "{{colors.orange.light.hex}}",
+        "conflict.background": "{{colors.orange.light.hex}}26",
+        "conflict.border": "{{colors.orange.light.hex}}66",
+        "created": "{{colors.green.light.hex}}",
+        "created.background": "{{colors.green.light.hex}}26",
+        "created.border": "{{colors.green.light.hex}}66",
+        "deleted": "{{colors.red.light.hex}}",
+        "deleted.background": "{{colors.red.light.hex}}26",
+        "deleted.border": "{{colors.red.light.hex}}66",
+        "error": "{{colors.red.light.hex}}",
+        "error.background": "{{colors.red.light.hex}}26",
+        "error.border": "{{colors.red.light.hex}}66",
         "hidden": "{{colors.outline.light.hex}}",
         "hidden.background": "{{colors.outline.light.hex}}26",
         "hidden.border": "{{colors.outline.light.hex}}66",
-        "hint": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "hint.background": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "hint.border": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
+        "hint": "{{colors.cyan.light.hex}}",
+        "hint.background": "{{colors.cyan.light.hex}}26",
+        "hint.border": "{{colors.cyan.light.hex}}66",
         "ignored": "{{colors.outline.light.hex}}",
         "ignored.background": "{{colors.outline.light.hex}}26",
         "ignored.border": "{{colors.outline.light.hex}}66",
-        "info": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "info.background": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "info.border": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
-        "modified": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "modified.background": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "modified.border": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
+        "info": "{{colors.blue.light.hex}}",
+        "info.background": "{{colors.blue.light.hex}}26",
+        "info.border": "{{colors.blue.light.hex}}66",
+        "modified": "{{colors.yellow.light.hex}}",
+        "modified.background": "{{colors.yellow.light.hex}}26",
+        "modified.border": "{{colors.yellow.light.hex}}66",
         "predictive": "{{colors.outline.light.hex}}",
         "predictive.background": "{{colors.outline.light.hex}}26",
         "predictive.border": "{{colors.outline.light.hex}}66",
-        "renamed": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "renamed.background": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "renamed.border": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
-        "success": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "success.background": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "success.border": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
+        "renamed": "{{colors.blue.light.hex}}",
+        "renamed.background": "{{colors.blue.light.hex}}26",
+        "renamed.border": "{{colors.blue.light.hex}}66",
+        "success": "{{colors.green.light.hex}}",
+        "success.background": "{{colors.green.light.hex}}26",
+        "success.border": "{{colors.green.light.hex}}66",
         "unreachable": "{{colors.outline.light.hex}}",
         "unreachable.background": "{{colors.outline.light.hex}}26",
         "unreachable.border": "{{colors.outline.light.hex}}66",
-        "warning": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-        "warning.background": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}26",
-        "warning.border": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}66",
+        "warning": "{{colors.orange.light.hex}}",
+        "warning.background": "{{colors.orange.light.hex}}26",
+        "warning.border": "{{colors.orange.light.hex}}66",
         "players": [
           {
             "cursor": "{{colors.primary.light.hex}}",
@@ -596,49 +596,49 @@
             "selection": "{{colors.primary.light.hex}}3d"
           },
           {
-            "cursor": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "background": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "selection": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}3d"
+            "cursor": "{{colors.magenta.light.hex}}",
+            "background": "{{colors.magenta.light.hex}}",
+            "selection": "{{colors.magenta.light.hex}}3d"
           },
           {
-            "cursor": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "background": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "selection": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}3d"
+            "cursor": "{{colors.cyan.light.hex}}",
+            "background": "{{colors.cyan.light.hex}}",
+            "selection": "{{colors.cyan.light.hex}}3d"
           },
           {
-            "cursor": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "background": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "selection": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}3d"
+            "cursor": "{{colors.green.light.hex}}",
+            "background": "{{colors.green.light.hex}}",
+            "selection": "{{colors.green.light.hex}}3d"
           },
           {
-            "cursor": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "background": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "selection": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}3d"
+            "cursor": "{{colors.orange.light.hex}}",
+            "background": "{{colors.orange.light.hex}}",
+            "selection": "{{colors.orange.light.hex}}3d"
           },
           {
-            "cursor": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "background": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "selection": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}3d"
+            "cursor": "{{colors.red.light.hex}}",
+            "background": "{{colors.red.light.hex}}",
+            "selection": "{{colors.red.light.hex}}3d"
           },
           {
-            "cursor": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "background": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "selection": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}3d"
+            "cursor": "{{colors.yellow.light.hex}}",
+            "background": "{{colors.yellow.light.hex}}",
+            "selection": "{{colors.yellow.light.hex}}3d"
           },
           {
-            "cursor": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "background": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
-            "selection": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}3d"
+            "cursor": "{{colors.blue.light.hex}}",
+            "background": "{{colors.blue.light.hex}}",
+            "selection": "{{colors.blue.light.hex}}3d"
           }
         ],
         "syntax": {
           "attribute": {
-            "color": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.red.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "boolean": {
-            "color": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.orange.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -653,22 +653,22 @@
             "font_weight": null
           },
           "constant": {
-            "color": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.orange.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "constructor": {
-            "color": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.yellow.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "diff.minus": {
-            "color": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.red.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "diff.plus": {
-            "color": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.green.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -678,22 +678,22 @@
             "font_weight": null
           },
           "emphasis": {
-            "color": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.magenta.light.hex}}",
             "font_style": "italic",
             "font_weight": null
           },
           "emphasis.strong": {
-            "color": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.orange.light.hex}}",
             "font_style": null,
             "font_weight": 700
           },
           "enum": {
-            "color": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.yellow.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "function": {
-            "color": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.blue.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -703,32 +703,32 @@
             "font_weight": null
           },
           "keyword": {
-            "color": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.magenta.light.hex}}",
             "font_style": null,
             "font_weight": 600
           },
           "label": {
-            "color": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.blue.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "link_text": {
-            "color": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.blue.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "link_uri": {
-            "color": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.cyan.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "namespace": {
-            "color": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.yellow.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "number": {
-            "color": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.orange.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -743,7 +743,7 @@
             "font_weight": null
           },
           "preproc": {
-            "color": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.red.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -753,7 +753,7 @@
             "font_weight": null
           },
           "property": {
-            "color": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.cyan.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -773,7 +773,7 @@
             "font_weight": null
           },
           "punctuation.list_marker": {
-            "color": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.orange.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -783,62 +783,62 @@
             "font_weight": null
           },
           "punctuation.special": {
-            "color": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.cyan.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "selector": {
-            "color": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.yellow.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "selector.pseudo": {
-            "color": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.magenta.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string": {
-            "color": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.green.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.escape": {
-            "color": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.cyan.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.regex": {
-            "color": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.cyan.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.special": {
-            "color": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.cyan.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "string.special.symbol": {
-            "color": "{{ "#00696d" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.cyan.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "tag": {
-            "color": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.red.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "text.literal": {
-            "color": "{{ "#256b2f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.green.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "title": {
-            "color": "{{ "#235ea9" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.blue.light.hex}}",
             "font_style": null,
             "font_weight": 700
           },
           "type": {
-            "color": "{{ "#6d5e00" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.yellow.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
@@ -848,17 +848,17 @@
             "font_weight": null
           },
           "variable.parameter": {
-            "color": "{{ "#a3303b" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.red.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "variable.special": {
-            "color": "{{ "#77449f" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.magenta.light.hex}}",
             "font_style": null,
             "font_weight": null
           },
           "variant": {
-            "color": "{{ "#93490a" | to_color | harmonize: {{ colors.primary.light.hex | to_color }} }}",
+            "color": "{{colors.orange.light.hex}}",
             "font_style": null,
             "font_weight": null
           }

@@ -9,8 +9,7 @@
   :background-mode '{{mode}}
 
   ;; ---- Palette ----
-  ((-dark (equal "{{mode}}" "dark"))
-
+  (
    ;; Backgrounds and text: straight from the wallpaper
    (bg     '("{{colors.surface.default.hex}}"))
    (bg-alt '("{{colors.surface_container_low.default.hex}}"))
@@ -31,25 +30,16 @@
    (accent  '("{{colors.primary.default.hex}}"))
    (sel     '("{{colors.secondary_container.default.hex}}"))
 
-   ;; Syntax hues, nudged toward the wallpaper (first = dark, second = light)
-   (red (if -dark '("{{ "#ff6b70" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#c0263a" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (orange (if -dark '("{{ "#ff9e57" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#a84600" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (green (if -dark '("{{ "#7ddc7a" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#1f7a32" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (teal (if -dark '("{{ "#3fd9b8" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#00756a" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (yellow (if -dark '("{{ "#f2cc4d" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#7d5d00" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (blue (if -dark '("{{ "#6fb1ff" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#1f5fc4" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (magenta (if -dark '("{{ "#e58bff" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#a02fb5" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (violet (if -dark '("{{ "#b196ff" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#6a45c9" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
-   (cyan (if -dark '("{{ "#4fd6ee" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")
-     '("{{ "#006f8c" | to_color | harmonize: {{ colors.source_color.default.hex | to_color }} }}")))
+   ;; Syntax hues: matugen custom colors, harmonized with the wallpaper
+   (red '("{{colors.red.default.hex}}"))
+   (orange '("{{colors.orange.default.hex}}"))
+   (green '("{{colors.green.default.hex}}"))
+   (teal '("{{colors.teal.default.hex}}"))
+   (yellow '("{{colors.yellow.default.hex}}"))
+   (blue '("{{colors.blue.default.hex}}"))
+   (magenta '("{{colors.magenta.default.hex}}"))
+   (violet '("{{colors.violet.default.hex}}"))
+   (cyan '("{{colors.cyan.default.hex}}"))
    (dark-blue sel)
    (dark-cyan (doom-blend cyan bg 0.5))
 
