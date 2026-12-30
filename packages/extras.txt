@@ -1,0 +1,6 @@
+# optional terminal toys that follow the theme: yay -S --needed $(grep -v "^#" packages/extras.txt)
+# pipes.sh: run it with -r 0, its reset brings back the old colors
+cava
+cmatrix
+pipes.sh
+tty-clock

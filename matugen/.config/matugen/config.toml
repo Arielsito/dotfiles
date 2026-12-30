@@ -67,6 +67,10 @@ output_path = "~/.config/mpv/matugen.conf"
 input_path = "~/.config/matugen/templates/btop.theme"
 output_path = "~/.config/btop/themes/matugen.theme"
 
+[templates.cava]
+input_path = "~/.config/matugen/templates/cava.ini"
+output_path = "~/.config/cava/config"
+
 [templates.satty]
 input_path = "~/.config/matugen/templates/satty.toml"
 output_path = "~/.config/satty/config.toml"

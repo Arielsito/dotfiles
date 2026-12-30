@@ -27,6 +27,11 @@ if [ ! "$src" -nt "$img" ]; then
   ffmpeg -v error -y -i "$img" -vf scale=256:-1 -frames:v 1 "$src" || { echo "apply.sh: can't read $img" >&2; exit 1; }
 fi
 
+# a gray image has no hue: matugen's monochrome scheme
+sat=$(ffmpeg -v error -i "$src" -vf signalstats,metadata=print:key=lavfi.signalstats.SATAVG:file=- -f null - | sed -n 's/.*SATAVG=//p' | head -1)
+scheme=scheme-tonal-spot
+awk -v s="${sat:-99}" 'BEGIN { exit !(s + 0 < 2) }' && scheme=scheme-monochrome
+
 # dominant colors of the image, cached too
 if [ "$src.dom" -nt "$src" ]; then
   dom=$(cat "$src.dom")
@@ -58,13 +63,14 @@ awk -v dom="$dom" '{ print } /^\[config.custom_colors\]/ { print dom }' ~/.confi
 # pywalfox: its own palette, exact colors of the current mode (pywalfox-host.sh reads it)
 printf '\n[templates.pywalfox]\ninput_path = "~/.config/matugen/templates/pywalfox.json"\noutput_path = "~/.cache/matugen/pywalfox/wal/colors.json"\n' >> "$conf.tmp"
 mv -f "$conf.tmp" "$conf"
-matugen -c "$conf" image "$src" -m "$mode" --source-color-index 0 -q
+matugen -c "$conf" image "$src" -m "$mode" -t "$scheme" --source-color-index 0 -q
 
 # open foot terminals
 "$HOME/.config/matugen/foot.sh"
 
-# btop, zathura; mpv reloads itself (scripts/matugen.lua)
+# btop, cava, zathura; mpv reloads itself (scripts/matugen.lua)
 pkill -USR2 -x btop
+pkill -USR2 -x cava
 for s in $(busctl --user list 2>/dev/null | grep -o "org.pwmt.zathura.PID-[0-9]*" | sort -u); do
   busctl --user call "$s" /org/pwmt/zathura org.pwmt.zathura ExecuteCommand s source >/dev/null
 done
