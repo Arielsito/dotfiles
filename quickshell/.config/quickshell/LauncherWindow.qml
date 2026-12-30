@@ -9,6 +9,10 @@ PanelWindow {
   readonly property var mode: Launcher.modes[Launcher.mode]
   readonly property int rowHeight: 58
   readonly property int maxRows: 7
+  // all apps grid
+  readonly property int cols: 5
+  readonly property int cellH: 100
+  readonly property int gridRows: 4
 
   property real shown: Launcher.open ? 1 : 0
   Behavior on shown { NumberAnimation { duration: Math.round(180 * Settings.speed); easing.type: Easing.OutCubic } }
@@ -136,10 +140,41 @@ PanelWindow {
         }
       }
 
+      // all apps: shown on an empty search
+      Rectangle {
+        id: gridBtn
+        readonly property bool shown: Launcher.mode === "apps" && !input.text
+        anchors.right: parent.right
+        anchors.rightMargin: 15
+        anchors.verticalCenter: parent.verticalCenter
+        width: 34
+        height: 34
+        radius: height / 2
+        color: Launcher.gridOpen ? Qt.alpha(win.mode.color, 0.16) : gridArea.containsMouse ? Theme.ui.hover : "transparent"
+        Behavior on color { ColorAnimation { duration: Theme.fast } }
+        opacity: shown ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        ModeIcon {
+          pal: Theme.ui
+          anchors.centerIn: parent
+          mode: "grid"
+          color: Launcher.gridOpen ? win.mode.color : Theme.ui.occupied
+        }
+        MouseArea {
+          id: gridArea
+          anchors.fill: parent
+          enabled: gridBtn.shown
+          hoverEnabled: true
+          cursorShape: Qt.PointingHandCursor
+          onClicked: Launcher.toggleGrid()
+        }
+      }
+
       TextInput {
         id: input
         x: lead.x + lead.width + 12
-        width: pill.width - x - 24
+        width: (gridBtn.shown ? gridBtn.x - 10 : pill.width - 24) - x
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.ui.fg
         selectionColor: Qt.alpha(win.mode.color, 0.35)
@@ -177,6 +212,30 @@ PanelWindow {
 
         Keys.onPressed: e => {
           const ctrl = e.modifiers & Qt.ControlModifier;
+          // all apps: letters fall through to the search, which closes the grid
+          if (Launcher.gridOpen) {
+            if (e.key === Qt.Key_Tab || e.key === Qt.Key_Escape || (e.key === Qt.Key_Backspace && !text))
+              Launcher.gridOpen = false;
+            else if (e.key === Qt.Key_Left)
+              Launcher.gridMove(-1, 0, win.cols);
+            else if (e.key === Qt.Key_Right)
+              Launcher.gridMove(1, 0, win.cols);
+            else if (e.key === Qt.Key_Up || (ctrl && e.key === Qt.Key_K))
+              Launcher.gridMove(0, -1, win.cols);
+            else if (e.key === Qt.Key_Down || (ctrl && e.key === Qt.Key_J))
+              Launcher.gridMove(0, 1, win.cols);
+            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
+              Launcher.activate();
+            else
+              return;
+            e.accepted = true;
+            return;
+          }
+          if (e.key === Qt.Key_Tab && Launcher.mode === "apps" && !text) {
+            Launcher.toggleGrid();
+            e.accepted = true;
+            return;
+          }
           if (e.key === Qt.Key_Escape) {
             Launcher.close();
           } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
@@ -216,7 +275,8 @@ PanelWindow {
       y: pill.y + pill.height + 10
       width: win.inputW
       // clipboard: grows once the list is read, no empty strip first
-      height: win.clipping ? (Launcher.results.length ? Math.min(clips.contentHeight, win.maxRows * win.rowHeight) + 16 : Launcher.clipsLoaded ? win.rowHeight + 16 : 0)
+      height: Launcher.gridOpen ? (Launcher.allApps.length ? Math.min(Math.ceil(Launcher.allApps.length / win.cols), win.gridRows) * win.cellH : win.rowHeight) + 16
+            : win.clipping ? (Launcher.results.length ? Math.min(clips.contentHeight, win.maxRows * win.rowHeight) + 16 : Launcher.clipsLoaded ? win.rowHeight + 16 : 0)
             : Launcher.runResult ? Math.min(outText.implicitHeight, win.maxRows * win.rowHeight) + 32
             : Launcher.results.length ? Math.min(Launcher.results.length, win.maxRows) * win.rowHeight + 16 : 0
       radius: 22
@@ -225,7 +285,7 @@ PanelWindow {
       clip: true
 
       Behavior on height {
-        enabled: win.shown === 1
+        enabled: win.shown === 1 && !Settings.reduced
         NumberAnimation { duration: Math.round(160 * Settings.speed); easing.type: Easing.OutCubic }
       }
 
@@ -266,9 +326,35 @@ PanelWindow {
         when: !win.clipping
         restoreMode: Binding.RestoreNone
       }
+      Text {
+        x: 24
+        y: 8
+        height: win.rowHeight
+        verticalAlignment: Text.AlignVCenter
+        text: "Every app is hidden: Settings, Launcher brings them back"
+        color: Theme.ui.muted
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+        opacity: Launcher.gridOpen && !Launcher.allApps.length ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+      }
+      AppGrid {
+        x: 8
+        y: 8
+        width: parent.width - 16
+        cols: win.cols
+        cellH: win.cellH
+        rows: win.gridRows
+        accent: win.mode.color
+        outerRadius: list.radius
+        opacity: Launcher.gridOpen ? 1 : 0
+        visible: opacity > 0
+        Behavior on opacity { NumberAnimation { duration: Theme.quick } }
+      }
+
       RowList {
         id: view
-        opacity: win.clipping ? 0 : 1
+        opacity: win.clipping || Launcher.gridOpen ? 0 : 1
         Behavior on opacity { NumberAnimation { duration: Theme.quick } }
         visible: Launcher.runResult === null && opacity > 0
         // its final height, not the growing panel's, so opening never scrolls it

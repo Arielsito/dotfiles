@@ -1,0 +1,160 @@
+import QtQuick
+import Quickshell
+
+// all apps: icon + name, A-Z; highlight slides, hover only on real mouse motion
+GridView {
+  id: grid
+  required property int cols
+  required property int cellH
+  required property int rows
+  required property color accent
+  // the panel it sits in: the highlight rounds concentric with it
+  required property real outerRadius
+
+  height: Math.min(Math.ceil(count / cols), rows) * cellH
+  cellWidth: width / cols
+  cellHeight: cellH
+  model: Launcher.allApps
+  currentIndex: Launcher.gridSel
+  boundsBehavior: Flickable.StopAtBounds
+  clip: true
+  // icons load as cells show; a row past the edge is ready before it scrolls in
+  cacheBuffer: cellH
+
+  // a real mouse move over a cell
+  property point cursor: Qt.point(-1, -1)
+  function hover(index, area, mouse) {
+    const p = area.mapToItem(grid, mouse.x, mouse.y);
+    if (p.x === cursor.x && p.y === cursor.y)
+      return;
+    cursor = p;
+    Launcher.gridSel = index;
+  }
+
+  // the keyboard keeps the selected cell clear of the edge fades
+  onCurrentIndexChanged: ensure()
+  // reopens at the top
+  // the cursor is kept: a cell appearing under a still mouse doesn't select it
+  onVisibleChanged: if (!visible) { scroll.stop(); contentY = originY; }
+  NumberAnimation { id: scroll; target: grid; property: "contentY"; duration: Settings.reduced ? 0 : Theme.fast; easing.type: Easing.OutCubic }
+  onMovementStarted: scroll.stop()
+  function ensure() {
+    const it = currentItem;
+    if (!it || moving)
+      return;
+    const lo = originY, hi = Math.max(lo, originY + contentHeight - height);
+    const to = it.y + it.height + fadeH > contentY + height ? Math.min(hi, it.y + it.height + fadeH - height)
+             : it.y - fadeH < contentY ? Math.max(lo, it.y - fadeH) : contentY;
+    if (scroll.running ? to === scroll.to : to === contentY)
+      return;
+    scroll.to = to;
+    scroll.restart();
+  }
+
+  highlightFollowsCurrentItem: true
+  highlightMoveDuration: Settings.reduced ? 0 : Theme.quick
+  highlight: Rectangle {
+    width: grid.cellWidth
+    height: grid.cellHeight
+    radius: grid.outerRadius - 8
+    color: Qt.alpha(Theme.ui.fg, 0.06)
+    // short bar in the mode color
+    Rectangle {
+      anchors.horizontalCenter: parent.horizontalCenter
+      anchors.bottom: parent.bottom
+      anchors.bottomMargin: 4
+      width: 18
+      height: 3
+      radius: 1.5
+      color: grid.accent
+    }
+  }
+
+  delegate: Item {
+    id: cell
+    required property var modelData
+    required property int index
+    readonly property string path: Quickshell.iconPath(modelData.icon, true)
+    width: grid.cellWidth
+    height: grid.cellHeight
+
+    // icon
+    Rectangle {
+      id: tile
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: 10
+      width: 48
+      height: 48
+      radius: 12
+      color: Theme.ui.dim
+      Image {
+        visible: cell.path !== ""
+        anchors.centerIn: parent
+        width: 32
+        height: 32
+        source: cell.path
+        sourceSize: Qt.size(64, 64)
+        asynchronous: true
+        smooth: true
+        mipmap: true
+        opacity: status === Image.Ready ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      }
+      // no icon
+      ModeIcon {
+        pal: Theme.ui
+        visible: cell.path === ""
+        anchors.centerIn: parent
+        mode: "apps"
+        color: Theme.ui.occupied
+      }
+    }
+
+    Text {
+      anchors.horizontalCenter: parent.horizontalCenter
+      y: tile.y + tile.height + 7
+      width: parent.width - 16
+      text: cell.modelData.name
+      horizontalAlignment: Text.AlignHCenter
+      wrapMode: Text.Wrap
+      maximumLineCount: 2
+      elide: Text.ElideRight
+      color: Theme.ui.fg
+      font.family: Theme.font
+      font.pixelSize: Theme.fontSmall
+    }
+
+    MouseArea {
+      id: area
+      anchors.fill: parent
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onPositionChanged: mouse => grid.hover(cell.index, area, mouse)
+      onClicked: {
+        Launcher.gridSel = cell.index;
+        Launcher.activate();
+      }
+    }
+  }
+
+  // edges fade into the panel while there's more to scroll
+  readonly property int fadeH: 18
+  Repeater {
+    model: 2
+    Rectangle {
+      required property int index
+      readonly property bool head: index === 0
+      parent: grid
+      z: 2
+      width: grid.width
+      height: grid.fadeH
+      y: head ? 0 : grid.height - height
+      opacity: (head ? grid.contentY > grid.originY + 1 : !grid.atYEnd && grid.contentHeight > grid.height) ? 1 : 0
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+      gradient: Gradient {
+        GradientStop { position: 0; color: head ? Theme.ui.base : "transparent" }
+        GradientStop { position: 1; color: head ? "transparent" : Theme.ui.base }
+      }
+    }
+  }
+}

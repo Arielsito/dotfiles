@@ -11,6 +11,22 @@ Item {
   width: 16
   height: 16
 
+  // all apps: four rounded squares
+  Repeater {
+    model: root.mode === "grid" ? 4 : 0
+    Rectangle {
+      required property int index
+      x: 1.5 + (index % 2) * 7.5
+      y: 1.5 + Math.floor(index / 2) * 7.5
+      width: 5.5
+      height: 5.5
+      radius: 1.6
+      color: "transparent"
+      border.width: 1.6
+      border.color: root.color
+    }
+  }
+
   // apps: magnifier
   Shape {
     visible: root.mode === "apps"

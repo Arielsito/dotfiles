@@ -52,6 +52,7 @@ Singleton {
   }
 
   onOpenChanged: {
+    gridOpen = false;
     if (!open)
       return;
     session++;
@@ -113,7 +114,7 @@ Singleton {
   }
 
   function activate(i, shift) {
-    const r = results[i ?? selected];
+    const r = gridOpen ? allApps[i ?? gridSel] : results[i ?? selected];
     if (!r)
       return;
     if (r.kind === "run" && shift) {
@@ -133,6 +134,32 @@ Singleton {
         return;
     }
     close();
+  }
+
+  // all apps: a grid on an empty search, A-Z; NoDisplay and hidden ones left out
+  property bool gridOpen: false
+  property int gridSel: 0
+  readonly property var allApps: {
+    const hidden = Settings.hiddenApps;
+    return DesktopEntries.applications.values
+      .filter(e => e && !e.noDisplay && !hidden.includes(e.id))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(e => ({ kind: "app", name: e.name, icon: e.icon, id: e.id, entry: e }));
+  }
+  onAllAppsChanged: gridSel = Math.max(0, Math.min(gridSel, allApps.length - 1))
+  function toggleGrid() {
+    if (mode !== "apps" || query)
+      return;
+    gridSel = 0;
+    gridOpen = !gridOpen;
+  }
+  function gridMove(dx, dy, cols) {
+    const n = allApps.length;
+    if (!n)
+      return;
+    const i = gridSel + dx + dy * cols;
+    // left/right wrap along the rows; up/down stop at the edges
+    gridSel = dy ? (i >= 0 && i < n ? i : gridSel) : (i + n) % n;
   }
 
   // apps
@@ -249,6 +276,8 @@ Singleton {
   }
 
   onQueryChanged: {
+    if (query)
+      gridOpen = false;
     delay.stop();
     wipeArmed = false;
     runResult = null;
@@ -360,6 +389,7 @@ Singleton {
 
   onSelectedChanged: wipeArmed = false
   onModeChanged: {
+    gridOpen = false;
     wipeArmed = false;
     if (mode === "clip")
       loadClips();
