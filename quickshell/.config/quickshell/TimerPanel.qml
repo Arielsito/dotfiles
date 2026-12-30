@@ -155,8 +155,10 @@ Item {
     id: btn
     property string label
     property bool strong: false
+    // 1: a round icon button, the label faded out
+    property real iconT: 0
     signal clicked()
-    width: text.implicitWidth + 30
+    width: (text.implicitWidth + 30) * (1 - iconT) + height * iconT
     height: 40
     radius: 20
     color: strong ? Qt.alpha(Theme.accent, 0.16) : "transparent"
@@ -168,6 +170,8 @@ Item {
       anchors.centerIn: parent
       text: btn.label
       color: btn.strong ? Theme.accent : Theme.fg
+      // gone by halfway, while it still fits the shrinking pill
+      opacity: Math.max(0, 1 - 2 * btn.iconT)
     }
     MouseArea {
       id: area
@@ -208,8 +212,15 @@ Item {
       enabled: Countdown.active || root.typed > 0
       opacity: enabled ? 1 : 0.4
       Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.fast } }
-      label: !Countdown.active ? "Start Timer" : Countdown.paused ? "Resume" : "Pause"
+      label: "Start Timer"
+      // running: play/pause icons, as in the hub
+      iconT: Countdown.active ? 1 : 0
+      Behavior on iconT { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      property real p: Countdown.paused ? 0 : 1
+      Behavior on p { enabled: root.visible; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       onClicked: root.go()
+      Glyph { anchors.centerIn: parent; name: "pause"; color: Theme.accent; opacity: parent.iconT * parent.p; scale: 0.6 + 0.4 * parent.p }
+      Glyph { anchors.centerIn: parent; name: "play"; color: Theme.accent; opacity: parent.iconT * (1 - parent.p); scale: 1 - 0.4 * parent.p }
     }
     Button {
       opacity: Countdown.active ? 1 : 0
