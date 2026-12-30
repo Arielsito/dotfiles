@@ -38,7 +38,7 @@ FloatingWindow {
     { id: "motion", file: "SetMotion.qml", icon: "motion", name: "Motion", sub: "How fast things move.", keys: ["motion"] },
     { id: "notifications", file: "SetNotifs.qml", icon: "bell", name: "Notifications", sub: "How long they stay, grouping and rules per app.", keys: ["notifications"] },
     { id: "power", file: "SetPower.qml", icon: "lockLine", name: "Power and lock", sub: "When the screen dims, locks, turns off and sleeps.", keys: ["idle", "lock"] },
-    { id: "shortcuts", file: "SetShortcuts.qml", icon: "keyboard", name: "Shortcuts", sub: "Your keys, read from niri.", keys: [] },
+    { id: "shortcuts", file: "SetShortcuts.qml", icon: "keyboard", name: "Shortcuts", sub: "Your keyboard shortcuts.", keys: [] },
     { id: "about", file: "SetAbout.qml", icon: "info", name: "About", sub: "Versions and the dotfiles.", keys: [] }
   ].filter(x => x.ok !== false)
   function at(id) { return Math.max(0, sections.findIndex(x => x.id === id)); }
@@ -80,7 +80,7 @@ FloatingWindow {
   readonly property var index: [
     { t: "Wi-Fi", p: "wifi", k: "network wireless internet forget password ip dns advanced nmtui" }, { t: "Saved, not nearby", p: "wifi", k: "network forget known" },
     { t: "Bluetooth", p: "bluetooth", k: "devices pair unpair forget headphones battery" }, { t: "Pair new device", p: "bluetooth", k: "add connect search" },
-    { t: "Mode", p: "appearance", k: "dark light theme" }, { t: "Terminal opacity", p: "appearance", k: "foot transparency alpha" }, { t: "Wallpaper folder", p: "appearance", k: "background pictures" },
+    { t: "Mode", p: "appearance", k: "dark light theme" }, { t: "Terminal opacity", p: "appearance", k: "foot transparency alpha" }, { t: "Window blur", p: "appearance", k: "niri transparency glass" }, { t: "Inactive window opacity", p: "appearance", k: "niri dim transparency unfocused" }, { t: "Wallpaper folder", p: "appearance", k: "background pictures" },
     { t: "Clock", p: "bar", k: "24 12 hour time am pm format" }, { t: "Week starts on", p: "bar", k: "sunday monday calendar" }, { t: "Temperature", p: "bar", k: "celsius fahrenheit weather unit" }, { t: "City", p: "bar", k: "weather location" },
     { t: "Hidden apps", p: "launcher", k: "all apps grid show unhide" },
     { t: "Speed", p: "motion", k: "animation fast slow" }, { t: "Reduced motion", p: "motion", k: "animation morph fade accessibility" },

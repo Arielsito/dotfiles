@@ -17,7 +17,7 @@ Column {
     }
     SettingRow {
       title: "Terminal opacity"
-      sub: "foot's background."
+      sub: "The terminal's background."
       SettingSlider {
         from: 0.3
         to: 1
@@ -25,6 +25,26 @@ Column {
         value: Settings.terminalOpacity
         label: v => Math.round(v * 100) + " %"
         onMoved: v => Settings.set("appearance", { terminalOpacity: v })
+      }
+    }
+    SettingRow {
+      title: "Window blur"
+      sub: "Blurs what's behind each window."
+      Switch {
+        checked: Settings.blur
+        onToggled: on => Settings.set("appearance", { blur: on })
+      }
+    }
+    SettingRow {
+      title: "Inactive window opacity"
+      sub: "On top of each window's own transparency."
+      SettingSlider {
+        from: 0.5
+        to: 1
+        stepSize: 0.05
+        value: Settings.inactiveOpacity
+        label: v => Math.round(v * 100) + " %"
+        onMoved: v => Settings.set("appearance", { inactiveOpacity: v })
       }
     }
     SettingRow {

@@ -211,7 +211,7 @@ Column {
           Detail { k: "DNS"; v: row.inUse ? (root.addr[2] ?? "").replace(/ \| /g, ", ") : "" }
           Text {
             visible: row.enterprise && !row.it?.known
-            text: "Enterprise networks need nmcli for now."
+            text: "Enterprise networks aren't supported here yet."
             color: Theme.ui.muted
             font.family: Theme.font
             font.pixelSize: Theme.fontSmall
