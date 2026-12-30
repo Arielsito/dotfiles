@@ -53,7 +53,7 @@ Item {
     else if (e.key === Qt.Key_Up || e.key === Qt.Key_Down || e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab || e.key === Qt.Key_K || e.key === Qt.Key_J) {
       onAudio = false;
       Capture.switchKind();
-    } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
+    } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) {
       if (!e.isAutoRepeat)
         enter(e.modifiers & Qt.ShiftModifier);
     } else {

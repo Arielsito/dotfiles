@@ -16,14 +16,13 @@ Item {
 
   focus: true
   Keys.onPressed: e => {
-    const ctrl = e.modifiers & Qt.ControlModifier;
     if (e.key === Qt.Key_Escape)
       Themes.close();
     else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
       Themes.apply();
-    else if (e.key === Qt.Key_Left || (ctrl && e.key === Qt.Key_H))
+    else if (e.key === Qt.Key_Left || e.key === Qt.Key_H)
       Themes.move(-1);
-    else if (e.key === Qt.Key_Right || (ctrl && e.key === Qt.Key_L))
+    else if (e.key === Qt.Key_Right || e.key === Qt.Key_L)
       Themes.move(1);
     else
       return;
