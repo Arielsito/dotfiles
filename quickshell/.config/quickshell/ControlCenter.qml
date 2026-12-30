@@ -170,7 +170,7 @@ Item {
         font.features: { "tnum": 1 }
       }
     }
-    Hover { radius: small.radius; on: sArea.containsMouse }
+    Hover { radius: small.radius; on: sArea.containsMouse || sMore.containsMouse }
     MouseArea {
       id: sArea
       anchors.fill: parent
@@ -410,8 +410,9 @@ Item {
           scale: 1.2
           signal: Osd.wifiSignal
           wifiOff: Osd.wifiOff
-          tint: Theme.barBg
-          unlit: Qt.alpha(Theme.barBg, 0.3)
+          // off: the tile is clear, the icon light
+          tint: Control.wifiOn ? Theme.barBg : Theme.fg
+          unlit: Control.wifiOn ? Qt.alpha(Theme.barBg, 0.3) : Theme.dim
           cut: Theme.barBg
         }
         title: "Wi-Fi"

@@ -9,6 +9,9 @@ Singleton {
   property int total: 0
   property int left: 0
   property bool paused: false
+  // wall clock end: a suspend doesn't stretch it
+  property real endAt: 0
+  onPausedChanged: if (!paused && left > 0) endAt = Date.now() + left * 1000
   readonly property bool active: left > 0
   readonly property string text: format(left)
 
@@ -21,6 +24,7 @@ Singleton {
     total = Math.max(0, Math.min(359999, seconds));
     left = total;
     paused = false;
+    endAt = Date.now() + left * 1000;
     if (left > 0)
       tick.restart();
   }
@@ -35,11 +39,12 @@ Singleton {
 
   Timer {
     id: tick
-    interval: 1000
+    // finer than a second: no skipped digit, and a wake shows the right time soon
+    interval: 250
     repeat: true
     running: root.active && !root.paused
     onTriggered: {
-      root.left--;
+      root.left = Math.max(0, Math.ceil((root.endAt - Date.now()) / 1000));
       if (root.left === 0)
         done.running = true;
     }

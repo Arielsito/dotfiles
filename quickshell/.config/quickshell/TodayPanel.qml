@@ -55,6 +55,7 @@ Item {
         id: time
         text: Qt.formatDateTime(root.today, Settings.timeFormat)
         opacity: root.showTime ? 1 : 0
+        Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.base } }
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
@@ -140,11 +141,12 @@ Item {
             anchors.horizontalCenter: parent.horizontalCenter
             text: parent.date.getUTCDate()
             color: parent.tint
-            scale: 1 + 0.25 * parent.c
+            // drawn at the big size, shrunk for the rest: today stays sharp in its glow layer
+            scale: (1 + 0.25 * parent.c) / 1.25
             transformOrigin: Item.Top
             font.family: Theme.font
             font.features: { "tnum": 1 }
-            font.pixelSize: Theme.fontMedium
+            font.pixelSize: Theme.fontMedium * 1.25
             font.weight: parent.c > 0.5 ? Font.Bold : Font.Medium
             // glow
             layer.enabled: parent.c > 0 && root.visible

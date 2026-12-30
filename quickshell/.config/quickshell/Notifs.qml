@@ -96,7 +96,7 @@ Singleton {
   }
 
   // held by a mode
-  readonly property bool held: Shell.mode === "themes" || Shell.mode === "history" || Shell.mode === "control" || Shell.mode === "hub" || Shell.mode === "timer" || Shell.mode === "month" || Shell.mode === "power" || Shell.mode === "player" || Shell.mode === "auth" || Lock.locked
+  readonly property bool held: Shell.mode === "themes" || Shell.mode === "history" || Shell.mode === "control" || Shell.mode === "hub" || Shell.mode === "timer" || Shell.mode === "month" || Shell.mode === "power" || Shell.mode === "player" || Shell.mode === "capture" || Shell.mode === "auth" || Lock.locked
   property var waiting: []
   readonly property bool unseen: held && waiting.length > 0
   onHeldChanged: held ? hold() : release()
@@ -174,7 +174,9 @@ Singleton {
     if (focusMode && !isCritical(n) || Settings.appRule(n) === "mute")
       return;
     if (held && !isCritical(n)) {
-      waiting = waiting.concat([n]);
+      // the history shows it already: no badge, no toast later
+      if (Shell.mode !== "history")
+        waiting = waiting.concat([n]);
       return;
     }
     burst = burst.concat([n]);

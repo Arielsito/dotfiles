@@ -19,6 +19,7 @@ Item {
   focus: true
   Keys.onEscapePressed: Hub.close()
   Keys.onReturnPressed: Shell.toggle("month", Shell.output, "hub")
+  Keys.onEnterPressed: Shell.toggle("month", Shell.output, "hub")
 
   readonly property var player: {
     const ps = Mpris.players?.values ?? [];
@@ -217,11 +218,7 @@ Item {
       Row {
         id: icons
         spacing: 10
-        WifiIcon {
-          anchors.verticalCenter: parent.verticalCenter
-          signal: Osd.wifiSignal
-          wifiOff: Osd.wifiOff
-        }
+        NetIcon { anchors.verticalCenter: parent.verticalCenter }
         BatteryIcon {
           anchors.verticalCenter: parent.verticalCenter
           visible: Osd.hasBattery

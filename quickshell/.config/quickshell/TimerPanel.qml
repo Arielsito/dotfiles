@@ -24,6 +24,10 @@ Item {
     const n = Math.max(0, Math.min(5999, Math.round(m)));
     digits = n ? String(Math.floor(n / 60) * 10000 + n % 60 * 100) : "";
   }
+  function reset() {
+    Countdown.cancel();
+    digits = "";
+  }
   function go() {
     if (Countdown.active)
       Countdown.toggle();
@@ -37,6 +41,8 @@ Item {
     if (Countdown.active) {
       if (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter)
         Countdown.toggle();
+      else if (e.key === Qt.Key_Backspace || e.key === Qt.Key_Delete || e.key === Qt.Key_R)
+        root.reset();
       return;
     }
     if (e.text >= "0" && e.text <= "9" && e.text.length === 1)
@@ -78,7 +84,8 @@ Item {
         readonly property bool eased: root.visible && Math.abs(off) < 20
         readonly property real off: m - root.pos
         readonly property bool here: m === Math.round(root.pos) && root.shown > 0
-        visible: m >= 0 && opacity > 0
+        // 0 to the 99:59:59 cap
+        visible: m >= 0 && m <= 6000 && opacity > 0
         opacity: root.fade(off)
         x: ruler.width / 2 + off * root.step - 1
         width: 2
@@ -99,7 +106,7 @@ Item {
           width: 2
           radius: 1
           height: parent.here ? 40 : parent.m % 5 ? 20 : 26
-          color: parent.here || parent.m <= root.pos + 0.5 && root.shown > 0 ? Theme.accent : Theme.dim
+          color: parent.here || parent.m <= root.pos + 0.5 && root.shown > 0 ? (Countdown.paused ? Theme.muted : Theme.accent) : Theme.dim
           Behavior on color { enabled: tick.eased; ColorAnimation { duration: Theme.base } }
           Behavior on height { enabled: tick.eased; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
         }
@@ -119,7 +126,15 @@ Item {
         root.setMinutes(root.pos);
       }
       onPressedChanged: if (!pressed) root.pos = Qt.binding(() => root.minutes)
-      onWheel: e => root.setMinutes(Math.round(root.minutes) + (e.angleDelta.y > 0 ? 1 : -1))
+      // a notch is 120: a touchpad sends many small ones
+      property real acc: 0
+      onWheel: e => {
+        acc += e.angleDelta.y;
+        while (Math.abs(acc) >= 120) {
+          root.setMinutes(Math.round(root.minutes) + (acc > 0 ? 1 : -1));
+          acc -= acc > 0 ? 120 : -120;
+        }
+      }
     }
   }
 
@@ -128,7 +143,8 @@ Item {
     x: ruler.x + ruler.width / 2 + (Math.round(root.pos) - root.pos) * root.step - width / 2
     y: ruler.y + ruler.height + 4
     text: "▲"
-    color: Theme.accent
+    color: Countdown.paused ? Theme.muted : Theme.accent
+    Behavior on color { enabled: root.visible; ColorAnimation { duration: Theme.fast } }
     font.pixelSize: 9
     opacity: root.shown > 0 ? 1 : 0
     Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.fast } }
@@ -191,16 +207,16 @@ Item {
       strong: true
       enabled: Countdown.active || root.typed > 0
       opacity: enabled ? 1 : 0.4
+      Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.fast } }
       label: !Countdown.active ? "Start Timer" : Countdown.paused ? "Resume" : "Pause"
       onClicked: root.go()
     }
     Button {
-      visible: Countdown.active
+      opacity: Countdown.active ? 1 : 0
+      visible: opacity > 0
+      Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.fast } }
       label: "Reset"
-      onClicked: {
-        Countdown.cancel();
-        root.digits = "";
-      }
+      onClicked: root.reset()
     }
   }
 

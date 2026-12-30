@@ -24,6 +24,7 @@ Item {
       preferredRendererType: Shape.CurveRenderer
       ShapePath {
         strokeColor: root.signal > modelData[1] ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
+        Behavior on strokeColor { ColorAnimation { duration: Theme.base } }
         strokeWidth: 2
         fillColor: "transparent"
         capStyle: ShapePath.RoundCap
@@ -37,10 +38,13 @@ Item {
     x: parent.ox - width / 2
     y: parent.oy - height / 2
     color: root.signal >= 0 ? root.tint : root.wifiOff ? Theme.occupied : root.unlit
+    Behavior on color { ColorAnimation { duration: Theme.base } }
   }
 
   Shape {
-    visible: root.wifiOff
+    opacity: root.wifiOff ? 1 : 0
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.base } }
     anchors.fill: parent
     preferredRendererType: Shape.CurveRenderer
 

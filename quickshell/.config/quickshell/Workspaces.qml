@@ -11,7 +11,8 @@ Item {
   readonly property real lineStep: 28 * Math.PI / 180
   readonly property real digitStep: 90 * Math.PI / 180
 
-  property real pos: activeIndex
+  // none yet: start at the first
+  property real pos: Math.max(0, activeIndex)
   Behavior on pos { NumberAnimation { duration: Theme.drum; easing.type: Easing.OutCubic } }
 
   implicitWidth: lines.width + 7 + digits.width
@@ -56,8 +57,11 @@ Item {
   Item {
     id: digits
     x: lines.width + 7
-    width: 10
+    // room for 10 and up
+    width: Math.max(10, fm.advanceWidth(String(Math.max(0, ...root.list.map(w => w.idx)))))
+    Behavior on width { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     height: parent.height
+    FontMetrics { id: fm; font.family: Theme.font; font.pixelSize: Theme.fontSize; font.weight: Font.DemiBold }
 
     Repeater {
       model: root.list.length

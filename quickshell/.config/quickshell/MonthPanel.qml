@@ -217,7 +217,15 @@ Item {
     height: root.height - 2 * root.pad
 
     WheelHandler {
-      onWheel: e => { if (e.angleDelta.y) root.go(e.angleDelta.y > 0 ? -1 : 1); }
+      // a notch is 120: a touchpad sends many small ones
+      property real acc: 0
+      onWheel: e => {
+        acc += e.angleDelta.y;
+        while (Math.abs(acc) >= 120) {
+          root.go(acc > 0 ? -1 : 1);
+          acc -= acc > 0 ? 120 : -120;
+        }
+      }
     }
 
     // month, arrows
@@ -283,7 +291,8 @@ Item {
           height: root.cellH
           // today ring, glowing
           Rectangle {
-            visible: parent.isToday
+            // only in its own month
+            visible: parent.isToday && parent.inMonth
             anchors.centerIn: parent
             width: 28; height: 28; radius: 14
             color: Qt.alpha(Theme.accent, 0.12)
@@ -302,7 +311,7 @@ Item {
           Label {
             anchors.centerIn: parent
             text: parent.d.getDate()
-            color: parent.isToday ? Theme.fg : !parent.inMonth ? Qt.alpha(Theme.dim, 0.55) : parent.d.getDay() % 6 === 0 ? Theme.danger : Theme.fg
+            color: parent.isToday && parent.inMonth ? Theme.fg : !parent.inMonth ? Qt.alpha(Theme.dim, 0.55) : parent.d.getDay() % 6 === 0 ? Theme.danger : Theme.fg
           }
         }
       }

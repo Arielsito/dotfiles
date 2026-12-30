@@ -148,6 +148,8 @@ Singleton {
     else
       notify("wifi", wifiOff ? "Wifi off" : "Disconnected", "", false, 2500);
   }
+  // turned off while not connected: no ssid change to say it
+  onWifiOffChanged: if (wifiOff && !ssid) notify("wifi", "Wifi off", "", false, 2500)
 
   function set(v) {
     v = Math.max(0, Math.min(1, v));

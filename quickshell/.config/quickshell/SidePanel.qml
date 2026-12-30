@@ -67,6 +67,8 @@ Item {
     id: head
     x: root.pad
     y: root.pad + 4
+    // stops before the count and the switch
+    width: Math.min(implicitWidth, (count.visible ? count.x : radio.shown ? radio.x : root.width - root.pad) - x - 10)
     text: root.title
     font.pixelSize: Theme.fontTitle
   }
@@ -91,7 +93,7 @@ Item {
       height: 16
       radius: 8
       color: radio.on ? Theme.barBg : Theme.fg
-      Behavior on x { NumberAnimation { duration: Theme.base; easing.type: Easing.OutBack; easing.overshoot: 2 } }
+      Behavior on x { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
       Behavior on color { ColorAnimation { duration: Theme.fast } }
     }
     MouseArea {
@@ -104,6 +106,7 @@ Item {
   }
   // count, device lists only
   Row {
+    id: count
     visible: ["wifi", "bluetooth", "output", "input"].includes(root.kind)
     anchors.right: radio.shown ? radio.left : parent.right
     anchors.rightMargin: radio.shown ? 10 : root.pad
@@ -182,6 +185,10 @@ Item {
     displaced: Transition {
       NumberAnimation { properties: "y"; duration: Theme.base; easing.type: Easing.OutCubic }
     }
+    // a device that went away fades out
+    remove: Transition {
+      NumberAnimation { property: "opacity"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic }
+    }
 
     // by object
     model: ScriptModel { values: root.items }
@@ -247,7 +254,7 @@ Item {
           if (it.auto)
             row.active ? Control.setNight(Control.nightTemp, false) : Control.setNight(Control.nightTemp, true);
           else
-            row.active && !Control.nightAuto ? Control.toggleNight() : Control.setNight(it.temp, Control.nightAuto);
+            row.active ? Control.toggleNight() : Control.setNight(it.temp, Control.nightAuto);
         } else if (root.kind === "wifi") {
           if (it.connected)
             return;
@@ -413,10 +420,13 @@ Item {
           font.pixelSize: Theme.fontSize
           clip: true
           onVisibleChanged: visible ? forceActiveFocus() : text = ""
-          Keys.onReturnPressed: {
+          Keys.onReturnPressed: send()
+          Keys.onEnterPressed: send()
+          function send() {
             if (!text)
               return;
-            row.it?.connectWithPsk(text);
+            if (row.it)
+              row.it.connectWithPsk(text);
             text = "";
             root.asking = "";
           }
@@ -434,6 +444,19 @@ Item {
         }
       }
     }
+  }
+
+  // nothing to list
+  Label {
+    readonly property bool off: radio.shown && !radio.on
+    x: root.pad
+    y: list.y + 18
+    width: root.width - 2 * root.pad
+    text: off ? root.title + " is off" : root.kind === "wifi" ? "No networks nearby" : root.kind === "bluetooth" ? "No devices nearby" : "Nothing available"
+    color: Theme.muted
+    opacity: root.items.length === 0 && root.live ? 1 : 0
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.base } }
   }
 
   // wifi, bluetooth: the rest is in Settings

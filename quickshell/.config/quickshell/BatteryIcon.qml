@@ -37,7 +37,8 @@ Item {
     height: 5
     radius: 1
     // the last bit to fill, once the body is full
-    color: root.level >= 0.99 ? root.fill : Theme.dim
+    // as the percent reads: 99% lights it
+    color: Math.round(root.level * 100) >= 99 ? root.fill : Theme.dim
     Behavior on color {
       SequentialAnimation {
         PauseAnimation { duration: Theme.fast }
@@ -47,7 +48,9 @@ Item {
   }
 
   Shape {
-    visible: root.charging
+    opacity: root.charging ? 1 : 0
+    visible: opacity > 0
+    Behavior on opacity { NumberAnimation { duration: Theme.base } }
     anchors.centerIn: body
     width: 8
     height: 13

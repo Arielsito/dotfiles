@@ -59,7 +59,8 @@ PanelWindow {
     Region { item: leftCircle }
     Region { item: rightCircle }
     Region { item: drop }
-    Region { item: side }
+    // closed: takes no clicks
+    Region { item: root.sideT > 0 ? side : null }
     Region { item: topEdge }
   }
 
@@ -245,7 +246,8 @@ PanelWindow {
   readonly property real tuckY: h / 2 * tuck
   // side content: tuck can drop in one frame
   property real sideShow: 1 - tuck
-  Behavior on sideShow { enabled: !Settings.reduced; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+  // back in quicker than out: the pill isn't left empty once it lands
+  Behavior on sideShow { enabled: !Settings.reduced; NumberAnimation { duration: root.tuck > 0 ? Theme.base : Theme.fast; easing.type: Easing.OutCubic } }
   // lock
   readonly property real lockShow: Lock.locked ? 0 : Lock.curtain ? 1 - Math.min(1, Lock.show / 0.04) : 1
   readonly property real overlap: (h / 2) * (1 - split)
@@ -572,230 +574,238 @@ PanelWindow {
         }
       }
 
-      // contents, pinned on screen
-      Item {
-        id: stage
-        x: Math.round(shape.parent.width / 2) - shape.x - mid.x
-        y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
-        height: root.osdH
+      // contents inside the island's rounded corners
+      ClippingRectangle {
+        width: Math.round(mid.width)
+        height: Math.round(mid.height)
+        radius: goo.radB
+        color: "transparent"
+        // contents, pinned on screen
+        Item {
+          id: stage
+          x: Math.round(shape.parent.width / 2) - shape.x - mid.x
+          y: Math.round(shape.y + root.pad + root.osdDrop) - shape.y - mid.y
+          height: root.osdH
 
-        OsdContent {
-          id: osd
-          anchors.centerIn: parent
-          Fader { id: fade1; on: root.content === "osd" && Osd.kind !== "notice" }
-          opacity: fade1.v * root.contentIn
-          visible: opacity > 0
-        }
-
-        // rounded clip, on whole pixels
-        ClippingRectangle {
-          id: pickClip
-          x: Math.round(-stage.x)
-          y: Math.round(-stage.y)
-          width: Math.round(mid.width)
-          height: Math.round(mid.height)
-          radius: goo.radB
-          color: "transparent"
-          visible: picker.opacity > 0
-          ThemePicker {
-            id: picker
-            x: Math.round(-width / 2) - pickClip.x
-            y: -pickClip.y
-            width: implicitWidth
-            height: implicitHeight
-            Fader { id: fade2; on: root.content === "themes" }
-            opacity: fade2.v * root.contentIn
+          OsdContent {
+            id: osd
+            anchors.centerIn: parent
+            Fader { id: fade1; on: root.content === "osd" && Osd.kind !== "notice" }
+            opacity: fade1.v * root.contentIn
             visible: opacity > 0
           }
-        }
 
-        NoticeContent {
-          id: notice
-          anchors.centerIn: parent
-          Fader { id: fade3; on: root.content === "osd" && Osd.kind === "notice" }
-          opacity: fade3.v * root.contentIn
-          visible: opacity > 0
-        }
+          // rounded clip, on whole pixels
+          ClippingRectangle {
+            id: pickClip
+            x: Math.round(-stage.x)
+            y: Math.round(-stage.y)
+            width: Math.round(mid.width)
+            height: Math.round(mid.height)
+            radius: goo.radB
+            color: "transparent"
+            visible: picker.opacity > 0
+            ThemePicker {
+              id: picker
+              x: Math.round(-width / 2) - pickClip.x
+              y: -pickClip.y
+              width: implicitWidth
+              height: implicitHeight
+              Fader { id: fade2; on: root.content === "themes" }
+              opacity: fade2.v * root.contentIn
+              visible: opacity > 0
+            }
+          }
 
-        ControlCenter {
-          id: control
-          showBattery: false
-          // battery labels
-          Fader { id: landed; on: bigBat.t >= 0.99 }
-          batIn: bigBat.t >= 0.99 ? landed.v : 0
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade4; on: root.content === "control" }
-          opacity: fade4.v * root.contentIn
-          visible: opacity > 0
-        }
+          NoticeContent {
+            id: notice
+            anchors.centerIn: parent
+            Fader { id: fade3; on: root.content === "osd" && Osd.kind === "notice" }
+            opacity: fade3.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        HistoryPanel {
-          id: history
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade5; on: root.content === "history" }
-          opacity: fade5.v * root.contentIn
-          visible: opacity > 0
-        }
+          ControlCenter {
+            id: control
+            showBattery: false
+            // battery labels
+            Fader { id: landed; on: bigBat.t >= 0.99 }
+            batIn: bigBat.t >= 0.99 ? landed.v : 0
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade4; on: root.content === "control" }
+            opacity: fade4.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        HubPanel {
-          id: hub
-          lendTimer: bigTimer.visible
-          showTime: Control.recording
-          today: clock.date
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade7; on: root.content === "hub" }
-          opacity: fade7.v * root.contentIn
-          visible: opacity > 0
-        }
+          HistoryPanel {
+            id: history
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade5; on: root.content === "history" }
+            opacity: fade5.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        TimerPanel {
-          id: timer
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade8; on: root.content === "timer" }
-          opacity: fade8.v * root.contentIn
-          visible: opacity > 0
-        }
+          HubPanel {
+            id: hub
+            lendTimer: bigTimer.visible
+            showTime: Control.recording
+            today: clock.date
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade7; on: root.content === "hub" }
+            opacity: fade7.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        MonthPanel {
-          id: month
-          today: clock.date
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade9; on: root.content === "month" }
-          opacity: fade9.v * root.contentIn
-          visible: opacity > 0
-        }
+          TimerPanel {
+            id: timer
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade8; on: root.content === "timer" }
+            opacity: fade8.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        PowerPanel {
-          id: power
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade10; on: root.content === "power" }
-          opacity: fade10.v * root.contentIn
-          visible: opacity > 0
-        }
+          MonthPanel {
+            id: month
+            today: clock.date
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade9; on: root.content === "month" }
+            opacity: fade9.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        AuthPanel {
-          id: auth
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade13; on: root.content === "auth" }
-          opacity: fade13.v * root.contentIn
-          visible: opacity > 0
-        }
+          PowerPanel {
+            id: power
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade10; on: root.content === "power" }
+            opacity: fade10.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        CapturePanel {
-          id: capture
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade12; on: root.content === "capture" }
-          opacity: fade12.v * root.contentIn
-          visible: opacity > 0
-        }
+          AuthPanel {
+            id: auth
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade13; on: root.content === "auth" }
+            opacity: fade13.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        PlayerPanel {
-          id: player
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade11; on: root.content === "player" }
-          opacity: fade11.v * root.contentIn
-          visible: opacity > 0
-        }
+          CapturePanel {
+            id: capture
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade12; on: root.content === "capture" }
+            opacity: fade12.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        // growing time
-        Text {
-          id: bigClock
-          readonly property real t: (root.content === "hub" || fade7.v > 0) && !Control.recording ? root.split : 0
-          visible: t > 0 && opacity > 0
-          opacity: fade7.v
-          scale: 1 + (hub.day.timeSize / Theme.fontSize - 1) * t
-          transformOrigin: Item.TopLeft
-          x: (clockText.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
-          y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
-          text: Qt.formatDateTime(clock.date, Settings.timeFormat)
-          color: Theme.fg
-          font.family: Theme.font
-          font.features: { "tnum": 1 }
-          font.pixelSize: Theme.fontSize
-          font.weight: Font.DemiBold
-        }
+          PlayerPanel {
+            id: player
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade11; on: root.content === "player" }
+            opacity: fade11.v * root.contentIn
+            visible: opacity > 0
+          }
 
-        // am/pm: pill -> above the hub's date, turning accent
-        Text {
-          readonly property real t: bigClock.t
-          visible: t > 0 && opacity > 0
-          opacity: fade7.v * root.merOn
-          x: (pillMer.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.merX) * t
-          y: (pillMer.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.merY) * t
-          text: pillMer.text
-          color: Qt.rgba(Theme.fg.r + (Theme.accent.r - Theme.fg.r) * t, Theme.fg.g + (Theme.accent.g - Theme.fg.g) * t, Theme.fg.b + (Theme.accent.b - Theme.fg.b) * t, 1)
-          font: pillMer.font
-        }
+          // growing time
+          Text {
+            id: bigClock
+            readonly property real t: root.content === "hub" || fade7.v > 0 ? root.split : 0
+            visible: t > 0 && opacity > 0
+            // recording: the hub's own time takes over
+            opacity: fade7.v * (1 - root.recFade)
+            scale: 1 + (hub.day.timeSize / Theme.fontSize - 1) * t
+            transformOrigin: Item.TopLeft
+            x: (clockText.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
+            y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
+            text: Qt.formatDateTime(clock.date, Settings.timeFormat)
+            color: Theme.fg
+            font.family: Theme.font
+            font.features: { "tnum": 1 }
+            font.pixelSize: Theme.fontSize
+            font.weight: Font.DemiBold
+          }
 
-        // flying rec dot: pill -> hub time
-        Rectangle {
-          id: bigDot
-          readonly property real t: root.recFade > 0 && (root.content === "hub" || fade7.v > 0) ? root.split : 0
-          readonly property real size: 8 + 2 * t
-          visible: t > 0 && opacity > 0
-          opacity: fade7.v * root.recFade
-          width: size
-          height: size
-          radius: size / 2
-          color: Theme.rec
-          x: (recRow.x + recDot.x + 4 - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.recX) * t - size / 2
-          y: (recRow.y + recDot.y + recDot.height / 2 - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.recY) * t - size / 2
-        }
+          // am/pm: pill -> above the hub's date, turning accent
+          Text {
+            readonly property real t: bigClock.t
+            visible: t > 0 && opacity > 0
+            opacity: fade7.v * root.merOn * (1 - root.recFade)
+            x: (pillMer.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.merX) * t
+            y: (pillMer.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.merY) * t
+            text: pillMer.text
+            color: Qt.rgba(Theme.fg.r + (Theme.accent.r - Theme.fg.r) * t, Theme.fg.g + (Theme.accent.g - Theme.fg.g) * t, Theme.fg.b + (Theme.accent.b - Theme.fg.b) * t, 1)
+            font: pillMer.font
+          }
 
-        // flying countdown: left pill <-> hub
-        Text {
-          id: bigTimer
-          readonly property real t: (root.content === "hub" || fade7.v > 0) && Countdown.active ? root.split : 0
-          visible: t > 0 && opacity > 0
-          opacity: fade7.v
-          x: (leftCircle.x + leftArea.x + pillTimer.x + pillTimer.inset + pillCount.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.timerX) * t
-          y: (leftCircle.y + leftArea.y + pillTimer.y + pillCount.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.timerY) * t
-          text: Countdown.text
-          color: Countdown.paused ? Theme.muted : Theme.accent
-          font.family: Theme.font
-          font.features: { "tnum": 1 }
-          font.pixelSize: Theme.fontSize
-          font.weight: Font.DemiBold
-        }
+          // flying rec dot: pill -> hub time
+          Rectangle {
+            id: bigDot
+            readonly property real t: root.recFade > 0 && (root.content === "hub" || fade7.v > 0) ? root.split : 0
+            readonly property real size: 8 + 2 * t
+            visible: t > 0 && opacity > 0
+            opacity: fade7.v * root.recFade
+            width: size
+            height: size
+            radius: size / 2
+            color: Theme.rec
+            x: (recRow.x + recDot.x + 4 - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.recX) * t - size / 2
+            y: (recRow.y + recDot.y + recDot.height / 2 - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.recY) * t - size / 2
+          }
 
-        // flying battery
-        BatteryIcon {
-          id: bigBat
-          readonly property real t: root.content === "control" || fade4.v > 0 ? root.split : 0
-          visible: Osd.hasBattery && t > 0 && opacity > 0
-          opacity: fade4.v
-          level: Osd.batLevel
-          charging: Osd.plugged
-          x: (rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (control.x + control.batX) * t
-          y: (rightCircle.y + statusArea.y + statusArea.battery.y - mid.y - stage.y) * (1 - t) + (control.y + control.batY) * t
-        }
+          // flying countdown: left pill <-> hub
+          Text {
+            id: bigTimer
+            readonly property real t: (root.content === "hub" || fade7.v > 0) && Countdown.active ? root.split : 0
+            visible: t > 0 && opacity > 0
+            opacity: fade7.v
+            x: (leftCircle.x + leftArea.x + pillTimer.x + pillTimer.inset + pillCount.x - mid.x - stage.x) * (1 - t) + (hub.x + hub.timerX) * t
+            y: (leftCircle.y + leftArea.y + pillTimer.y + pillCount.y - mid.y - stage.y) * (1 - t) + (hub.y + hub.timerY) * t
+            text: Countdown.text
+            color: Countdown.paused ? Theme.muted : Theme.accent
+            font.family: Theme.font
+            font.features: { "tnum": 1 }
+            font.pixelSize: Theme.fontSize
+            font.weight: Font.DemiBold
+          }
 
-        NotifContent {
-          id: notif
-          anchors.horizontalCenter: parent.horizontalCenter
-          width: implicitWidth
-          height: implicitHeight
-          Fader { id: fade6; on: root.content === "app" }
-          opacity: fade6.v * root.contentIn
-          visible: opacity > 0
+          // flying battery
+          BatteryIcon {
+            id: bigBat
+            readonly property real t: root.content === "control" || fade4.v > 0 ? root.split : 0
+            visible: Osd.hasBattery && t > 0 && opacity > 0
+            opacity: fade4.v
+            level: Osd.batLevel
+            charging: Osd.plugged
+            x: (rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (control.x + control.batX) * t
+            y: (rightCircle.y + statusArea.y + statusArea.battery.y - mid.y - stage.y) * (1 - t) + (control.y + control.batY) * t
+          }
+
+          NotifContent {
+            id: notif
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: implicitWidth
+            height: implicitHeight
+            Fader { id: fade6; on: root.content === "app" }
+            opacity: fade6.v * root.contentIn
+            visible: opacity > 0
+          }
         }
       }
 

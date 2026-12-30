@@ -42,7 +42,7 @@ Item {
   onNChanged: take()
   function take() {
     if (n)
-      d = { summary: n.summary, body: n.body, app: n.appName, icon: Notifs.iconFor(n), critical: Notifs.isCritical(n) };
+      d = { summary: n.summary, body: n.body, app: n.appName || n.desktopEntry || n.summary || "?", icon: Notifs.iconFor(n), critical: Notifs.isCritical(n) };
   }
   Connections {
     target: root.n

@@ -85,7 +85,8 @@ Item {
     Text {
       visible: root.iconSource === ""
       anchors.centerIn: parent
-      text: (root.shown?.appName || "").charAt(0).toUpperCase()
+      // no app name: the entry, the title, or ?
+      text: (root.shown?.appName || root.shown?.desktopEntry || root.shown?.summary || "?").charAt(0).toUpperCase()
       color: root.critical ? Theme.danger : Theme.occupied
       font.family: Theme.font
       font.pixelSize: Theme.fontLarge
@@ -136,7 +137,8 @@ Item {
       id: lines
       x: tile.x + tile.width + 12
       y: 8 + Math.max(0, (tile.height - height) / 2)
-      width: root.width - x - 52
+      // room for the time, 12 h too
+      width: root.width - x - Math.max(52, time.implicitWidth + 24)
       spacing: 2
 
       Text {

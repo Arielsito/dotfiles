@@ -46,7 +46,9 @@ Row {
 
     // waves
     Shape {
-      visible: Osd.kind === "volume" && !root.silent
+      visible: Osd.kind === "volume" && opacity > 0
+      opacity: root.silent ? 0 : 1
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
 
@@ -59,6 +61,7 @@ Row {
       }
       ShapePath {
         strokeColor: root.value > 0.5 ? Theme.fg : Theme.dim
+        Behavior on strokeColor { ColorAnimation { duration: Theme.fast } }
         strokeWidth: 1.8
         fillColor: "transparent"
         capStyle: ShapePath.RoundCap
@@ -68,7 +71,9 @@ Row {
 
     // mute
     Shape {
-      visible: Osd.kind === "volume" && root.silent
+      visible: Osd.kind === "volume" && opacity > 0
+      opacity: root.silent ? 1 : 0
+      Behavior on opacity { NumberAnimation { duration: Theme.fast } }
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
 
@@ -119,7 +124,7 @@ Row {
     anchors.verticalCenter: parent.verticalCenter
     width: 150
     value: root.value
-    muted: Osd.muted
+    muted: Osd.kind === "volume" && Osd.muted
     onMoved: v => Osd.set(v)
   }
 

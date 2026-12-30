@@ -235,6 +235,12 @@ Item {
         NumberAnimation { target: row; property: "out"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
       }
       NumberAnimation { id: backAnim; target: row; property: "out"; to: 0; duration: Theme.base; easing.type: Easing.OutCubic }
+      // the group's ×: slides out like clear all, then goes
+      SequentialAnimation {
+        id: groupOut
+        NumberAnimation { target: row; property: "out"; to: 1; duration: Theme.base; easing.type: Easing.InCubic }
+        ScriptAction { script: { for (const n of row.items.slice()) n.dismiss(); } }
+      }
 
       Column {
         id: col
@@ -255,6 +261,9 @@ Item {
 
           Text {
             x: 14
+            // stops before "Show less"
+            width: parent.width - x - lessText.implicitWidth - 18 - 6 - 22 - 12 - 8
+            elide: Text.ElideRight
             anchors.verticalCenter: parent.verticalCenter
             text: row.items[0]?.appName ?? ""
             color: Theme.muted
@@ -309,10 +318,8 @@ Item {
               id: groupX
               anchors.fill: parent
               hoverEnabled: true
-              onClicked: {
-                for (const n of row.items.slice())
-                  n.dismiss();
-              }
+              enabled: !groupOut.running
+              onClicked: groupOut.start()
             }
           }
         }

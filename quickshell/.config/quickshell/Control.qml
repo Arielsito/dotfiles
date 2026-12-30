@@ -96,11 +96,19 @@ Singleton {
     command: ["rfkill", "unblock", "bluetooth"]
     onExited: btPower.restart()
   }
-  // the adapter needs a moment after unblocking
+  // the adapter needs a moment after unblocking, and bluez may power it on by itself: only when it sits off
   Timer {
     id: btPower
     interval: 400
-    onTriggered: if (root.adapter) root.adapter.enabled = true
+    repeat: true
+    property int tries: 0
+    onRunningChanged: if (running) tries = 0
+    onTriggered: {
+      if (!root.adapter || root.btOn || ++tries > 5)
+        stop();
+      else if (root.adapter.state === BluetoothAdapterState.Disabled)
+        root.adapter.enabled = true;
+    }
   }
 
   // power profile
@@ -266,10 +274,14 @@ Singleton {
     function toggle(): void { root.toggle(); }
     function open(): void { if (!root.open) root.toggle(); }
     function panel(p: string): void {
+      if (!["wifi", "bluetooth", "output", "input", "power", "focus", "awake", "night"].includes(p))
+        return;
       if (root.open)
         return root.openPanel(p);
       root.toggle();
-      root.panel = p;
+      // refused while auth is up
+      if (root.open)
+        root.panel = p;
     }
   }
   IpcHandler {

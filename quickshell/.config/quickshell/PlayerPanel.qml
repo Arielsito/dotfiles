@@ -41,6 +41,15 @@ Item {
   Keys.onSpacePressed: player?.togglePlaying()
   Keys.onLeftPressed: prev()
   Keys.onRightPressed: player?.next()
+  Keys.onPressed: e => {
+    if (e.key === Qt.Key_N) {
+      player?.next();
+      e.accepted = true;
+    } else if (e.key === Qt.Key_P) {
+      prev();
+      e.accepted = true;
+    }
+  }
 
   // the quantizer reads local files only: remote art is fetched first
   readonly property string artUrl: player?.trackArtUrl ?? ""
