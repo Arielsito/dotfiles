@@ -8,7 +8,6 @@
 @keyframes hold-field {
   from, to {
     background-color: {{colors.surface_container_high.default.hex}};
-    outline-color: {{colors.primary.default.hex}};
   }
 }
 
@@ -32,4 +31,41 @@
 #browser,
 #sidebar-main {
   transition: none !important;
+}
+
+/* pywalfox: one source per color, the same before and after it loads */
+:root {
+  --focus-outline-color: {{colors.primary.default.hex}} !important;
+  --toolbar-field-border-color-focus: {{colors.primary.default.hex}} !important;
+  --chrome-content-separator-color: {{colors.surface_container_high.default.hex}} !important;
+}
+:root[lwtheme] {
+  --toolbarbutton-icon-fill: var(--toolbar-text-color, {{colors.on_surface.default.hex}}) !important;
+  --focus-outline-color: var(--lwt-toolbar-field-highlight, {{colors.primary.default.hex}}) !important;
+  --toolbar-field-border-color-focus: var(--lwt-toolbar-field-highlight, {{colors.primary.default.hex}}) !important;
+  --chrome-content-separator-color: var(--toolbar-field-background-color, {{colors.surface_container_high.default.hex}}) !important;
+}
+
+/* url bar text: the theme's own while it loads; placeholder, icons and the engine pill follow it */
+:root:not([lwtheme]) {
+  --toolbar-field-text-color: {{colors.on_surface.default.hex}} !important;
+  --toolbar-field-text-color-focus: {{colors.on_surface.default.hex}} !important;
+}
+:root {
+  --urlbar-box-background-color: color-mix(in srgb, currentColor 16%, transparent) !important;
+  --urlbar-box-background-color-focus: color-mix(in srgb, currentColor 16%, transparent) !important;
+  --urlbar-box-background-color-hover: color-mix(in srgb, currentColor 22%, transparent) !important;
+  --urlbar-box-background-color-active: color-mix(in srgb, currentColor 30%, transparent) !important;
+}
+
+/* selected tab: a faint ring, no fill or shadow */
+:root:not([lwtheme]) .tabbrowser-tab {
+  --tab-background-color-selected: {{colors.surface.default.hex}} !important;
+}
+.tabbrowser-tab {
+  --tab-box-shadow-selected: none !important;
+  --tab-border-color-selected: color-mix(in srgb, {{colors.on_surface.default.hex}} 18%, transparent) !important;
+}
+:root[lwtheme] .tabbrowser-tab {
+  --tab-border-color-selected: color-mix(in srgb, var(--toolbar-text-color, {{colors.on_surface.default.hex}}) 18%, transparent) !important;
 }
