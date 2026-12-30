@@ -71,6 +71,10 @@ matugen -c "$conf" image "$src" -m "$mode" -t "$scheme" --source-color-index 0 -
 # btop, cava, zathura; mpv reloads itself (scripts/matugen.lua)
 pkill -USR2 -x btop
 pkill -USR2 -x cava
+# open nvims reload neopywal
+for s in "${XDG_RUNTIME_DIR:-/tmp}"/nvim.*; do
+  [ -S "$s" ] && timeout 2 nvim --server "$s" --remote-expr 'execute("if get(g:, \"colors_name\", \"\") =~# \"^neopywal\" | exe \"colorscheme \" . g:colors_name | endif")' >/dev/null 2>&1
+done
 for s in $(busctl --user list 2>/dev/null | grep -o "org.pwmt.zathura.PID-[0-9]*" | sort -u); do
   busctl --user call "$s" /org/pwmt/zathura org.pwmt.zathura ExecuteCommand s source >/dev/null
 done
