@@ -232,6 +232,7 @@ FloatingWindow {
         width: side.width
         placeholder: "Search"
         height: 36
+        tabStop: false
         saveOnBlur: false
         arrows: win.hits.length > 0
         onEditedChanged: win.query = edited
@@ -520,11 +521,31 @@ FloatingWindow {
         }
       }
 
+      // reset's place; it comes last in the Tab order
+      Item {
+        id: resetSlot
+        visible: reset.visible
+        width: parent.width
+        height: reset.height
+      }
+      // the section's rows
+      Loader {
+        id: rows
+        width: parent.width
+        source: pageArea.s.file
+        // pages start fresh on each open: no half-typed password or search left running
+        active: win.visible
+        onLoaded: { win.takeCity(); win.findTarget(); }
+      }
+      Item { width: 1; height: 2 }
+      }
+
       // reset: hold to confirm
       Item {
         id: reset
         visible: pageArea.s.keys.length > 0
-        anchors.right: parent.right
+        x: content.width - width
+        y: resetSlot.y
         width: resetText.implicitWidth + 32
         height: 34
         activeFocusOnTab: visible
@@ -599,17 +620,6 @@ FloatingWindow {
           // dragged off: no reset
           onContainsMouseChanged: if (!containsMouse && pressed) reset.held = false
         }
-      }
-      // the section's rows
-      Loader {
-        id: rows
-        width: parent.width
-        source: pageArea.s.file
-        // pages start fresh on each open: no half-typed password or search left running
-        active: win.visible
-        onLoaded: { win.takeCity(); win.findTarget(); }
-      }
-      Item { width: 1; height: 2 }
       }
       }
 

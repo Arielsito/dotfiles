@@ -15,6 +15,8 @@ Item {
   property bool saveOnBlur: true
   // passwords: dots, nothing kept
   property bool secret: false
+  // search: reached with "/", not Tab
+  property bool tabStop: true
   readonly property bool typing: input.activeFocus || !!input.text
   function clear() { input.text = ""; }
   signal up()
@@ -30,7 +32,9 @@ Item {
   Rectangle {
     anchors.fill: parent
     radius: 10
-    color: Theme.ui.field
+    // focus: a shade lighter, no outline or accent
+    color: input.activeFocus ? Qt.tint(Theme.ui.field, Qt.alpha(Theme.ui.fg, 0.07)) : Theme.ui.field
+    Behavior on color { ColorAnimation { duration: Theme.fast } }
   }
   MouseArea {
     id: area
@@ -57,7 +61,7 @@ Item {
     clip: true
     maximumLength: root.maxLength
     echoMode: root.secret ? TextInput.Password : TextInput.Normal
-    activeFocusOnTab: true
+    activeFocusOnTab: root.tabStop
     selectByMouse: true
     color: Theme.ui.fg
     selectionColor: Qt.alpha(Theme.ui.accent, 0.35)
