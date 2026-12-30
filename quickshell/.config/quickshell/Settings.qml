@@ -14,7 +14,9 @@ Singleton {
     motion: { speed: "normal", reduced: false },
     notifications: { duration: 4, group: 60, apps: {} },
     idle: { dim: 8, lock: 10, off: 12, suspend: 30 },
-    lock: { message: "" }
+    lock: { message: "" },
+    // ids of .desktop files left out of All apps
+    launcher: { hidden: [] }
   })
   // the file as read, last good one
   property var raw: ({})
@@ -22,6 +24,7 @@ Singleton {
   readonly property var v: check(raw)
 
   readonly property string mode: v.appearance.mode
+  readonly property var hiddenApps: v.launcher.hidden
   readonly property real terminalOpacity: v.appearance.terminalOpacity
   readonly property string wallpapers: v.appearance.wallpapers.replace(/^~(?=\/|$)/, Quickshell.env("HOME"))
   readonly property bool ampm: v.clock.format === "12h"
@@ -71,7 +74,8 @@ Singleton {
     },
     // the sliders' ranges
     idle: { dim: x => isInt(x, 1, 58), lock: x => isInt(x, 2, 59), off: x => isInt(x, 3, 60), suspend: x => isInt(x, 5, 120) },
-    lock: { message: x => typeof x === "string" && x.length <= 80 }
+    lock: { message: x => typeof x === "string" && x.length <= 80 },
+    launcher: { hidden: x => Array.isArray(x) && x.length <= 500 && x.every(i => typeof i === "string" && i.length > 0 && i.length <= 200) }
   })
 
   function goodApps(x) {
