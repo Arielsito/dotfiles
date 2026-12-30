@@ -76,8 +76,8 @@ Item {
   Rectangle {
     id: radio
     readonly property bool shown: root.kind === "wifi" || root.kind === "bluetooth"
-    readonly property bool on: root.kind === "wifi" ? Control.wifiOn : Control.btOn
     readonly property bool available: root.kind === "wifi" ? Control.hasWifi : root.kind === "bluetooth" ? Control.hasBt : true
+    readonly property bool on: available && (root.kind === "wifi" ? Control.wifiOn : Control.btOn)
     visible: shown
     opacity: available ? 1 : 0.4
     Behavior on opacity { NumberAnimation { duration: Theme.fast } }
