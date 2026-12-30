@@ -11,6 +11,8 @@ Item {
   implicitHeight: 226
 
   readonly property string name: (Themes.images[Themes.selected] ?? "").split("/").pop()
+  // text in only once the island is about this wide: no words cut mid-morph
+  property real textIn: 1
 
   focus: true
   Keys.onPressed: e => {
@@ -33,6 +35,7 @@ Item {
     x: 22
     y: 18
     text: "Wallpaper"
+    opacity: root.textIn
     color: Theme.fg
     font.family: Theme.font
     font.pixelSize: Theme.fontLarge
@@ -80,7 +83,7 @@ Item {
 
         Image {
           anchors.fill: parent
-          source: "file://" + card.modelData
+          source: Themes.url(card.modelData)
           sourceSize.width: 480
           fillMode: Image.PreserveAspectCrop
           asynchronous: true
@@ -125,6 +128,9 @@ Item {
     x: 22
     anchors.bottom: parent.bottom
     anchors.bottomMargin: 14
+    width: count.x - x - 16
+    elide: Text.ElideMiddle
+    opacity: root.textIn
     text: root.name
     color: Theme.occupied
     font.family: Theme.font
@@ -132,11 +138,13 @@ Item {
   }
 
   Text {
+    id: count
     anchors.right: parent.right
     anchors.rightMargin: 22
     anchors.bottom: parent.bottom
     anchors.bottomMargin: 14
-    text: (Themes.selected + 1) + "/" + Themes.images.length + "  ·  Enter to apply"
+    opacity: root.textIn
+    text: Themes.images.length ? (Themes.selected + 1) + "/" + Themes.images.length + "  ·  Enter to apply" : "No images in the wallpaper folder"
     color: Theme.occupied
     font.family: Theme.font
     font.features: { "tnum": 1 }

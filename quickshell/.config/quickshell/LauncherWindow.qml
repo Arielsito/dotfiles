@@ -241,7 +241,7 @@ PanelWindow {
           text: Launcher.runResult?.text ?? ""
           color: Launcher.runResult?.code ? Theme.ui.danger : Theme.ui.fg
           wrapMode: Text.WrapAnywhere
-          font.family: "monospace"
+          font.family: Theme.mono
           font.pixelSize: Theme.fontSize
         }
       }

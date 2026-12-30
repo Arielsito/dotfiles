@@ -25,7 +25,7 @@ Item {
   Image {
     id: wall
     anchors.fill: parent
-    source: Themes.current ? "file://" + Themes.current : ""
+    source: Themes.url(Themes.current)
     // blurred anyway
     sourceSize.width: 480
     fillMode: Image.PreserveAspectCrop
@@ -114,7 +114,7 @@ Item {
         id: big
         anchors.centerIn: parent
         opacity: Math.min(1, root.ft * 1.6)
-        text: Qt.formatDateTime(clock.date, Settings.timeFormat)
+        text: Settings.clock(clock.date)
         color: Qt.alpha(Theme.fg, 0.94)
         font.family: Theme.lockFont
         font.pixelSize: Math.round(root.height * 0.3)
@@ -317,7 +317,8 @@ Item {
       Lock.buffer = "";
     else if (e.key === Qt.Key_Backspace)
       Lock.buffer = Lock.buffer.slice(0, -1);
-    else if (e.text.length === 1 && e.text >= " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier)) && Lock.buffer.length < 128)
+    // printable text; AltGr may come as Ctrl+Alt, a lone Ctrl or Alt is a shortcut
+    else if (e.text && !/[\x00-\x1f\x7f]/.test(e.text) && [0, Qt.ControlModifier | Qt.AltModifier].includes(e.modifiers & (Qt.ControlModifier | Qt.AltModifier)) && Lock.buffer.length < 128)
       Lock.buffer += e.text;
   }
 }

@@ -215,29 +215,69 @@ Singleton {
   }
 
   // record
-  readonly property bool recording: rec.running
+  // stopped from the moment it's asked: wf-recorder only ends on its next frame
+  readonly property bool recording: rec.running && !recStopping
+  property bool recStopping: false
+  property string recName: ""
+  // asked while the last one still closes: starts after it
+  property var recNext: null
   property int recSeconds: 0
   readonly property string recTime: Math.floor(recSeconds / 60) + ":" + String(recSeconds % 60).padStart(2, "0")
   // the voice being recorded
   property string recAudio: "none"
   // geometry: "x,y wxh" in the layout, or the whole output; audio: none | system | mic
   function toggleRecord(output, geometry, audio) {
+    // a bare call only stops
+    if (rec.running && recStopping) {
+      if (output !== undefined)
+        recNext = [output, geometry, audio];
+      return;
+    }
     if (rec.running) {
+      recStopping = true;
       rec.signal(2);
+      recForce.restart();
       return;
     }
     recSeconds = 0;
     recAudio = audio ?? "none";
     const out = geometry ? "" : output || Shell.output || Niri.focusedOutput;
     const name = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss") + ".mp4";
-    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; v=; [ -e /dev/dri/renderD128 ] && v="-c h264_vaapi -d /dev/dri/renderD128"; a=; case "$4" in system) s=$(pactl get-default-sink) && [ -n "$s" ] && a="--audio=$s.monitor" ;; mic) s=$(pactl get-default-source) && [ -n "$s" ] && a="--audio=$s" ;; esac; exec wf-recorder $v ${1:+-o "$1"} ${3:+-g "$3"} ${a:+"$a"} -f "$d/$2"', "rec", out, name, geometry ?? "", recAudio];
+    recName = name;
+    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; v=; g=${3##* }; [ -z "$3" ] || [ "${g%x*}" -ge 128 -a "${g#*x}" -ge 128 ] && [ -e /dev/dri/renderD128 ] && ffmpeg -hide_banner -loglevel error -vaapi_device /dev/dri/renderD128 -f lavfi -i nullsrc=s=256x256 -frames:v 1 -vf format=nv12,hwupload -c:v h264_vaapi -f null - >/dev/null 2>&1 && v="-c h264_vaapi -d /dev/dri/renderD128"; a=; case "$4" in system) s=$(pactl get-default-sink) && [ -n "$s" ] && a="--audio=$s.monitor" ;; mic) s=$(pactl get-default-source) && [ -n "$s" ] && a="--audio=$s" ;; esac; exec wf-recorder $v ${1:+-o "$1"} ${3:+-g "$3"} ${a:+"$a"} -f "$d/$2"', "rec", out, name, geometry ?? "", recAudio];
     rec.running = true;
   }
-  Process { id: rec }
+  // no vaapi h264: software; failed at once: say so
+  Process {
+    id: rec
+    onExited: code => {
+      const asked = root.recStopping;
+      root.recStopping = false;
+      recForce.stop();
+      if (code === 0)
+        Osd.notify("rec", "Recording saved", root.recName, false, 4000);
+      // stopped before wf-recorder started: nothing to save
+      else if (asked)
+        Osd.notify("rec", "Recording cancelled", "", false, 3000);
+      else
+        Osd.notify("", "Recording failed", "wf-recorder exited " + code, true, 4000);
+      if (root.recNext) {
+        const n = root.recNext;
+        root.recNext = null;
+        root.toggleRecord(n[0], n[1], n[2]);
+      }
+    }
+  }
+  // a still screen sends no frame: a second signal ends it
+  Timer {
+    id: recForce
+    interval: 2000
+    onTriggered: if (rec.running) rec.signal(2)
+  }
   Timer {
     interval: 1000
     repeat: true
-    running: rec.running
+    running: root.recording
     onTriggered: root.recSeconds++
   }
 

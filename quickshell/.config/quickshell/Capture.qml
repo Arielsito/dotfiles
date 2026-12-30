@@ -22,7 +22,7 @@ Singleton {
   property int stamp: 0
   // photo px per logical px
   property real scale: 1
-  readonly property string tmp: Quickshell.env("XDG_RUNTIME_DIR") + "/qs-cap-"
+  readonly property string tmp: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/qs-cap-"
 
   function toggle() {
     // a pending open from the control center is dropped
@@ -157,13 +157,22 @@ Singleton {
     edit = !!withEdit;
     busy = true;
     if (kind === "shot") {
-      store(option === "area" ? Qt.rect(Math.round(area.x * scale), Math.round(area.y * scale), Math.round(area.width * scale), Math.round(area.height * scale)) : null);
+      store(option === "area" ? cut() : null);
     } else {
       Shell.close("capture", true);
       thaw();
       later.restart();
     }
   }
+  // the area in photo pixels, never past its edges
+  function cut() {
+    const w = photoW || Number.MAX_VALUE, h = photoH || Number.MAX_VALUE;
+    const x = Math.max(0, Math.min(w - 2, Math.round(area.x * scale)));
+    const y = Math.max(0, Math.min(h - 2, Math.round(area.y * scale)));
+    return Qt.rect(x, y, Math.max(2, Math.min(w - x, Math.round(area.width * scale))), Math.max(2, Math.min(h - y, Math.round(area.height * scale))));
+  }
+  property int photoW: 0
+  property int photoH: 0
   Timer {
     id: later
     interval: Theme.morph + 100
@@ -173,6 +182,11 @@ Singleton {
   function record() {
     busy = false;
     const s = Quickshell.screens.find(q => q.name === output);
+    // the screen went away: an area can't be placed
+    if (option === "area" && !s) {
+      Osd.notify("", "Recording failed", "the screen is gone", true, 3000);
+      return;
+    }
     // h264: even sizes
     const g = option === "area" && s ? Math.round(s.x + area.x) + "," + Math.round(s.y + area.y) + " " + Math.max(2, Math.round(area.width) & ~1) + "x" + Math.max(2, Math.round(area.height) & ~1) : "";
     Control.toggleRecord(output, g, audio);
@@ -190,18 +204,19 @@ Singleton {
     thaw(true);
     last = target();
     const vf = cut ? "crop=" + cut.width + ":" + cut.height + ":" + cut.x + ":" + cut.y : "null";
-    saver.command = ["sh", "-c", 'mkdir -p "$(dirname "$2")" && ffmpeg -loglevel error -y -i "$1" -vf "$3" "$2"; c=$?; rm -f "$1"; [ $c = 0 ] && wl-copy --type image/png < "$2"', "_", src, last, vf];
+    saver.command = ["sh", "-c", 'mkdir -p "$(dirname "$2")" && ffmpeg -loglevel error -y -i "$1" -vf "$3" "$2"; c=$?; rm -f "$1"; [ $c = 0 ] || exit 1; wl-copy --type image/png < "$2" || exit 2', "_", src, last, vf];
     saver.running = true;
   }
   Process {
     id: saver
-    onExited: code => root.saved(code === 0)
+    // 2: saved, not copied
+    onExited: code => root.saved(code === 0 || code === 2, code === 2)
   }
   // satty
   function editor(path) {
     Quickshell.execDetached(["satty", "--filename", path]);
   }
-  function saved(ok) {
+  function saved(ok, uncopied) {
     busy = false;
     if (open)
       Shell.close("capture", true);
@@ -211,7 +226,7 @@ Singleton {
     else if (edit)
       editor(last);
     else
-      Osd.notify("shot", "Screenshot", "saved and copied", false, 4000, last);
+      Osd.notify("shot", "Screenshot", uncopied ? "saved, not copied" : "saved and copied", false, 4000, last);
   }
 
   IpcHandler {

@@ -7,6 +7,9 @@ mode="${mode:-dark}"
 [ -f "$img" ] || { echo "usage: apply.sh <image> [dark|light]" >&2; exit 1; }
 
 mkdir -p "${state%/*}"
+# one run at a time: a quick second pick waits, then wins
+exec 9>"${state%/*}/apply.lock"
+flock 9
 printf '%s\n%s\n' "$img" "$mode" > "$state"
 
 # reduced motion (quickshell settings): no transition
@@ -21,7 +24,7 @@ thumbs="${state%/*}/thumbs"
 src="$thumbs/$(printf '%s' "$img" | md5sum | cut -c1-16).png"
 if [ ! "$src" -nt "$img" ]; then
   mkdir -p "$thumbs"
-  ffmpeg -v error -y -i "$img" -vf scale=256:-1 -frames:v 1 "$src"
+  ffmpeg -v error -y -i "$img" -vf scale=256:-1 -frames:v 1 "$src" || { echo "apply.sh: can't read $img" >&2; exit 1; }
 fi
 
 # dominant colors of the image, cached too
@@ -51,9 +54,10 @@ PY
 fi
 
 conf="${state%/*}/config.toml"
-awk -v dom="$dom" '{ print } /^\[config.custom_colors\]/ { print dom }' ~/.config/matugen/config.toml > "$conf"
+awk -v dom="$dom" '{ print } /^\[config.custom_colors\]/ { print dom }' ~/.config/matugen/config.toml > "$conf.tmp"
 # pywalfox: always the dark palette (pywalfox-host.sh reads it)
-printf '\n[templates.pywalfox]\ninput_path = "~/.config/matugen/templates/pywalfox.json"\noutput_path = "~/.cache/matugen/pywalfox/wal/colors.json"\n' >> "$conf"
+printf '\n[templates.pywalfox]\ninput_path = "~/.config/matugen/templates/pywalfox.json"\noutput_path = "~/.cache/matugen/pywalfox/wal/colors.json"\n' >> "$conf.tmp"
+mv -f "$conf.tmp" "$conf"
 matugen -c "$conf" image "$src" -m "$mode" --source-color-index 0 -q
 
 # open foot terminals

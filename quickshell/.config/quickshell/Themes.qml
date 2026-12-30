@@ -34,6 +34,10 @@ Singleton {
   // thumbnails ready before the first open
   Component.onCompleted: list.running = true
 
+  // a path as a file url: #, ? and % stay in the name
+  function url(p) {
+    return p ? "file://" + p.split("/").map(encodeURIComponent).join("/") : "";
+  }
   function move(step) {
     if (images.length)
       selected = Math.max(0, Math.min(images.length - 1, selected + step));
@@ -63,7 +67,7 @@ Singleton {
   // wallpapers
   Process {
     id: list
-    command: ["sh", "-c", "find \"$1\" -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) | sort -V", "_", root.dir]
+    command: ["sh", "-c", "find -H \"$1\" -maxdepth 1 -type f \\( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' \\) | sort -V", "_", root.dir]
     stdout: StdioCollector {
       onStreamFinished: {
         const imgs = text.split("\n").filter(l => l);
@@ -107,7 +111,7 @@ Singleton {
       if (root.alphaOff)
         steps.push('"$0" "$1"');
       if (root.modeOff)
-        steps.push('"$2" "$3" "$4"', 'gsettings set org.gnome.desktop.interface color-scheme "$5"');
+        steps.push('"$2" "$3" "$4"', '{ ! command -v gsettings >/dev/null || gsettings set org.gnome.desktop.interface color-scheme "$5"; }');
       if (!steps.length)
         return;
       applying.command = ["sh", "-c", steps.join(" && "), dir + "foot.sh", String(Settings.terminalOpacity), dir + "apply.sh", root.current, Settings.mode, Settings.mode === "light" ? "default" : "prefer-dark"];

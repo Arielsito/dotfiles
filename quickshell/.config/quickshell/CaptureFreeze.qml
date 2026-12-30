@@ -37,6 +37,8 @@ PanelWindow {
       if (status !== Image.Ready || !win.mine)
         return;
       Capture.scale = sourceSize.width / win.width;
+      Capture.photoW = sourceSize.width;
+      Capture.photoH = sourceSize.height;
       if (!Capture.open)
         Capture.covered();
     }

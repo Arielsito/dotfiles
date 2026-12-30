@@ -44,7 +44,8 @@ Item {
       Polkit.submit();
     else if (e.key === Qt.Key_Backspace)
       Polkit.buffer = Polkit.buffer.slice(0, -1);
-    else if (e.text.length === 1 && e.text >= " " && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier)) && Polkit.buffer.length < 128)
+    // printable text; AltGr may come as Ctrl+Alt, a lone Ctrl or Alt is a shortcut
+    else if (e.text && !/[\x00-\x1f\x7f]/.test(e.text) && [0, Qt.ControlModifier | Qt.AltModifier].includes(e.modifiers & (Qt.ControlModifier | Qt.AltModifier)) && Polkit.buffer.length < 128)
       Polkit.buffer += e.text;
   }
 
@@ -130,7 +131,8 @@ Item {
     Text {
       x: 18
       anchors.verticalCenter: parent.verticalCenter
-      text: "Password"
+      // pam's own prompt when it asks for something else
+      text: (Polkit.flow?.inputPrompt ?? "").replace(/:\s*$/, "") || "Password"
       color: Theme.muted
       opacity: field.count ? 0 : 1
       Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }
@@ -145,22 +147,38 @@ Item {
       clip: true
       opacity: Polkit.checking ? 0.45 : 1
       Behavior on opacity { NumberAnimation { duration: Theme.fast } }
-      Repeater {
-        model: 128
-        Rectangle {
-          required property int index
-          readonly property bool on: index < field.count
-          x: index * 14
-          anchors.verticalCenter: parent.verticalCenter
-          width: 8
-          height: 8
-          radius: 4
-          color: Theme.fg
-          scale: on ? 1 : 0
-          opacity: on ? 1 : 0
-          visible: opacity > 0
-          Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
-          Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      // a visible answer (a code, not a password) shows as text
+      Text {
+        anchors.verticalCenter: parent.verticalCenter
+        visible: Polkit.flow?.responseVisible ?? false
+        text: Polkit.buffer
+        color: Theme.fg
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSize
+      }
+      // past the width the dots slide left, the newest stays in view
+      Item {
+        visible: !(Polkit.flow?.responseVisible ?? false)
+        height: parent.height
+        x: Math.min(0, parent.width - (field.count * 14 - 6))
+        Behavior on x { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+        Repeater {
+          model: 128
+          Rectangle {
+            required property int index
+            readonly property bool on: index < field.count
+            x: index * 14
+            anchors.verticalCenter: parent.verticalCenter
+            width: 8
+            height: 8
+            radius: 4
+            color: Theme.fg
+            scale: on ? 1 : 0
+            opacity: on ? 1 : 0
+            visible: opacity > 0
+            Behavior on scale { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+            Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+          }
         }
       }
     }
@@ -196,9 +214,14 @@ Item {
     id: wrong
     anchors.horizontalCenter: parent.horizontalCenter
     y: field.y + field.height + 10
-    text: "Wrong password, try again"
-    color: Theme.danger
-    opacity: Polkit.wrong && root.visible ? 1 : 0
+    // pam's message (locked out, a hint) over the plain one
+    readonly property string extra: Polkit.flow?.supplementaryMessage ?? ""
+    width: Math.min(implicitWidth, root.width - 2 * root.pad)
+    horizontalAlignment: Text.AlignHCenter
+    wrapMode: Text.Wrap
+    text: extra || "Wrong password, try again"
+    color: !extra || (Polkit.flow?.supplementaryIsError ?? true) ? Theme.danger : Theme.muted
+    opacity: (Polkit.wrong || !!extra) && root.visible ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
     font.family: Theme.font
     font.pixelSize: Theme.fontLabel

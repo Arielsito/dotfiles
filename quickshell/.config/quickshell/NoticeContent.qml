@@ -17,7 +17,7 @@ Row {
     Image {
       id: thumb
       anchors.fill: parent
-      source: visible && Osd.noticeImage ? "file://" + Osd.noticeImage : ""
+      source: visible ? Themes.url(Osd.noticeImage) : ""
       sourceSize.height: 56
       fillMode: Image.PreserveAspectCrop
       asynchronous: true
@@ -41,6 +41,15 @@ Row {
       anchors.centerIn: parent
       mode: "run"
       color: Osd.noticeUrgent ? Theme.danger : Theme.fg
+    }
+    // rec
+    Rectangle {
+      visible: Osd.noticeIcon === "rec"
+      anchors.centerIn: parent
+      width: 8
+      height: 8
+      radius: 4
+      color: Theme.rec
     }
     WifiIcon {
       visible: Osd.noticeIcon === "wifi"

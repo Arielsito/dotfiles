@@ -7,6 +7,8 @@ Singleton {
   id: root
 
   readonly property bool open: Shell.mode === "launcher"
+  // each open: a command from an earlier one can't close or fill this one
+  property int session: 0
   property string mode: "apps"
   property string output: ""
   property string query: ""
@@ -52,6 +54,7 @@ Singleton {
   onOpenChanged: {
     if (!open)
       return;
+    session++;
     output = Shell.output;
     mode = startMode;
     startMode = "apps";
@@ -207,14 +210,17 @@ Singleton {
   }
 
   // calculator
+  readonly property var fns: ["sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "log2", "log10", "abs", "floor", "ceil", "round", "pow", "min", "max", "exp"]
   function isMath(q) {
-    return /\d/.test(q) && !/^\d+(\.\d+)?$/.test(q) && /^([\d(.\-]|(sqrt|sin|cos|tan|log|ln|abs|pi)\b)/i.test(q);
+    return /\d/.test(q) && !/^\d+(\.\d+)?$/.test(q) && new RegExp("^([\\d(.\\-]|(" + fns.concat(["log", "ln", "pi"]).join("|") + ")\\b)", "i").test(q);
   }
 
   function calc(q) {
-    const fns = ["sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "log2", "log10", "abs", "floor", "ceil", "round", "pow", "min", "max", "exp"];
-    let e = q.replace(/\^/g, "**").replace(/×/g, "*").replace(/,/g, ".");
-    if (!/^[\d\s+\-*/%().a-z]*$/i.test(e))
+    // a comma is a decimal point, unless it splits pow/min/max arguments
+    let e = q.replace(/\^/g, "**").replace(/×/g, "*");
+    if (!/\b(pow|min|max)\s*\(/i.test(e))
+      e = e.replace(/,/g, ".");
+    if (!/^[\d\s+\-*/%().,a-z]*$/i.test(e))
       return null;
     let bad = false;
     e = e.replace(/[a-z]+\d*/gi, w => {
@@ -227,7 +233,7 @@ Singleton {
         return "Math.log";
       if (l === "log")
         return "Math.log10";
-      if (fns.includes(l))
+      if (root.fns.includes(l))
         return "Math." + l;
       bad = true;
       return w;
@@ -243,6 +249,8 @@ Singleton {
   }
 
   onQueryChanged: {
+    delay.stop();
+    wipeArmed = false;
     runResult = null;
     qalcResult = "";
     if (mode === "files" && !query.trim())
@@ -258,10 +266,12 @@ Singleton {
       const q = root.query.trim();
       if (root.mode === "files") {
         fd.running = false;
+        fd.q = q;
         fd.command = ["sh", "-c", 'cd ~ && fd --type f --type d --hidden ' + root.fdNoise.map(d => "--exclude " + d).join(" ") + ' . | fzf --filter "$1" --scheme=path | head -40', "_", q];
         fd.running = true;
       } else if (root.mode === "apps") {
         qalc.running = false;
+        qalc.q = q;
         qalc.command = ["qalc", "-t", "--", q.replace(/ to (?!-)/, " to -")];
         qalc.running = true;
       }
@@ -269,18 +279,23 @@ Singleton {
   }
 
   // files
+  // results for an older query or mode are dropped
   Process {
     id: fd
+    property string q
     stdout: StdioCollector {
-      onStreamFinished: root.files = text.split("\n").filter(l => l).map(l => root.home + "/" + l)
+      onStreamFinished: if (root.mode === "files" && root.query.trim() === fd.q) root.files = text.split("\n").filter(l => l).map(l => root.home + "/" + l)
     }
   }
 
   // qalc
   Process {
     id: qalc
+    property string q
     stdout: StdioCollector {
       onStreamFinished: {
+        if (root.mode !== "apps" || root.query.trim() !== qalc.q)
+          return;
         const v = text.trim().split("\n")[0];
         root.qalcResult = v && !/error|warning|unrecognized/i.test(v) ? v : "";
       }
@@ -289,7 +304,7 @@ Singleton {
 
   // run
   function run(cmd) {
-    const p = runner.createObject(root, { command: ["sh", "-c", cmd] });
+    const p = runner.createObject(root, { command: ["sh", "-c", cmd], session: root.session });
     p.running = true;
   }
 
@@ -298,11 +313,23 @@ Singleton {
     Process {
       id: proc
       property bool slow: false
-      stdout: StdioCollector { id: out }
-      stderr: StdioCollector { id: err }
-      onExited: code => {
+      // the open it was started in
+      property int session: -1
+      // ends once it exited and both outputs are read
+      property int code: -1
+      property int streams: 0
+      stdout: StdioCollector { id: out; onStreamFinished: { proc.streams++; proc.finish(); } }
+      stderr: StdioCollector { id: err; onStreamFinished: { proc.streams++; proc.finish(); } }
+      onExited: c => {
+        code = c;
+        finish();
+      }
+      function finish() {
+        if (code < 0 || streams < 2)
+          return;
         const text = (out.text + err.text).trim();
-        if (slow)
+        // the launcher was closed or opened again since: only tell
+        if (slow || session !== root.session || !root.open)
           Osd.notify("run", code === 0 ? "Done" : "Failed " + code, text.split("\n")[0], code !== 0, 4000);
         else if (code === 0 && !text)
           root.close();
@@ -315,7 +342,8 @@ Singleton {
         running: proc.running
         onTriggered: {
           proc.slow = true;
-          root.close();
+          if (proc.session === root.session)
+            root.close();
         }
       }
     }
@@ -354,6 +382,7 @@ Singleton {
     const c = clipSel;
     if (!c)
       return;
+    wipeArmed = false;
     Quickshell.execDetached(["sh", "-c", 'printf "%s\\t\\n" "$1" | cliphist delete; rm -f "$2"', "sh", c.id, thumbPath(c.id)]);
     clips = clips.filter(x => x.id !== c.id);
     const t = Object.assign({}, thumbs);

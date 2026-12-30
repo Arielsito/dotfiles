@@ -46,6 +46,8 @@ Singleton {
     // already on its way in
     if (!instant && !locked && (settle.running || down.running || bouncing))
       return;
+    // locked again while it was opening: the curtain is on screen already
+    const shown = curtain && !locked;
     seq++;
     if (pam.active)
       pam.abort();
@@ -73,6 +75,13 @@ Singleton {
       show = 1;
       fly = 1;
       locked = true;
+    } else if (shown) {
+      // no warm-up flash: it grows back from where it is
+      curtain = true;
+      warming = false;
+      bouncing = true;
+      down.restart();
+      flyIn.restart();
     } else if (!down.running && !settle.running) {
       // the curtain grows over the session, then the real lock takes over
       if (!curtain) {

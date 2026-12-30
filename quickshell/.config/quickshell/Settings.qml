@@ -26,7 +26,8 @@ Singleton {
   readonly property string wallpapers: v.appearance.wallpapers.replace(/^~(?=\/|$)/, Quickshell.env("HOME"))
   readonly property bool ampm: v.clock.format === "12h"
   // clocks: digits only, AM/PM drawn beside; inline text: with AM/PM
-  readonly property string timeFormat: ampm ? "h:mm" : "hh:mm"
+  // "h" alone is 0-23 in Qt
+  function clock(d) { return ampm ? (d.getHours() % 12 || 12) + Qt.formatDateTime(d, ":mm") : Qt.formatDateTime(d, "hh:mm"); }
   readonly property string timeText: ampm ? "h:mm AP" : "hh:mm"
   readonly property int weekStart: v.clock.weekStart === "monday" ? 1 : 0
   readonly property string unit: v.weather.unit

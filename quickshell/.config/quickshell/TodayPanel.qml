@@ -53,7 +53,7 @@ Item {
       }
       Text {
         id: time
-        text: Qt.formatDateTime(root.today, Settings.timeFormat)
+        text: Settings.clock(root.today)
         opacity: root.showTime ? 1 : 0
         Behavior on opacity { enabled: root.visible; NumberAnimation { duration: Theme.base } }
         color: Theme.fg

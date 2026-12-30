@@ -18,7 +18,7 @@ Item {
     { icon: "snow", name: "Hibernate", cmd: ["systemctl", "hibernate"], hidden: !Control.canHibernate },
     { icon: "logout", name: "Log out", cmd: ["niri", "msg", "action", "quit", "--skip-confirmation"], hold: true },
     { icon: "reboot", name: "Reboot", cmd: ["systemctl", "reboot"], hold: true, danger: true },
-    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true }
+    { icon: "power", name: "Power off", cmd: ["systemctl", "poweroff"], hold: true, danger: true }
   ].filter(a => !a.hidden)
 
   property int sel: -1
@@ -56,10 +56,14 @@ Item {
   Keys.onPressed: e => {
     if (e.isAutoRepeat)
       return;
-    if (e.key === Qt.Key_Left || e.key === Qt.Key_H)
+    // moving lets go of a hold
+    if (e.key === Qt.Key_Left || e.key === Qt.Key_H) {
+      held = -1;
       sel = Math.max(0, sel - 1);
-    else if (e.key === Qt.Key_Right || e.key === Qt.Key_L)
+    } else if (e.key === Qt.Key_Right || e.key === Qt.Key_L) {
+      held = -1;
       sel = Math.min(actions.length - 1, sel + 1);
+    }
     else if ((e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) && sel >= 0)
       press(sel);
   }
@@ -87,7 +91,7 @@ Item {
 
         // hold progress
         property real p: 0
-        onHoldingChanged: holding ? fill.restart() : (fill.stop(), empty.restart())
+        onHoldingChanged: holding ? (empty.stop(), fill.restart()) : (fill.stop(), empty.restart())
         NumberAnimation { id: fill; target: btn; property: "p"; to: 1; duration: Theme.hold; onFinished: if (btn.holding && root.visible) root.run(btn.index) }
         NumberAnimation { id: empty; target: btn; property: "p"; to: 0; duration: Theme.fast; easing.type: Easing.OutCubic }
 

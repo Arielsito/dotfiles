@@ -518,7 +518,7 @@ PanelWindow {
         x: Math.round(shape.parent.width / 2 - (width + root.merW) / 2) - shape.x - mid.x
         y: Math.round(root.restTop + Theme.barHeight / 2 - height / 2) - shape.y - mid.y
         opacity: root.lockShow * Math.max(0, 1 - 2 * root.recFade) * (root.content === "hub" ? (bigClock.t > 0 ? 0 : 1) : Math.max(0, 1 - (bigBat.visible ? 5 : 2) * root.split))
-        text: Qt.formatDateTime(clock.date, Settings.timeFormat)
+        text: Settings.clock(clock.date)
         color: Theme.fg
         font.family: Theme.font
         font.features: { "tnum": 1 }
@@ -613,6 +613,7 @@ PanelWindow {
               height: implicitHeight
               Fader { id: fade2; on: root.content === "themes" }
               opacity: fade2.v * root.contentIn
+              textIn: Math.max(0, Math.min(1, (pickClip.width - 0.9 * width) / (0.1 * width)))
               visible: opacity > 0
             }
           }
@@ -734,7 +735,7 @@ PanelWindow {
             transformOrigin: Item.TopLeft
             x: (clockText.x - stage.x) * (1 - t) + (hub.x + hub.day.x + hub.day.timeX) * t
             y: (clockText.y - stage.y) * (1 - t) + (hub.y + hub.day.y + hub.day.timeY) * t
-            text: Qt.formatDateTime(clock.date, Settings.timeFormat)
+            text: Settings.clock(clock.date)
             color: Theme.fg
             font.family: Theme.font
             font.features: { "tnum": 1 }
@@ -812,8 +813,8 @@ PanelWindow {
       // new notifications badge
       Badge {
         readonly property real r: Math.min(parent.height / 2, root.corner)
-        // pill: fixed inset
-        readonly property real inset: r < parent.height / 2 ? r : 13
+        // pill: fixed inset; panels: on the corner's curve
+        readonly property real inset: r < parent.height / 2 ? r - (r - 17) / Math.SQRT2 : 13
         lit: Notifs.unseen && (root.picking || root.reading || root.controlling || root.hubbing || root.timing || root.monthing || root.powering || root.capturing || root.listening || root.authing)
         count: Notifs.waiting.length
         x: parent.width - inset - width / 2
