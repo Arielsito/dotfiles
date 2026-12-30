@@ -1,11 +1,11 @@
 #!/bin/sh
-# foot.sh [alpha]: sets foot.ini's alpha, then recolors the open terminals
-ini="$HOME/.config/foot/foot.ini"
-# no foot: nothing to do
-[ -f "$ini" ] || exit 0
-if [ -n "$1" ]; then
-  case "$1" in *[!0-9.]*) echo "foot.sh: bad alpha" >&2; exit 1 ;; esac
-  sed -i --follow-symlinks "s/^alpha *= *.*/alpha = $1/" "$ini"
+# foot.sh [alpha]: writes alpha.ini (foot.ini includes it), then recolors the open terminals
+ini="$HOME/.config/foot/alpha.ini"
+case "${1:-}" in *[!0-9.]*) echo "foot.sh: bad alpha" >&2; exit 1 ;; esac
+# foot errors on a missing include
+if [ -n "${1:-}" ] || [ ! -f "$ini" ]; then
+  mkdir -p "${ini%/*}"
+  printf '[colors-dark]\nalpha = %s\n' "${1:-1}" > "$ini"
 fi
 
 alpha=$(sed -n 's/^alpha *= *//p' "$ini" | head -1)

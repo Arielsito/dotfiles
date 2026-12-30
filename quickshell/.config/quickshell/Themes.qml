@@ -95,8 +95,9 @@ Singleton {
   // settings: dark/light and the terminal's opacity, applied once they differ
   property bool stateRead: false
   property real footAlpha: -1
+  property bool footRead: false
   readonly property bool modeOff: Settings.loaded && stateRead && !!current && Settings.mode !== mode
-  readonly property bool alphaOff: Settings.loaded && footAlpha >= 0 && Math.abs(Settings.terminalOpacity - footAlpha) > 0.001
+  readonly property bool alphaOff: Settings.loaded && footRead && Math.abs(Settings.terminalOpacity - footAlpha) > 0.001
   // any change while off restarts the wait
   readonly property string wanted: [modeOff, alphaOff, Settings.mode, Settings.terminalOpacity, mode, footAlpha].join()
   onWantedChanged: if ((modeOff || alphaOff) && !applying.running) settle.restart()
@@ -129,13 +130,19 @@ Singleton {
     }
   }
   FileView {
-    path: Quickshell.env("HOME") + "/.config/foot/foot.ini"
+    path: Quickshell.env("HOME") + "/.config/foot/alpha.ini"
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
     onLoaded: {
       const m = text().match(/^alpha *= *([0-9.]+)/m);
       root.footAlpha = m ? +m[1] : -1;
+      root.footRead = true;
+    }
+    // missing: written on the first start
+    onLoadFailed: {
+      root.footAlpha = -1;
+      root.footRead = true;
     }
   }
 

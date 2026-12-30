@@ -6,7 +6,7 @@ import Quickshell.Io
 // settings.json: missing or invalid values use the default
 Singleton {
   id: root
-  readonly property string file: Quickshell.shellDir + "/settings.json"
+  readonly property string file: Quickshell.env("HOME") + "/.local/state/quickshell/settings.json"
   readonly property var defaults: ({
     appearance: { mode: "dark", terminalOpacity: 0.85, wallpapers: "~/Pictures/Wallpapers" },
     clock: { format: "24h", weekStart: "sunday" },
@@ -235,7 +235,7 @@ Singleton {
     property bool dirty: false
     function write() {
       dirty = false;
-      command = ["sh", "-c", "printf '%s' \"$1\" > \"$0.tmp\" && mv -f \"$0.tmp\" \"$0\"", root.file, text];
+      command = ["sh", "-c", "mkdir -p \"${0%/*}\" && printf '%s' \"$1\" > \"$0.tmp\" && mv -f \"$0.tmp\" \"$0\"", root.file, text];
       running = true;
     }
     // after the last write, read once: catches edits made meanwhile

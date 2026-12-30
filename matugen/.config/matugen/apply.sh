@@ -13,7 +13,7 @@ flock 9
 printf '%s\n%s\n' "$img" "$mode" > "$state"
 
 # reduced motion (quickshell settings): no transition
-if grep -Eq '"reduced"[[:space:]]*:[[:space:]]*true' "$HOME/.config/quickshell/settings.json" 2>/dev/null; then
+if grep -Eq '"reduced"[[:space:]]*:[[:space:]]*true' "$HOME/.local/state/quickshell/settings.json" 2>/dev/null; then
   awww img "$img" --transition-type none
 else
   awww img "$img" --transition-type grow --transition-pos top \
