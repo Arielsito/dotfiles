@@ -7,8 +7,9 @@ Item {
   property string sub
   // a problem: takes the sub's place, cross-fading
   property string warning
-  // an app icon before the title
+  // an app icon before the title; iconSlot keeps the place with the generic one
   property string icon
+  property bool iconSlot: icon !== ""
   // the line above it; the first row in a card has none
   property bool line: true
   default property alias control: slot.data
@@ -40,9 +41,19 @@ Item {
     height: 1
     color: Theme.ui.dim
   }
+  ModeIcon {
+    visible: root.iconSlot
+    opacity: 1 - lead.opacity
+    anchors.centerIn: lead
+    mode: "grid"
+    pal: Theme.ui
+    color: Theme.ui.muted
+  }
   Image {
     id: lead
-    visible: !!root.icon
+    visible: root.iconSlot
+    opacity: status === Image.Ready ? 1 : 0
+    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
     x: 18
     anchors.verticalCenter: parent.verticalCenter
     width: 22
@@ -54,7 +65,7 @@ Item {
   }
   Column {
     id: texts
-    x: lead.visible ? lead.x + lead.width + 12 : 18
+    x: root.iconSlot ? lead.x + lead.width + 12 : 18
     width: parent.width - slot.width - 36 - x
     anchors.verticalCenter: parent.verticalCenter
     spacing: 2

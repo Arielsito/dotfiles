@@ -23,7 +23,10 @@ Column {
         required property string modelData
         readonly property var app: entry(modelData)
         title: app?.name ?? modelData
+        iconSlot: true
         icon: app ? Quickshell.iconPath(app.icon, true) : ""
+        // leaving the page mid-fold still shows it
+        Component.onDestruction: if (leave.running) Launcher.unhide(modelData)
         // in with a fade; out: fades, folds, then it's gone
         opacity: 0
         Component.onCompleted: opacity = 1

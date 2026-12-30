@@ -78,6 +78,15 @@ Singleton {
     launcher: { hidden: x => Array.isArray(x) && x.length <= 500 && x.every(i => typeof i === "string" && i.length > 0 && i.length <= 200) }
   })
 
+  // hidden apps: a bad or repeated id drops only itself
+  function goodHidden(x) {
+    if (!Array.isArray(x))
+      return x;
+    const out = x.filter((i, n) => typeof i === "string" && i.length > 0 && i.length <= 200 && x.indexOf(i) === n);
+    if (out.length !== x.length)
+      console.warn("settings: invalid or repeated launcher.hidden ids, dropped");
+    return out;
+  }
   function goodApps(x) {
     if (typeof x !== "object" || x === null || Array.isArray(x))
       return x;
@@ -96,7 +105,7 @@ Singleton {
       const got = s && typeof s[sec] === "object" && s[sec] !== null ? s[sec] : {};
       for (const key in defaults[sec]) {
         // a bad app rule drops only itself
-        const x = sec === "notifications" && key === "apps" ? goodApps(got[key]) : got[key];
+        const x = sec === "notifications" && key === "apps" ? goodApps(got[key]) : sec === "launcher" && key === "hidden" ? goodHidden(got[key]) : got[key];
         const ok = x !== undefined && rules[sec][key](x);
         if (x !== undefined && !ok)
           console.warn("settings: invalid " + sec + "." + key + ", using the default");
