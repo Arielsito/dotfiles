@@ -1,0 +1,2 @@
+quickshell-git
+python-pywalfox
