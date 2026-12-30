@@ -181,6 +181,11 @@ PanelWindow {
             Launcher.close();
           } else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
             Launcher.activate(undefined, e.modifiers & Qt.ShiftModifier);
+          } else if (out.visible && (e.key === Qt.Key_Down || e.key === Qt.Key_Up || e.key === Qt.Key_PageDown || e.key === Qt.Key_PageUp || (ctrl && (e.key === Qt.Key_J || e.key === Qt.Key_K)))) {
+            // run output: lines, PageUp/PageDown a page
+            const page = e.key === Qt.Key_PageDown || e.key === Qt.Key_PageUp;
+            const down = e.key === Qt.Key_Down || e.key === Qt.Key_PageDown || e.key === Qt.Key_J;
+            out.by((down ? 1 : -1) * (page ? out.height - outText.font.pixelSize * 2 : outText.font.pixelSize * 3));
           } else if (e.key === Qt.Key_Down || (ctrl && e.key === Qt.Key_J)) {
             Launcher.move(1);
           } else if (e.key === Qt.Key_Up || (ctrl && e.key === Qt.Key_K)) {
@@ -228,7 +233,14 @@ PanelWindow {
 
       // command output
       Flickable {
+        id: out
         visible: Launcher.runResult !== null && !win.clipping
+        NumberAnimation { id: outScroll; target: out; property: "contentY"; duration: Settings.reduced ? 0 : Theme.fast; easing.type: Easing.OutCubic }
+        onMovementStarted: outScroll.stop()
+        function by(d) {
+          outScroll.to = Math.max(0, Math.min(contentHeight - height, (outScroll.running ? outScroll.to : contentY) + d));
+          outScroll.restart();
+        }
         anchors.fill: parent
         anchors.margins: 16
         contentHeight: outText.implicitHeight
