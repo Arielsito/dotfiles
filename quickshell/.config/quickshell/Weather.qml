@@ -137,6 +137,9 @@ Singleton {
   property var pool: ({})
   property string query: ""
   property var inFlight: ({})
+  // the key being asked for, or the one that failed
+  property string loading: ""
+  property string failed: ""
   function plain(t) { return (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
   // fuzzy score
   function fuzzy(q, t) {
@@ -165,21 +168,32 @@ Singleton {
   function search(text) {
     query = text;
     const key = plain(text.trim()).replace(/\s+/g, "").slice(0, 3);
+    failed = "";
     if (key.length < 3) {
+      loading = "";
       matches = [];
       return;
     }
     if (pool[key]) {
+      loading = "";
       rank();
       return;
     }
+    matches = [];
+    loading = key;
     if (inFlight[key])
       return;
     inFlight[key] = true;
     get("https://geocoding-api.open-meteo.com/v1/search?count=50&name=" + encodeURIComponent(key), j => {
       delete inFlight[key];
-      if (!j)
+      const now = root.loading === key;
+      if (now)
+        root.loading = "";
+      if (!j) {
+        if (now)
+          root.failed = key;
         return;
+      }
       const p = Object.assign({}, pool);
       p[key] = (j?.results ?? []).map(r => ({
         city: r.name,

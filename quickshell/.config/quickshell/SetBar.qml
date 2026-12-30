@@ -97,15 +97,34 @@ Column {
         }
       }
     }
-    // results under it, they grow in
+    // results under it, they grow in; or what the search is doing
     Item {
+      id: found
+      // as Weather counts it: spaces left out
+      readonly property bool asked: query.edited.replace(/\s+/g, "").length >= 3
       width: parent.width
-      height: query.arrows ? resultCol.height + 12 : 0
+      height: asked ? (results.count ? resultCol.height : 34) + 12 : 0
       clip: true
-      opacity: query.arrows ? 1 : 0
+      opacity: asked ? 1 : 0
       Behavior on opacity { NumberAnimation { duration: Theme.fast } }
       // reduced motion: the space at once
       Behavior on height { enabled: !Settings.reduced; NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
+      Repeater {
+        model: [true, false]
+        Text {
+          required property bool modelData
+          x: 22
+          height: 34
+          verticalAlignment: Text.AlignVCenter
+          // searching, or how it ended; they cross-fade
+          opacity: found.asked && !results.count && !!Weather.loading === modelData ? 1 : 0
+          Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+          text: modelData ? "Searching…" : Weather.failed ? "Couldn't search, check the connection" : "Nothing found"
+          color: Theme.ui.muted
+          font.family: Theme.font
+          font.pixelSize: Theme.fontSize
+        }
+      }
       Column {
         id: resultCol
         x: 10
