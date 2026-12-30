@@ -67,8 +67,32 @@ PanelWindow {
     scale: 0.96 + 0.04 * win.shown
     transformOrigin: Item.Top
 
-    layer.enabled: true
-    layer.effect: IslandShadow {}
+    // shadows: drawn from the shapes, no layer to redraw each frame
+    RectangularShadow {
+      x: pill.x
+      y: pill.y
+      width: pill.width
+      height: pill.height
+      radius: pill.radius
+      offset: Qt.vector2d(0, 2)
+      blur: 26
+      color: Theme.shadow
+      // times the box's own fade: it never shows through the fading panel
+      opacity: win.shown
+    }
+    RectangularShadow {
+      visible: list.visible
+      x: list.x
+      y: list.y
+      width: list.width
+      height: list.height
+      radius: list.radius
+      offset: Qt.vector2d(0, 2)
+      blur: 26
+      color: Theme.shadow
+      // times the box's own fade: it never shows through the fading panel
+      opacity: win.shown
+    }
 
     // input
     Rectangle {
