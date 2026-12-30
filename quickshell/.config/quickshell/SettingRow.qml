@@ -5,6 +5,8 @@ Item {
   id: root
   property string title
   property string sub
+  // a problem: takes the sub's place, cross-fading
+  property string warning
   // the line above it; the first row in a card has none
   property bool line: true
   default property alias control: slot.data
@@ -51,14 +53,37 @@ Item {
       font.pixelSize: Theme.fontSize
       font.weight: Font.Medium
     }
-    Text {
+    Item {
       width: parent.width
-      visible: !!root.sub
-      text: root.sub
-      color: Theme.ui.muted
-      wrapMode: Text.Wrap
-      font.family: Theme.font
-      font.pixelSize: Theme.fontSmall
+      visible: !!root.sub || !!root.warning
+      height: Math.max(subText.height, warnText.height)
+      Text {
+        id: subText
+        width: parent.width
+        text: root.sub
+        opacity: root.warning ? 0 : 1
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        color: Theme.ui.muted
+        wrapMode: Text.Wrap
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSmall
+      }
+      Text {
+        id: warnText
+        width: parent.width
+        // keeps its text while it fades out
+        property string shown
+        readonly property string want: root.warning
+        onWantChanged: if (want) shown = want
+        Component.onCompleted: shown = want
+        text: shown
+        opacity: root.warning ? 1 : 0
+        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+        color: Theme.ui.danger
+        wrapMode: Text.Wrap
+        font.family: Theme.font
+        font.pixelSize: Theme.fontSmall
+      }
     }
   }
   Item {

@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Io
 
 // appearance
 Column {
@@ -29,6 +30,16 @@ Column {
     SettingRow {
       title: "Wallpaper folder"
       sub: "Where the theme picker looks."
+      warning: folder.missing ? "This folder doesn't exist." : ""
+      // checked on open and on each change
+      Process {
+        id: folder
+        property bool missing: false
+        command: ["test", "-d", Settings.wallpapers]
+        running: true
+        onCommandChanged: { running = false; running = true; }
+        onExited: code => missing = code !== 0
+      }
       Field {
         text: Settings.v.appearance.wallpapers
         placeholder: "~/Pictures/Wallpapers"
