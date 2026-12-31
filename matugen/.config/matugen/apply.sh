@@ -63,11 +63,43 @@ PY
   printf '%s\n' "$dom" > "$src.dom"
 fi
 
+# templates of programs that aren't installed are left out
+skip=$(while read -r t cmds; do
+  for c in $cmds; do command -v "$c" >/dev/null && continue 2; done
+  printf ' %s ' "$t"
+done <<'T'
+foot foot
+nvim nvim
+nvim-vim nvim
+zed zeditor zed
+emacs emacs
+firefox firefox
+firefox_content firefox
+imv imv
+zathura zathura
+mpv mpv
+btop btop
+cava cava
+satty satty
+yazi yazi
+obs obs
+T
+)
 conf="${state%/*}/config.toml"
-awk -v dom="$dom" '{ print } /^\[config.custom_colors\]/ { print dom }' ~/.config/matugen/config.toml > "$conf.tmp"
+awk -v dom="$dom" -v skip="$skip" '
+  /^\[/ { t = $0; sub(/^\[templates\./, "", t); sub(/\]$/, "", t); drop = $0 ~ /^\[templates\./ && index(skip, " " t " ") }
+  !drop { print }
+  /^\[config.custom_colors\]/ { print dom }' ~/.config/matugen/config.toml > "$conf.tmp"
 # pywalfox: its own palette, exact colors of the current mode (pywalfox-host.sh reads it)
 printf '\n[templates.pywalfox]\ninput_path = "~/.config/matugen/templates/pywalfox.json"\noutput_path = "~/.cache/matugen/pywalfox/wal/colors.json"\n' >> "$conf.tmp"
 mv -f "$conf.tmp" "$conf"
+# a config of yours that matugen would write over: copied once to the backup folder first
+bk="$HOME/.local/state/dotfiles-backup/matugen"
+sed -n 's/^output_path = "~\/\(.*\)"$/\1/p' "$conf" | while IFS= read -r f; do
+  case "$f" in .cache/*) continue ;; esac
+  [ -f "$HOME/$f" ] && [ ! -e "$bk/$f" ] || continue
+  mkdir -p "$bk/${f%/*}" && cp -p "$HOME/$f" "$bk/$f" && echo "apply.sh: copied ~/$f to $bk/$f" >&2
+done
 matugen -c "$conf" image "$src" -m "$mode" -t "$scheme" --source-color-index 0 -q 9>&-
 
 # open foot terminals
