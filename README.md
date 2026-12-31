@@ -7,10 +7,6 @@ Arch Linux with **niri** and a **Quickshell** dynamic island. Pick a wallpaper a
 | ![tower](screenshots/tower.jpg) | ![sunset](screenshots/sunset.jpg) |
 | ![sea](screenshots/sea.jpg) | ![garden, light mode](screenshots/garden-light.jpg) |
 
-## Showcase
-
-<video src="https://github.com/Arielsito/dotfiles/raw/main/screenshots/showcase.mp4" controls muted width="100%"></video>
-
 ## Components
 
 Custom Quickshell components. Many of them are part of the dynamic island, the status bar that morphs into their panels:
