@@ -114,7 +114,7 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
 
         property real t: Launcher.mode !== "apps" ? 1 : 0
-        Behavior on t { NumberAnimation { duration: Math.round(120 * Settings.speed); easing.type: Easing.OutCubic } }
+        Behavior on t { NumberAnimation { duration: Theme.quick; easing.type: Easing.OutCubic } }
 
         property string chipMode: "run"
         readonly property var chipInfo: Launcher.modes[chipMode]

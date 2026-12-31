@@ -54,7 +54,7 @@ Item {
   // the quantizer reads local files only: remote art is fetched first
   readonly property string artUrl: player?.trackArtUrl ?? ""
   property string artFile: ""
-  function artPath(url) { return "/tmp/qs-art-" + Qt.md5(url); }
+  function artPath(url) { return (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/qs-art-" + Qt.md5(url); }
   function loadArt() {
     // between tracks the url is empty: keep the last color
     if (!artUrl)
