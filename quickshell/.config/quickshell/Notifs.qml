@@ -44,7 +44,7 @@ Singleton {
     times[n.id] = now;
     const app = n.appName || n.desktopEntry || "";
     const last = lastGroup[app];
-    const key = last && now - last.time < Theme.groupWindow ? last.key : "g" + (++groupCount);
+    const key = last && now - last.time < Settings.groupWindow ? last.key : "g" + (++groupCount);
     groupOf[n.id] = key;
     lastGroup[app] = { key: key, time: now };
   }

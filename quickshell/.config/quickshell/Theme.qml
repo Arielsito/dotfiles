@@ -21,8 +21,7 @@ Singleton {
   }
 
   // the island is always dark; Settings and the launcher follow the mode (ui)
-  // an older flat file still works until matugen runs again
-  readonly property var d: c.dark ?? c
+  readonly property var d: c.dark ?? ({})
   readonly property color bg: d.bg ?? "#0f1013"
   readonly property color barBg: "#000000"
   readonly property color fg: d.fg ?? "#e6e6ea"
@@ -77,7 +76,6 @@ Singleton {
   readonly property bool attached: false
   readonly property int barHeight: 32
   readonly property int barMargin: 8
-  readonly property int padding: 14
   readonly property int spacing: 12
 
   // motion: every animation picks one of these; speed from settings
@@ -93,11 +91,6 @@ Singleton {
   readonly property real osdDrop: 5
   // lock: the clock flying between the bar and the center
   readonly property int lockMorph: Math.round(480 * Settings.speed)
-  // idle, minutes
-  readonly property int idleDim: Settings.idleDim
-  readonly property int idleLock: Settings.idleLock
-  readonly property int idleOff: Settings.idleOff
-  readonly property int idleSuspend: Settings.idleSuspend
   readonly property int rebound: Math.round(450 * Settings.speed)
   // reduced motion: the island fades in in its new shape
   readonly property int swapIn: Math.round(150 * Settings.speed)
@@ -112,7 +105,4 @@ Singleton {
   readonly property real clockDamping: Settings.reduced ? 1 : 0.7
   // osd and lock prompt
   readonly property real bounce: Settings.reduced ? 1 : 0.5
-
-  // history group window
-  readonly property int groupWindow: Settings.groupWindow
 }

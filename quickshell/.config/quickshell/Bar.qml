@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
@@ -306,9 +305,9 @@ PanelWindow {
   readonly property real top: restTop - 1.5 * grow
   readonly property real kTop: Theme.attached ? 12 * (1 - split) : 0
   readonly property real pad: 24
-  // side panel room
   // half the shape the pills need, whole pixels
   readonly property real sideEdge: Math.ceil(span / 2 + padX)
+  // side panel room
   readonly property real padX: pad + (controlling || sideT > 0 ? sideW + dropGap : 0)
 
   // side panel

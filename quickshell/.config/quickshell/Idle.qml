@@ -10,7 +10,7 @@ Scope {
 
   // dim
   IdleMonitor {
-    timeout: Theme.idleDim * root.minute
+    timeout: Settings.idleDim * root.minute
     respectInhibitors: true
     enabled: !Control.awake && Osd.hasBacklight && Osd.brightness > 0
     onIsIdleChanged: Quickshell.execDetached(isIdle
@@ -20,7 +20,7 @@ Scope {
 
   // lock
   IdleMonitor {
-    timeout: Theme.idleLock * root.minute
+    timeout: Settings.idleLock * root.minute
     respectInhibitors: true
     enabled: !Control.awake
     onIsIdleChanged: if (isIdle) Lock.lock()
@@ -28,7 +28,7 @@ Scope {
 
   // screen off; niri wakes it on input
   IdleMonitor {
-    timeout: Theme.idleOff * root.minute
+    timeout: Settings.idleOff * root.minute
     respectInhibitors: true
     enabled: !Control.awake
     onIsIdleChanged: if (isIdle) Quickshell.execDetached(["niri", "msg", "action", "power-off-monitors"])
@@ -36,7 +36,7 @@ Scope {
 
   // suspend, only on battery
   IdleMonitor {
-    timeout: Theme.idleSuspend * root.minute
+    timeout: Settings.idleSuspend * root.minute
     respectInhibitors: true
     enabled: !Control.awake && Osd.hasBattery && !Osd.plugged
     onIsIdleChanged: if (isIdle) Quickshell.execDetached(["systemctl", "suspend"])
