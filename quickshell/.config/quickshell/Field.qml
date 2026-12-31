@@ -18,7 +18,7 @@ Item {
   // search: reached with "/", not Tab
   property bool tabStop: true
   readonly property bool typing: input.activeFocus || !!input.text
-  function clear() { input.text = ""; }
+  function clear() { input.text = ""; input.focus = false; }
   signal up()
   signal down()
   implicitWidth: 260

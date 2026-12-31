@@ -61,6 +61,20 @@ Item {
     leaveAnim.to = leaving ? 0 : 1;
     leaveAnim.restart();
   }
+  // took another place in the list: slides from where it was; a row growing in nearby only nudges it
+  property bool reordering: false
+  onOrderChanged: { reordering = true; reorderEnd.restart(); }
+  Timer { id: reorderEnd; interval: Theme.base; onTriggered: root.reordering = false }
+  property real lastY: 0
+  property real slide: 0
+  onYChanged: {
+    if (reordering && !Settings.reduced && Math.abs(y - lastY) > head.height / 2) {
+      slide += lastY - y;
+      slideAnim.restart();
+    }
+    lastY = y;
+  }
+  NumberAnimation { id: slideAnim; target: root; property: "slide"; to: 0; duration: Theme.base; easing.type: Easing.InOutCubic }
   // reduced motion: only the fade
   readonly property real move: Settings.reduced ? 1 : born
   width: parent?.width ?? 0
@@ -71,6 +85,7 @@ Item {
   opacity: born
   transform: [
     Translate { y: -10 * (1 - root.move) },
+    Translate { y: root.slide },
     Scale { origin.x: root.width / 2; xScale: 0.96 + 0.04 * root.move; yScale: xScale }
   ]
 
