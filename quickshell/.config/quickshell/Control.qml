@@ -257,10 +257,10 @@ Singleton {
     const out = geometry ? "" : output || Shell.output || Niri.focusedOutput;
     const name = Qt.formatDateTime(new Date(), "yyyy-MM-dd_hh-mm-ss") + ".mp4";
     recName = name;
-    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; v=; r=; g=${3##* }; [ -z "$3" ] || [ "${g%x*}" -ge 128 -a "${g#*x}" -ge 128 ] && r=$(ls /dev/dri/renderD* 2>/dev/null | head -1); [ -n "$r" ] && ffmpeg -hide_banner -loglevel error -vaapi_device "$r" -f lavfi -i nullsrc=s=256x256 -frames:v 1 -vf format=nv12,hwupload -c:v h264_vaapi -f null - >/dev/null 2>&1 && v="-c h264_vaapi -d $r"; a=; case "$4" in system) s=$(pactl get-default-sink) && [ -n "$s" ] && a="--audio=$s.monitor" ;; mic) s=$(pactl get-default-source) && [ -n "$s" ] && a="--audio=$s" ;; esac; exec wf-recorder $v ${1:+-o "$1"} ${3:+-g "$3"} ${a:+"$a"} -f "$d/$2"', "rec", out, name, geometry ?? "", recAudio];
+    rec.command = ["sh", "-c", 'command -v wf-recorder >/dev/null || exit 1; d=$(xdg-user-dir VIDEOS 2>/dev/null || echo "$HOME/Videos"); mkdir -p "$d"; v=; r=; g=${3##* }; [ -z "$3" ] || [ "${g%x*}" -ge 128 -a "${g#*x}" -ge 128 ] && for r in /dev/dri/renderD*; do [ -e "$r" ] && ffmpeg -hide_banner -loglevel error -vaapi_device "$r" -f lavfi -i nullsrc=s=256x256 -frames:v 1 -vf format=nv12,hwupload -c:v h264_vaapi -f null - >/dev/null 2>&1 && { v="-c h264_vaapi -d $r"; break; }; done; a=; case "$4" in system) s=$(pactl get-default-sink) && [ -n "$s" ] && a="--audio=$s.monitor" ;; mic) s=$(pactl get-default-source) && [ -n "$s" ] && a="--audio=$s" ;; esac; exec wf-recorder $v ${1:+-o "$1"} ${3:+-g "$3"} ${a:+"$a"} -f "$d/$2"', "rec", out, name, geometry ?? "", recAudio];
     rec.running = true;
   }
-  // no vaapi h264: software; failed at once: say so
+  // the first card with vaapi h264, else software; failed at once: say so
   Process {
     id: rec
     onExited: code => {
