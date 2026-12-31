@@ -104,7 +104,7 @@ Singleton {
   // waits out half-written edits
   Timer {
     id: settle
-    interval: 500
+    interval: 100
     onTriggered: {
       const dir = Quickshell.env("HOME") + "/.config/matugen/";
       // alpha first, so apply.sh recolors with it; one after the other

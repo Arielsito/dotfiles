@@ -14,10 +14,10 @@ printf '%s\n%s\n' "$img" "$mode" > "$state"
 
 # reduced motion (quickshell settings): no transition
 if grep -Eq '"reduced"[[:space:]]*:[[:space:]]*true' "$HOME/.local/state/quickshell/settings.json" 2>/dev/null; then
-  awww img "$img" --transition-type none
+  awww img "$img" --transition-type none 9>&- &
 else
   awww img "$img" --transition-type grow --transition-pos top \
-    --transition-duration 0.8 --transition-bezier .33,1,.68,1 --transition-fps 60
+    --transition-duration 0.8 --transition-bezier .33,1,.68,1 --transition-fps 60 9>&- &
 fi
 # small copy to read colors from, cached per image
 thumbs="${state%/*}/thumbs"
@@ -27,10 +27,15 @@ if [ ! "$src" -nt "$img" ]; then
   ffmpeg -v error -y -i "$img" -vf scale=256:-1 -frames:v 1 "$src" || { echo "apply.sh: can't read $img" >&2; exit 1; }
 fi
 
-# a gray image has no hue: matugen's monochrome scheme
-sat=$(ffmpeg -v error -i "$src" -vf signalstats,metadata=print:key=lavfi.signalstats.SATAVG:file=- -f null - | sed -n 's/.*SATAVG=//p' | head -1)
-scheme=scheme-tonal-spot
-awk -v s="${sat:-99}" 'BEGIN { exit !(s + 0 < 2) }' && scheme=scheme-monochrome
+# a gray image has no hue: matugen's monochrome scheme, cached too
+if [ "$src.scheme" -nt "$src" ]; then
+  scheme=$(cat "$src.scheme")
+else
+  sat=$(ffmpeg -v error -i "$src" -vf signalstats,metadata=print:key=lavfi.signalstats.SATAVG:file=- -f null - | sed -n 's/.*SATAVG=//p' | head -1)
+  scheme=scheme-tonal-spot
+  awk -v s="${sat:-99}" 'BEGIN { exit !(s + 0 < 2) }' && scheme=scheme-monochrome
+  printf '%s\n' "$scheme" > "$src.scheme"
+fi
 
 # dominant colors of the image, cached too
 if [ "$src.dom" -nt "$src" ]; then
@@ -63,7 +68,7 @@ awk -v dom="$dom" '{ print } /^\[config.custom_colors\]/ { print dom }' ~/.confi
 # pywalfox: its own palette, exact colors of the current mode (pywalfox-host.sh reads it)
 printf '\n[templates.pywalfox]\ninput_path = "~/.config/matugen/templates/pywalfox.json"\noutput_path = "~/.cache/matugen/pywalfox/wal/colors.json"\n' >> "$conf.tmp"
 mv -f "$conf.tmp" "$conf"
-matugen -c "$conf" image "$src" -m "$mode" -t "$scheme" --source-color-index 0 -q
+matugen -c "$conf" image "$src" -m "$mode" -t "$scheme" --source-color-index 0 -q 9>&-
 
 # open foot terminals
 "$HOME/.config/matugen/foot.sh"

@@ -44,7 +44,7 @@ output_path = "~/.config/zed/themes/matugen.json"
 [templates.emacs]
 input_path = "~/.config/matugen/templates/emacs.el"
 output_path = "~/.config/doom/themes/matugen-theme.el"
-post_hook = '''emacsclient -e "(my/matugen-reload)" || true'''
+post_hook = '''emacsclient -e "(my/matugen-reload)" >/dev/null 2>&1 &'''
 
 [templates.firefox]
 input_path = "~/.config/matugen/templates/userChrome.css"
