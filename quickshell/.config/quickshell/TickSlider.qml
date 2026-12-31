@@ -16,10 +16,9 @@ Item {
   readonly property int count: Math.max(2, Math.floor((width - 2) / 4) + 1)
   readonly property real step: (width - 2) / (count - 1)
 
-  // needle; with holdSent it keeps the sent value until the value catches up (players report seeks late)
+  // needle; with holdSent a click or drag seeks once on release, then holds 1 s (players answer with old positions)
   property bool holdSent: false
   property real held: -1
-  onValueChanged: if (held >= 0 && Math.abs(value - held) <= 1 / (count - 1)) held = -1
   Timer { id: release; interval: 1000; onTriggered: root.held = -1 }
   property real pos: Math.max(0, Math.min(1, held >= 0 ? held : value))
   Behavior on pos {
@@ -32,6 +31,10 @@ Item {
     const c = Math.max(0, Math.min(1, v));
     if (holdSent) {
       held = c;
+      if (area.pressed) {
+        release.stop();
+        return;
+      }
       release.restart();
     }
     root.moved(c);
@@ -70,8 +73,18 @@ Item {
       dragging = true;
       root.send((m.x - 4) / root.width);
     }
-    onReleased: dragging = false
-    onCanceled: dragging = false
+    onReleased: {
+      if (root.holdSent && root.held >= 0) {
+        root.moved(root.held);
+        release.restart();
+      }
+      dragging = false;
+    }
+    onCanceled: {
+      dragging = false;
+      release.stop();
+      root.held = -1;
+    }
   }
 
   // off in scrolled pages, where the wheel scrolls
