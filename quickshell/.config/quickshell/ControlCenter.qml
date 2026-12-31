@@ -441,12 +441,14 @@ Item {
       }
     }
 
-    // small tiles
-    Grid {
-      columns: 3
+    // small tiles; without the profile tile, Shot and Record share the last row
+    Flow {
+      width: col.width + 0.5
       spacing: root.gap
       readonly property real w: (col.width - 2 * root.gap) / 3
+      readonly property real half: (col.width - root.gap) / 2
       SmallTile {
+        visible: Control.hasProfiles
         width: parent.w
         icon: "gauge"
         level: Control.profileLevel
@@ -480,13 +482,13 @@ Item {
         onClicked: Control.toggleNight()
       }
       SmallTile {
-        width: parent.w
+        width: Control.hasProfiles ? parent.w : parent.half
         icon: "camera"
         title: "Shot"
         onClicked: Control.screenshot()
       }
       SmallTile {
-        width: parent.w
+        width: Control.hasProfiles ? parent.w : parent.half
         icon: "record"
         title: Control.recording ? Control.recTime : "Record"
         on: Control.recording

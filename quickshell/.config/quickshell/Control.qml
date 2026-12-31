@@ -113,18 +113,28 @@ Singleton {
     }
   }
 
-  // power profile
-  readonly property var profiles: PowerProfiles.hasPerformanceProfile
+  // power profile; without power-profiles-daemon the tile and the list go
+  property bool hasProfiles: false
+  Process {
+    running: true
+    command: ["busctl", "--system", "get-property", "net.hadess.PowerProfiles", "/net/hadess/PowerProfiles", "net.hadess.PowerProfiles", "ActiveProfile"]
+    onExited: code => root.hasProfiles = code === 0
+  }
+  readonly property var profiles: !hasProfiles ? [] : PowerProfiles.hasPerformanceProfile
     ? [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance]
     : [PowerProfile.PowerSaver, PowerProfile.Balanced]
   readonly property var profileNames: ["Saver", "Balanced", "Performance"]
   readonly property string profileName: profileNames[PowerProfiles.profile] ?? "Balanced"
   readonly property int profileLevel: [0, 1, 2][PowerProfiles.profile] ?? 1
   function cycleProfile() {
+    if (!hasProfiles)
+      return;
     const i = profiles.indexOf(PowerProfiles.profile);
     setProfile(profiles[(i + 1) % profiles.length]);
   }
   function setProfile(p) {
+    if (!hasProfiles)
+      return;
     saved.autoProfile = false;
     PowerProfiles.profile = p;
   }
@@ -136,7 +146,8 @@ Singleton {
       applyAuto();
   }
   function applyAuto() {
-    PowerProfiles.profile = UPower.onBattery ? PowerProfile.PowerSaver : PowerProfile.Balanced;
+    if (hasProfiles)
+      PowerProfiles.profile = UPower.onBattery ? PowerProfile.PowerSaver : PowerProfile.Balanced;
   }
   Connections {
     target: UPower

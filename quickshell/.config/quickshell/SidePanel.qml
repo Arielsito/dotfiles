@@ -28,7 +28,7 @@ Item {
     if (kind === "bluetooth")
       return Control.btList;
     if (kind === "power")
-      return Control.profiles.map(p => ({ profile: p })).concat(Osd.hasBattery ? [{ auto: true }] : []);
+      return Control.profiles.map(p => ({ profile: p })).concat(Osd.hasBattery && Control.hasProfiles ? [{ auto: true }] : []);
     if (kind === "focus")
       return [{ pick: "hour", name: "For 1 hour" }, { pick: "tomorrow", name: "Until tomorrow", sub: "07:00" }, { pick: "off", name: "Until I turn it off" }];
     if (kind === "awake")
