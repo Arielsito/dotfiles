@@ -9,7 +9,7 @@ Arch Linux with **niri** and a **Quickshell** dynamic island. Pick a wallpaper a
 
 ## Showcase
 
-[Watch the showcase](screenshots/showcase.mp4) (68 s, no audio).
+<video src="https://github.com/Arielsito/dotfiles/raw/main/screenshots/showcase.mp4" controls muted width="100%"></video>
 
 ## Components
 
