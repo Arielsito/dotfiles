@@ -309,7 +309,7 @@ Item {
     TickSlider {
       width: parent.width
       value: srow.value
-      muted: srow.muted
+      silenced: srow.muted
       onMoved: v => srow.moved(v)
     }
   }

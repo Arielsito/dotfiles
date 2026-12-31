@@ -124,7 +124,7 @@ Row {
     anchors.verticalCenter: parent.verticalCenter
     width: 150
     value: root.value
-    muted: Osd.kind === "volume" && Osd.muted
+    silenced: Osd.kind === "volume" && Osd.muted
     onMoved: v => Osd.set(v)
   }
 
@@ -134,7 +134,8 @@ Row {
     width: 36
     horizontalAlignment: Text.AlignRight
     text: Math.round(root.value * 100) + "%"
-    color: Theme.fg
+    color: Osd.kind === "volume" && Osd.muted ? Theme.muted : Theme.fg
+    Behavior on color { ColorAnimation { duration: Theme.fast } }
     font.family: Theme.font
     font.features: { "tnum": 1 }
     font.pixelSize: Theme.fontSize

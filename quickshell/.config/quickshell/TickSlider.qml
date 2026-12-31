@@ -7,6 +7,10 @@ Item {
 
   property real value: 0
   property bool muted: false
+  // mute: the ticks flatten and dim, the needle keeps its color
+  property bool silenced: false
+  property real flat: silenced ? 1 : 0
+  Behavior on flat { NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic } }
   property bool interactive: true
   signal moved(real value)
 
@@ -51,11 +55,12 @@ Item {
 
       x: index * root.step
       width: 2
-      height: 6 + 12 * hill
+      readonly property color live: d < 0.5 ? (root.pal === Theme.ui && Theme.ui.light ? Qt.darker(root.pal.accent, 1.35) : Qt.lighter(root.pal.accent, 1.3)) : filled ? root.pal.accent : root.pal.dim
+      height: 6 + 12 * hill * (1 - root.flat)
       y: (root.height - height) / 2
       radius: 1
-      color: root.muted ? (d < 0.5 ? root.pal.muted : root.pal.dim) : d < 0.5 ? (root.pal === Theme.ui && Theme.ui.light ? Qt.darker(root.pal.accent, 1.35) : Qt.lighter(root.pal.accent, 1.3)) : filled ? root.pal.accent : root.pal.dim
-      opacity: filled && !root.muted ? 0.7 + 0.3 * hill : 1
+      color: root.muted ? (d < 0.5 ? root.pal.muted : root.pal.dim) : d < 0.5 ? live : Qt.tint(live, Qt.alpha(root.pal.dim, root.flat))
+      opacity: root.muted ? 1 : (filled ? 0.7 + 0.3 * hill : 1) * (1 - root.flat) + root.flat
     }
   }
 

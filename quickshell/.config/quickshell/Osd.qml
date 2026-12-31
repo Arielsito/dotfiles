@@ -28,7 +28,7 @@ Singleton {
   readonly property PwNode sink: Pipewire.defaultAudioSink
   readonly property real volume: sink?.audio?.volume ?? 0
   readonly property bool muted: sink?.audio?.muted ?? false
-  readonly property real value: kind === "volume" ? (muted ? 0 : volume) : brightness
+  readonly property real value: kind === "volume" ? volume : brightness
 
   function show(k) {
     // the control center has its own sliders
