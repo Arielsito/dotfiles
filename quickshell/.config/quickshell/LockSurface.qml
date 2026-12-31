@@ -172,7 +172,8 @@ Item {
     maskEnabled: true
     maskSource: clockLayer
     maskThresholdMin: 0.5
-    maskSpreadAtMin: 0.5
+    // the full spread keeps the antialiased edge of the digits; less stair-steps curves
+    maskSpreadAtMin: 1
     opacity: root.late
   }
   MultiEffect {
