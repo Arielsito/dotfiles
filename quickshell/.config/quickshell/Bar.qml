@@ -788,12 +788,12 @@ PanelWindow {
             font.weight: Font.DemiBold
           }
 
-          // flying battery
+          // flying battery; on the way back it fades with the morph, before the mid clip cuts it
           BatteryIcon {
             id: bigBat
             readonly property real t: root.content === "control" || fade4.v > 0 ? root.split : 0
             visible: Osd.hasBattery && t > 0 && opacity > 0
-            opacity: fade4.v
+            opacity: fade4.v * (root.controlling ? 1 : t * t)
             level: Osd.batLevel
             charging: Osd.plugged
             x: (rightCircle.x + statusArea.x + statusArea.battery.x - mid.x - stage.x) * (1 - t) + (control.x + control.batX) * t
