@@ -50,16 +50,18 @@ Item {
     Rectangle {
       required property int index
       readonly property real d: Math.abs(index - root.pos * (root.count - 1))
+      // the nearest tick, so a value halfway between two still has one
+      readonly property bool needle: index === Math.round(root.pos * (root.count - 1))
       readonly property real hill: root.bump(d, 4)
       readonly property bool filled: index <= root.pos * (root.count - 1) + 0.5
 
       x: index * root.step
       width: 2
-      readonly property color live: d < 0.5 ? (root.pal === Theme.ui && Theme.ui.light ? Qt.darker(root.pal.accent, 1.35) : Qt.lighter(root.pal.accent, 1.3)) : filled ? root.pal.accent : root.pal.dim
+      readonly property color live: needle ? (root.pal === Theme.ui && Theme.ui.light ? Qt.darker(root.pal.accent, 1.35) : Qt.lighter(root.pal.accent, 1.3)) : filled ? root.pal.accent : root.pal.dim
       height: 6 + 12 * hill * (1 - root.flat)
       y: (root.height - height) / 2
       radius: 1
-      color: root.muted ? (d < 0.5 ? root.pal.muted : root.pal.dim) : d < 0.5 ? live : Qt.tint(live, Qt.alpha(root.pal.dim, root.flat))
+      color: root.muted ? (needle ? root.pal.muted : root.pal.dim) : needle ? live : Qt.tint(live, Qt.alpha(root.pal.dim, root.flat))
       opacity: root.muted ? 1 : (filled ? 0.7 + 0.3 * hill : 1) * (1 - root.flat) + root.flat
     }
   }
