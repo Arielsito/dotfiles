@@ -1,5 +1,6 @@
 spawn-at-startup "qs"
-spawn-at-startup "awww-daemon"
+// wallpaper; the first login (nothing cached yet) applies the theme install.sh left
+spawn-sh-at-startup "awww-daemon & [ -n \"$(ls -A ~/.cache/awww 2>/dev/null)\" ] || { for i in $(seq 50); do awww query >/dev/null 2>&1 && break; sleep 0.1; done; ~/.config/matugen/apply.sh; }"
 spawn-at-startup "wl-paste" "--type" "text" "--watch" "cliphist" "-max-items" "200" "store"
 spawn-at-startup "wl-paste" "--type" "image" "--watch" "cliphist" "-max-items" "200" "store"
 spawn-at-startup "dbus-update-activation-environment" "--systemd" "WAYLAND_DISPLAY" "XDG_CURRENT_DESKTOP" "NIRI_SOCKET"
