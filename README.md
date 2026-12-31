@@ -27,12 +27,15 @@ cd ~/dotfiles
 ./install.sh
 ```
 
-It installs the packages (pacman, and yay for the AUR), stows every folder into `$HOME`, enables NetworkManager, bluetooth and power-profiles-daemon, and sets up Pywalfox. Running it again changes nothing. Log in on tty1 and niri starts; put wallpapers in `~/Pictures/Wallpapers` and press **Mod+W**.
+It installs the missing packages (pacman, and paru or yay for the AUR) and links each folder into `$HOME` with stow. It asks before it enables NetworkManager, bluetooth or power-profiles-daemon, and before it installs a missing graphics driver. Drivers already in use are left alone; on NVIDIA it offers niri's VRAM fix. A file in the way moves to `~/.local/state/dotfiles-backup/<date>/`, and the script prints where. Running it again changes nothing.
 
-**Firefox:**
-- install the [Pywalfox](https://addons.mozilla.org/firefox/addon/pywalfox/) extension and leave its "Use included userChrome.css" off;
-- set `toolkit.legacyUserProfileCustomizations.stylesheets` to `true` in `about:config`;
-- link `~/.cache/matugen/userChrome.css` and `userContent.css` into your profile's `chrome/` folder.
+The first theme comes from the first image in `~/Pictures/Wallpapers`, or from `wallpapers/default.jpg` (a photo from Unsplash). Log in on tty1, or pick niri in your display manager. To change the wallpaper, press **Mod+W**.
+
+**This machine:** the keyboard layout and outputs live in `~/.config/niri/local.kdl`. The first run writes it from your current layout, and it is not in git.
+
+**Other apps:** matugen themes an app only if it is installed. Before it first writes over a config of yours, it saves a copy in `~/.local/state/dotfiles-backup/matugen/`.
+
+**Firefox:** install the [Pywalfox](https://addons.mozilla.org/firefox/addon/pywalfox/) extension and leave its "Use included userChrome.css" off. `install.sh` can also link the theme's `userChrome.css` and `userContent.css` into your profile, but only if you say yes.
 
 ## Keys
 
