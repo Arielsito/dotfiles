@@ -35,6 +35,7 @@ stash() {
 
 # packages: only the missing ones (pacman -T knows what others provide)
 step=packages
+for f in repo.txt aur.txt; do [ -f "$here/packages/$f" ] || { echo "missing $here/packages/$f" >&2; exit 1; }; done
 missing=$(pacman -T $(list "$here/packages/repo.txt") || true)
 [ -z "$missing" ] || run sudo pacman -S --needed $missing
 missing=$(pacman -T $(list "$here/packages/aur.txt") || true)
@@ -78,11 +79,13 @@ if [ "$nvidia" = 1 ] && [ ! -e "$prof" ] && ask "NVIDIA: write niri's VRAM fix t
 fi
 
 # links into $HOME, one stow package per folder; a file in the way goes to the backup
+# (local.kdl is each machine's own: never linked, never moved)
 step=links
+keep="--ignore=local\.kdl"
 for p in btop fastfetch foot matugen mpv niri quickshell zathura zsh; do
   # dry run on a fresh machine: stow comes with the packages above
   command -v stow >/dev/null || { echo "would stow: $p"; done_any=1; continue; }
-  out=$(stow -n -v -d "$here" -t "$HOME" "$p" 2>&1) || true
+  out=$(stow -n -v "$keep" -d "$here" -t "$HOME" "$p" 2>&1) || true
   moved=0
   while IFS= read -r f; do
     [ -z "$f" ] || { stash "$f"; moved=1; }
@@ -90,8 +93,8 @@ for p in btop fastfetch foot matugen mpv niri quickshell zathura zsh; do
 $(printf '%s\n' "$out" | sed -n 's/.* over existing target \(.*\) since .*/\1/p; s/.*existing target is [^:]*: \(.*\)$/\1/p')
 EOF
   [ "$dry" = 1 ] && [ "$moved" = 1 ] && { echo "would stow: $p"; continue; }
-  out=$(stow -n -v -d "$here" -t "$HOME" "$p" 2>&1) || { echo "$out" >&2; exit 1; }
-  echo "$out" | grep -q "^LINK" && run stow -d "$here" -t "$HOME" "$p"
+  out=$(stow -n -v "$keep" -d "$here" -t "$HOME" "$p" 2>&1) || { echo "$out" >&2; exit 1; }
+  echo "$out" | grep -q "^LINK" && run stow "$keep" -d "$here" -t "$HOME" "$p"
 done
 
 # this machine's keyboard (niri reads local.kdl last; outputs go there too)
