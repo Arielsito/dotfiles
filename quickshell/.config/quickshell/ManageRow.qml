@@ -16,7 +16,6 @@ Item {
   signal forget()
   signal cancel()
   property alias icon: tile.data
-  property alias trail: trailSlot.data
   default property alias body: bodyCol.data
   // found after the page opened: grows in, in a cascade
   property bool grow: false
@@ -112,7 +111,7 @@ Item {
     }
     Column {
       x: tile.x + tile.width + 12
-      width: trailSlot.x - x - 12
+      width: chev.x - x - 22
       anchors.verticalCenter: parent.verticalCenter
       spacing: 2
       Text {
@@ -133,14 +132,6 @@ Item {
         font.family: Theme.font
         font.pixelSize: Theme.fontSmall
       }
-    }
-    Item {
-      id: trailSlot
-      anchors.right: chev.left
-      anchors.rightMargin: 10
-      anchors.verticalCenter: parent.verticalCenter
-      width: childrenRect.width
-      height: childrenRect.height
     }
     Glyph {
       id: chev
