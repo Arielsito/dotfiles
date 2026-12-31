@@ -77,3 +77,11 @@ output_path = "~/.config/cava/config"
 [templates.satty]
 input_path = "~/.config/matugen/templates/satty.toml"
 output_path = "~/.config/satty/config.toml"
+
+[templates.yazi]
+input_path = "~/.config/matugen/templates/yazi.toml"
+output_path = "~/.config/yazi/theme.toml"
+
+[templates.obs]
+input_path = "~/.config/matugen/templates/obs.ovt"
+output_path = "~/.config/obs-studio/themes/Matugen.ovt"

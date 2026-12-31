@@ -1,0 +1,38 @@
+/* obs: Yami with the palette, always its dark colors (Yami's icons are light) */
+@OBSThemeMeta {
+    name: 'Matugen';
+    id: 'com.obsproject.Yami.Matugen';
+    extends: 'com.obsproject.Yami';
+    author: 'matugen';
+    dark: 'true';
+}
+
+@OBSThemeVars {
+    --grey1: {{colors.outline.dark.hex}};
+    --grey2: {{colors.outline_variant.dark.hex}};
+    --grey3: {{colors.surface_bright.dark.hex}};
+    --grey4: {{colors.surface_container_highest.dark.hex}};
+    --grey5: {{colors.surface_container_high.dark.hex}};
+    --grey6: {{colors.surface_container.dark.hex}};
+    --grey7: {{colors.surface.dark.hex}};
+    --grey8: {{colors.surface_container_lowest.dark.hex}};
+
+    --blue1: {{colors.primary_fixed_dim.dark.hex}};
+    --blue2: {{colors.primary.dark.hex}};
+    --blue3: {{colors.primary_container.dark.hex}};
+    --blue4: {{colors.primary_container.dark.hex}};
+    --blue5: {{colors.surface_container_highest.dark.hex}};
+    --blue6: {{colors.surface_container_high.dark.hex}};
+
+    --white1: {{colors.on_surface.dark.hex}};
+    --white2: {{colors.on_surface.dark.hex}};
+    --white3: {{colors.on_surface_variant.dark.hex}};
+    --white4: {{colors.on_surface_variant.dark.hex}};
+    --white5: {{colors.outline.dark.hex}};
+
+    --primary: {{colors.primary_container.dark.hex}};
+    --primary_light: {{colors.primary.dark.hex}};
+    --primary_lighter: {{colors.primary_fixed_dim.dark.hex}};
+    --primary_dark: {{colors.surface_container_highest.dark.hex}};
+    --primary_darker: {{colors.surface_container_high.dark.hex}};
+}

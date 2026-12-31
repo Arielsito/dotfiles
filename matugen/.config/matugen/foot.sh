@@ -12,6 +12,7 @@ alpha=$(sed -n 's/^alpha *= *//p' "$ini" | head -1)
 seq=$(awk -F= -v a="${alpha:-1}" '
   /^regular[0-7]=/ { printf "\033]4;%d;#%s\033\\", substr($1, 8), $2 }
   /^bright[0-7]=/ { printf "\033]4;%d;#%s\033\\", substr($1, 7) + 8, $2 }
+  /^1[67]=/ { printf "\033]4;%d;#%s\033\\", $1, $2 }
   /^foreground=/ { printf "\033]10;#%s\033\\\033]12;#%s\033\\", $2, $2 }
   /^background=/ { printf "\033]11;[%d]#%s\033\\", int(a * 100 + 0.5), $2 }
   /^selection-background=/ { printf "\033]17;#%s\033\\", $2 }

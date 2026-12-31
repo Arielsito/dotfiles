@@ -1,0 +1,103 @@
+# yazi: terminal colors only, so an open yazi recolors live with foot
+# "16" = primary, "17" = on_primary, black = surface_container_high, darkgray = outline (foot.ini)
+[mgr]
+cwd = { fg = "16" }
+find_keyword = { fg = "16", bold = true, underline = true }
+find_position = { fg = "16" }
+marker_copied = { fg = "16", bg = "16" }
+marker_cut = { fg = "red", bg = "red" }
+marker_marked = { fg = "darkgray", bg = "darkgray" }
+marker_selected = { fg = "16", bg = "16" }
+count_copied = { fg = "17", bg = "16" }
+count_cut = { fg = "black", bg = "red" }
+count_selected = { fg = "17", bg = "16" }
+border_style = { fg = "darkgray" }
+
+[tabs]
+active = { fg = "17", bg = "16", bold = true }
+inactive = { fg = "reset", bg = "black" }
+
+[mode]
+normal_main = { fg = "17", bg = "16", bold = true }
+normal_alt = { fg = "16", bg = "black" }
+select_main = { fg = "17", bg = "16", bold = true }
+select_alt = { fg = "16", bg = "black" }
+unset_main = { fg = "black", bg = "red", bold = true }
+unset_alt = { fg = "red", bg = "black" }
+
+[indicator]
+parent = { fg = "reset", bg = "black" }
+current = { fg = "17", bg = "16" }
+preview = { fg = "reset", bg = "black" }
+
+[status]
+perm_sep = { fg = "darkgray" }
+perm_type = { fg = "16" }
+perm_read = { fg = "reset" }
+perm_write = { fg = "reset" }
+perm_exec = { fg = "16" }
+progress_normal = { fg = "16", bg = "black" }
+progress_error = { fg = "red", bg = "black" }
+
+[which]
+border = { fg = "darkgray" }
+cand = { fg = "16" }
+rest = { fg = "darkgray" }
+desc = { fg = "reset" }
+separator_style = { fg = "darkgray" }
+
+[confirm]
+border = { fg = "darkgray" }
+title = { fg = "16" }
+btn_yes = { fg = "17", bg = "16" }
+
+[spot]
+border = { fg = "darkgray" }
+title = { fg = "16" }
+tbl_col = { fg = "16" }
+tbl_cell = { fg = "17", bg = "16" }
+
+[notify]
+title_info = { fg = "16" }
+title_warn = { fg = "16" }
+title_error = { fg = "red" }
+
+[pick]
+border = { fg = "darkgray" }
+active = { fg = "16", bold = true }
+
+[input]
+border = { fg = "darkgray" }
+selected = { fg = "17", bg = "16" }
+
+[cmp]
+border = { fg = "darkgray" }
+active = { fg = "17", bg = "16" }
+
+[tasks]
+border = { fg = "darkgray" }
+hovered = { fg = "16", bold = true }
+
+[help]
+border = { fg = "darkgray" }
+chord = { fg = "16" }
+hovered = { fg = "17", bg = "16", bold = true }
+
+[filetype]
+rules = [
+  { url = "*", is = "orphan", fg = "red" },
+  { url = "*/", fg = "16" },
+  { url = "*", fg = "reset" },
+]
+
+# icons take the file's color
+[icon]
+globs = []
+dirs = []
+files = []
+exts = []
+conds = [
+  { if = "dir", text = "\uf07b" },
+  { if = "exec", text = "\uf489" },
+  { if = "!dir", text = "\uf15b" },
+]
