@@ -8,37 +8,131 @@ case "$#:${1:-}" in
   1:--dry-run) dry=1 ;;
   *) echo "usage: install.sh [--dry-run]" >&2; exit 2 ;;
 esac
+step=start
+trap '[ $? = 0 ] || echo "install.sh stopped at: $step" >&2' EXIT
 done_any=0
 run() {
   done_any=1
   if [ "$dry" = 1 ]; then echo "would run: $*"; else echo "+ $*"; "$@"; fi
 }
+# yes or no; no terminal means no (a dry run says what it would ask, then shows the yes)
+ask() {
+  done_any=1
+  if [ "$dry" = 1 ]; then echo "would ask: $1"; return 0; fi
+  [ -t 0 ] || { echo "skipped, no terminal to ask: $1"; return 1; }
+  printf '%s [y/N] ' "$1"; read -r a || a=
+  case "$a" in [yY]*) return 0 ;; *) return 1 ;; esac
+}
 list() { grep -v '^\s*#' "$1" | grep -v '^\s*$'; }
+backup="$HOME/.local/state/dotfiles-backup/$(date +%Y-%m-%d_%H%M%S)"
+# a file in the way (path under $HOME) moves to the backup folder
+stash() {
+  done_any=1
+  if [ "$dry" = 1 ]; then echo "would move ~/$1 to $backup/$1"; return; fi
+  mkdir -p "$backup/$(dirname "$1")"; mv "$HOME/$1" "$backup/$1"
+  echo "+ moved ~/$1 to $backup/$1"
+}
 
 # packages: only the missing ones (pacman -T knows what others provide)
+step=packages
 missing=$(pacman -T $(list "$here/packages/repo.txt") || true)
 [ -z "$missing" ] || run sudo pacman -S --needed $missing
 missing=$(pacman -T $(list "$here/packages/aur.txt") || true)
 if [ -n "$missing" ]; then
-  if command -v yay >/dev/null; then run yay -S --needed $missing
-  else echo "AUR packages missing, install an AUR helper first: $missing" >&2; exit 1; fi
+  aur=$(command -v paru || command -v yay || true)
+  [ -n "$aur" ] || { echo "AUR packages missing, install paru or yay first: $missing" >&2; exit 1; }
+  run "${aur##*/}" -S --needed $missing
 fi
 
-# links into $HOME, one stow package per folder; a conflict stops here
+# graphics: a card with a driver in use is left alone
+step="graphics drivers"
+nvidia=0
+for d in /sys/bus/pci/devices/*; do
+  [ -r "$d/class" ] || continue
+  case "$(cat "$d/class")" in 0x03*) ;; *) continue ;; esac
+  if [ -e "$d/driver" ]; then
+    [ "$(basename "$(readlink "$d/driver")")" != nvidia ] || nvidia=1
+    continue
+  fi
+  case "$(cat "$d/vendor")" in
+    0x8086) p="mesa vulkan-intel intel-media-driver" ;;
+    0x1002) p="mesa vulkan-radeon" ;;
+    0x10de) p="nvidia-open-dkms nvidia-utils linux-headers" ;;
+    *) echo "graphics card ${d##*/} has no driver: install one yourself"; continue ;;
+  esac
+  if ask "graphics card ${d##*/} has no driver in use. Install $p?"; then
+    run sudo pacman -S --needed $p
+    [ "$(cat "$d/vendor")" != 0x10de ] || nvidia=1
+  fi
+done
+# nvidia: niri's VRAM fix (niri wiki, Nvidia page)
+prof=/etc/nvidia/nvidia-application-profiles-rc.d/50-limit-free-buffer-pool-in-wayland-compositors.json
+if [ "$nvidia" = 1 ] && [ ! -e "$prof" ] && ask "NVIDIA: write niri's VRAM fix to $prof?"; then
+  run sudo mkdir -p "${prof%/*}"
+  if [ "$dry" = 1 ]; then echo "would write: $prof"; else
+    printf '%s\n' '{"rules": [{"pattern": {"feature": "procname", "matches": "niri"}, "profile": "Limit Free Buffer Pool On Wayland Compositors"}],' \
+      ' "profiles": [{"name": "Limit Free Buffer Pool On Wayland Compositors", "settings": [{"key": "GLVidHeapReuseRatio", "value": 0}]}]}' \
+      | sudo tee "$prof" >/dev/null
+    echo "+ wrote $prof"
+  fi
+fi
+
+# links into $HOME, one stow package per folder; a file in the way goes to the backup
+step=links
 for p in btop fastfetch foot matugen mpv niri quickshell zathura zsh; do
   # dry run on a fresh machine: stow comes with the packages above
   command -v stow >/dev/null || { echo "would stow: $p"; done_any=1; continue; }
+  out=$(stow -n -v -d "$here" -t "$HOME" "$p" 2>&1) || true
+  moved=0
+  while IFS= read -r f; do
+    [ -z "$f" ] || { stash "$f"; moved=1; }
+  done <<EOF
+$(printf '%s\n' "$out" | sed -n 's/.* over existing target \(.*\) since .*/\1/p; s/.*existing target is [^:]*: \(.*\)$/\1/p')
+EOF
+  [ "$dry" = 1 ] && [ "$moved" = 1 ] && { echo "would stow: $p"; continue; }
   out=$(stow -n -v -d "$here" -t "$HOME" "$p" 2>&1) || { echo "$out" >&2; exit 1; }
   echo "$out" | grep -q "^LINK" && run stow -d "$here" -t "$HOME" "$p"
 done
 
-# services
+# this machine's keyboard (niri reads local.kdl last; outputs go there too)
+step="keyboard layout"
+loc="$HOME/.config/niri/local.kdl"
+if [ ! -e "$loc" ]; then
+  # gnome's first layout, else the system's
+  src=$(gsettings get org.gnome.desktop.input-sources sources 2>/dev/null | grep -o "'xkb', '[^']*'" | head -1 | cut -d"'" -f4)
+  if [ -n "$src" ]; then lay=${src%%+*}; var=; [ "$src" = "$lay" ] || var=${src#*+}
+  else
+    lay=$(localectl status 2>/dev/null | sed -n 's/.*X11 Layout: *//p')
+    var=$(localectl status 2>/dev/null | sed -n 's/.*X11 Variant: *//p')
+  fi
+  case "$lay" in n/a | "(unset)") lay= ;; esac
+  case "$var" in n/a | "(unset)") var= ;; esac
+  lay=${lay:-us}
+  if [ "$dry" = 1 ]; then echo "would write: $loc (layout $lay${var:+, variant $var})"; done_any=1; else
+    { printf '// this machine only\ninput {\n  keyboard {\n    xkb {\n      layout "%s"\n' "$lay"
+      [ -z "$var" ] || printf '      variant "%s"\n' "$var"
+      printf '    }\n  }\n}\n\n// outputs: niri msg outputs lists them\n// output "eDP-1" {\n//   scale 1\n// }\n'; } > "$loc"
+    echo "+ wrote $loc (layout $lay${var:+, variant $var})"; done_any=1
+  fi
+fi
+
+# services: each one asked, and only where it has something to run
+step=services
 for s in NetworkManager bluetooth power-profiles-daemon; do
-  systemctl is-enabled -q "$s" 2>/dev/null || run sudo systemctl enable --now "$s"
+  systemctl is-enabled -q "$s" 2>/dev/null && continue
+  case "$s" in
+    bluetooth) [ -n "$(ls /sys/class/bluetooth 2>/dev/null)" ] || { echo "no bluetooth adapter: bluetooth stays off"; continue; } ;;
+    power-profiles-daemon)
+      other=
+      for o in tlp tuned auto-cpufreq; do systemctl is-enabled -q "$o" 2>/dev/null && other=$o; done
+      [ -z "$other" ] || { echo "$other manages power: power-profiles-daemon stays off"; continue; } ;;
+  esac
+  ask "enable and start $s?" && run sudo systemctl enable --now "$s"
 done
 
 # gtk3 apps take matugen's gtk.css on top of adw-gtk3
 # (needs the session bus: from a bare tty it says so and goes on)
+step=gtk
 if [ -z "${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
   echo "later, inside niri: gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark"
 else
@@ -49,6 +143,7 @@ else
 fi
 
 # pywalfox: both manifests start matugen's host
+step=pywalfox
 host="$HOME/.config/matugen/pywalfox-host.sh"
 for d in "$HOME/.mozilla/native-messaging-hosts" "$HOME/.config/mozilla/native-messaging-hosts"; do
   grep -Fqs "\"path\": \"$host\"" "$d/pywalfox.json" && continue
@@ -58,10 +153,38 @@ for d in "$HOME/.mozilla/native-messaging-hosts" "$HOME/.config/mozilla/native-m
   echo "+ wrote $d/pywalfox.json"; done_any=1
 done
 
-# colors: generated files exist after the first apply
-if [ ! -f "$HOME/.config/niri/colors.kdl" ]; then
-  if [ -f "$HOME/.cache/matugen/current" ]; then run "$HOME/.config/matugen/apply.sh"
-  else echo "next: pick a wallpaper with Mod+W, or run ~/.config/matugen/apply.sh <image> [dark|light]"; fi
+# firefox: the theme's userChrome/userContent, only if asked (pywalfox works without them)
+step=firefox
+for pr in "$HOME"/.mozilla/firefox/*.default* "$HOME"/.config/mozilla/firefox/*.default*; do
+  [ -d "$pr" ] || continue
+  [ "$(readlink "$pr/chrome/userChrome.css" 2>/dev/null)" != "$HOME/.cache/matugen/userChrome.css" ] || continue
+  ask "Firefox: link the theme's userChrome.css and userContent.css into ${pr##*/}?" || continue
+  run mkdir -p "$pr/chrome"
+  for f in userChrome.css userContent.css; do
+    if [ -e "$pr/chrome/$f" ] || [ -L "$pr/chrome/$f" ]; then stash "${pr#"$HOME"/}/chrome/$f"; fi
+    run ln -s "$HOME/.cache/matugen/$f" "$pr/chrome/$f"
+  done
+  if [ -e "$pr/user.js" ]; then echo "then in about:config: toolkit.legacyUserProfileCustomizations.stylesheets = true"
+  elif [ "$dry" = 1 ]; then echo "would write: $pr/user.js (lets Firefox read userChrome.css)"
+  else
+    echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' > "$pr/user.js"
+    echo "+ wrote $pr/user.js"
+  fi
+done
+
+# first theme: the first wallpaper there is, else the one shipped here
+step="first theme"
+if [ ! -f "$HOME/.cache/matugen/current" ]; then
+  walls="$HOME/Pictures/Wallpapers"
+  img=$(ls "$walls"/*.jpg "$walls"/*.jpeg "$walls"/*.png "$walls"/*.webp 2>/dev/null | head -1 || true)
+  if [ -z "$img" ]; then
+    img="$walls/default.jpg"
+    run mkdir -p "$walls"
+    run cp "$here/wallpapers/default.jpg" "$img"
+  fi
+  run "$HOME/.config/matugen/apply.sh" "$img" dark
+elif [ ! -f "$HOME/.config/niri/colors.kdl" ]; then
+  run "$HOME/.config/matugen/apply.sh"
 fi
 
 [ "$done_any" = 1 ] || echo "nothing to do"

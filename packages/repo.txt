@@ -17,8 +17,10 @@ bluez-utils
 brightnessctl
 ddcutil
 power-profiles-daemon
+upower
 pipewire
 pipewire-pulse
+libpulse
 wireplumber
 libqalculate
 fd
