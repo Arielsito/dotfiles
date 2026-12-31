@@ -96,12 +96,12 @@ Item {
     text: big.text
     font: big.font
   }
-  // frosted clock: the wallpaper, brighter, seen through the digits
+  // clock, over its shadow; takes over from the bar clock in a blink, both ways
   Item {
     id: clockLayer
+    z: 4
     anchors.fill: parent
-    visible: false
-    layer.enabled: true
+    opacity: root.curtain && !root.warm ? Math.min(1, root.t / 0.04) : 1
     Item {
       id: fly
       readonly property real s0: bigM.advanceWidth > 0 ? small.advanceWidth / bigM.advanceWidth : 1
@@ -162,29 +162,6 @@ Item {
       renderType: big.renderType
     }
   }
-  // reuses the cached background blur
-  MultiEffect {
-    z: 3
-    anchors.fill: parent
-    source: bgBlur
-    autoPaddingEnabled: false
-    brightness: 0.45
-    maskEnabled: true
-    maskSource: clockLayer
-    maskThresholdMin: 0.5
-    // the full spread keeps the antialiased edge of the digits; less stair-steps curves
-    maskSpreadAtMin: 1
-    opacity: root.late
-  }
-  MultiEffect {
-    z: 3
-    anchors.fill: parent
-    source: clockLayer
-    autoPaddingEnabled: false
-    // takes over from the bar clock in a blink, both ways
-    opacity: (0.55 + 0.45 * (1 - root.late)) * (root.curtain && !root.warm ? Math.min(1, root.t / 0.04) : 1)
-  }
-
   // the bar itself becomes the prompt: it shrinks to a lock, the dots grow it on the island spring
   Rectangle {
     id: pill
