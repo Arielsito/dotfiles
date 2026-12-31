@@ -16,15 +16,26 @@ Item {
   readonly property int count: Math.max(2, Math.floor((width - 2) / 4) + 1)
   readonly property real step: (width - 2) / (count - 1)
 
-  // needle
-  property real pos: Math.max(0, Math.min(1, value))
+  // needle; with holdSent it keeps the sent value until the value catches up (players report seeks late)
+  property bool holdSent: false
+  property real held: -1
+  onValueChanged: if (held >= 0 && Math.abs(value - held) <= 1 / (count - 1)) held = -1
+  Timer { id: release; interval: 1000; onTriggered: root.held = -1 }
+  property real pos: Math.max(0, Math.min(1, held >= 0 ? held : value))
   Behavior on pos {
     enabled: !area.dragging
     NumberAnimation { duration: Theme.base; easing.type: Easing.OutCubic }
   }
 
   function bump(d, k) { return Math.exp(-d / k); }
-  function send(v) { root.moved(Math.max(0, Math.min(1, v))); }
+  function send(v) {
+    const c = Math.max(0, Math.min(1, v));
+    if (holdSent) {
+      held = c;
+      release.restart();
+    }
+    root.moved(c);
+  }
 
   Repeater {
     model: root.count
@@ -68,6 +79,6 @@ Item {
   WheelHandler {
     enabled: root.interactive && root.wheel
     acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
-    onWheel: e => root.send(root.value + (e.angleDelta.y > 0 ? 0.05 : -0.05))
+    onWheel: e => root.send((root.held >= 0 ? root.held : root.value) + (e.angleDelta.y > 0 ? 0.05 : -0.05))
   }
 }

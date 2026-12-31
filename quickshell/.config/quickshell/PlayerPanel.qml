@@ -276,6 +276,7 @@ Item {
       width: left.x - 12 - x
       anchors.verticalCenter: parent.verticalCenter
       value: root.length > 0 ? root.position / root.length : 0
+      holdSent: true
       muted: !root.live
       interactive: !!root.player?.canSeek && root.length > 0
       onMoved: v => { if (root.player) root.player.position = v * root.length; }
