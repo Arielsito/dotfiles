@@ -9,11 +9,6 @@ window-rule {
 }
 
 window-rule {
-  match is-active=false
-  opacity 0.95
-}
-
-window-rule {
   match app-id=r#"^float$"#
   open-floating true
   default-column-width { fixed 1000; }
@@ -21,9 +16,6 @@ window-rule {
 }
 
 window-rule {
-  match app-id=r#"^foot(client)?$"#
-  match app-id=r#"^float$"#
-  match app-id=r#"^float-tui$"#
   background-effect {
     blur true
   }
