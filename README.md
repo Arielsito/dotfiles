@@ -35,7 +35,7 @@ The first theme comes from the first image in `~/Pictures/Wallpapers`, or from `
 
 **Other apps:** matugen themes an app only if it is installed. Before it first writes over a config of yours, it saves a copy in `~/.local/state/dotfiles-backup/matugen/`.
 
-**Firefox:** install the [Pywalfox](https://addons.mozilla.org/firefox/addon/pywalfox/) extension and leave its "Use included userChrome.css" off. `install.sh` can also link the theme's `userChrome.css` and `userContent.css` into your profile, but only if you say yes.
+**Firefox:** install the [Pywalfox](https://addons.mozilla.org/firefox/addon/pywalfox/) extension and leave its "Use included userChrome.css" off.
 
 ## Keys
 

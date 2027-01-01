@@ -156,25 +156,6 @@ for d in "$HOME/.mozilla/native-messaging-hosts" "$HOME/.config/mozilla/native-m
   echo "+ wrote $d/pywalfox.json"; done_any=1
 done
 
-# firefox: the theme's userChrome/userContent, only if asked (pywalfox works without them)
-step=firefox
-for pr in "$HOME"/.mozilla/firefox/*.default* "$HOME"/.config/mozilla/firefox/*.default*; do
-  [ -d "$pr" ] || continue
-  [ "$(readlink "$pr/chrome/userChrome.css" 2>/dev/null)" != "$HOME/.cache/matugen/userChrome.css" ] || continue
-  ask "Firefox: link the theme's userChrome.css and userContent.css into ${pr##*/}?" || continue
-  run mkdir -p "$pr/chrome"
-  for f in userChrome.css userContent.css; do
-    if [ -e "$pr/chrome/$f" ] || [ -L "$pr/chrome/$f" ]; then stash "${pr#"$HOME"/}/chrome/$f"; fi
-    run ln -s "$HOME/.cache/matugen/$f" "$pr/chrome/$f"
-  done
-  if [ -e "$pr/user.js" ]; then echo "then in about:config: toolkit.legacyUserProfileCustomizations.stylesheets = true"
-  elif [ "$dry" = 1 ]; then echo "would write: $pr/user.js (lets Firefox read userChrome.css)"
-  else
-    echo 'user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);' > "$pr/user.js"
-    echo "+ wrote $pr/user.js"
-  fi
-done
-
 # first theme: the first wallpaper there is, else the one shipped here
 step="first theme"
 if [ ! -f "$HOME/.cache/matugen/current" ]; then
