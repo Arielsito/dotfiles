@@ -16,12 +16,19 @@ Item {
       d = { message: f.message, icon: f.iconName ? Quickshell.iconPath(f.iconName, true) : "", action: f.actionId };
   }
   property bool details: false
+  // kept while the island closes
+  property string other: ""
   Connections {
     target: Polkit
+    function onOtherChanged() {
+      if (Polkit.flow)
+        root.other = Polkit.other;
+    }
     function onFlowChanged() {
       if (!Polkit.flow)
         return;
       root.take();
+      root.other = Polkit.other;
       root.details = false;
       field.reset();
     }
@@ -30,7 +37,10 @@ Item {
         field.fail();
     }
   }
-  Component.onCompleted: take()
+  Component.onCompleted: {
+    take();
+    other = Polkit.other;
+  }
 
   focus: true
   // printable keys only, 128 max; esc cancels even while checking
@@ -132,7 +142,9 @@ Item {
       x: 18
       anchors.verticalCenter: parent.verticalCenter
       // pam's own prompt when it asks for something else
-      text: (Polkit.flow?.inputPrompt ?? "").replace(/:\s*$/, "") || "Password"
+      width: parent.width - 36
+      elide: Text.ElideRight
+      text: ((Polkit.flow?.inputPrompt ?? "").replace(/:\s*$/, "") || "Password") + (root.other ? " for " + root.other : "")
       color: Theme.muted
       opacity: field.count ? 0 : 1
       Behavior on opacity { NumberAnimation { duration: Theme.fast; easing.type: Easing.OutCubic } }

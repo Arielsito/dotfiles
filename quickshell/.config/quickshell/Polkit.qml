@@ -8,6 +8,9 @@ Singleton {
   id: root
 
   readonly property var flow: agent.flow
+  // asked as someone else: their name, for the prompt
+  readonly property var who: flow?.selectedIdentity ?? null
+  readonly property string other: who && who.string !== Quickshell.env("USER") ? (who.displayName || who.string) : ""
   // locked or locking: waits for the unlock
   readonly property bool wanted: !!flow && !Lock.locked && !Lock.curtain
   // never logged, never passed to a command
@@ -47,6 +50,15 @@ Singleton {
     held = 0;
     wrong = false;
     ok = false;
+    // quickshell asks the first identity: you, if you're one of them, once per prompt
+    const ids = flow.identities;
+    for (let i = 0; i < ids.length; i++) {
+      if (!ids[i].isGroup && ids[i].string === Quickshell.env("USER")) {
+        if (ids[i] !== flow.selectedIdentity)
+          flow.selectedIdentity = ids[i];
+        break;
+      }
+    }
   }
 
   function submit() {
