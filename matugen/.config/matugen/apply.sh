@@ -121,10 +121,11 @@ done
 if command -v pywalfox >/dev/null; then
   prefs=$(ls "$HOME"/.config/mozilla/firefox/*.default*/prefs.js "$HOME"/.mozilla/firefox/*.default*/prefs.js 2>/dev/null | head -1)
   theme=$(sed -n 's/.*"extensions.activeThemeID", "\([^"]*\)".*/\1/p' "$prefs" 2>/dev/null)
+  log="${state%/*}/pywalfox.log"
   case "$theme" in
-    "" | default-theme@mozilla.org | pywalfox@frewacom.org)
+    # Firefox's own themes end in @mozilla.org; a store theme is left alone
+    "" | *@mozilla.org | pywalfox@frewacom.org)
       # pywalfox sends to its socket and exits 0 even when nobody listens: an open Firefox that isn't listening gets a notice
-      log="${state%/*}/pywalfox.log"
       { pywalfox "$mode"; pywalfox update; } > "$log" 2>&1
       sock="${TMPDIR:-/tmp}/pywalfox_socket_$(id -u)"
       if pgrep -x firefox >/dev/null && ! python3 -c 'import socket, sys; socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM).connect(sys.argv[1])' "$sock" 2>>"$log"; then
@@ -132,5 +133,6 @@ if command -v pywalfox >/dev/null; then
         notify-send -a Themes "Firefox kept its colors" "Pywalfox isn't connected. Restart Firefox, and check that the Pywalfox extension is installed." 9>&- || true
       fi
       ;;
+    *) echo "apply.sh: pywalfox skipped: Firefox uses the store theme $theme" > "$log" ;;
   esac
 fi
