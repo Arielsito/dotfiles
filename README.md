@@ -1,6 +1,6 @@
 # dotfiles
 
-Arch Linux with **niri** and a **Quickshell** dynamic island. Pick a wallpaper and everything recolors live, through **matugen**.
+Arch Linux with **niri** and a **Quickshell** dynamic island. Pick a wallpaper and the shell, niri and the terminal recolor live, through **matugen**; so do btop, cava, zathura, mpv, Neovim and Firefox (with Pywalfox). GTK apps like Nautilus, imv and OBS take the new colors when you reopen them.
 
 | | |
 | --- | --- |
@@ -29,9 +29,17 @@ cd ~/dotfiles
 
 It installs the missing packages (pacman, and paru or yay for the AUR) and links each folder into `$HOME` with stow. It asks before it enables NetworkManager, bluetooth or power-profiles-daemon, and before it installs a missing graphics driver. Drivers already in use are left alone; on NVIDIA it offers niri's VRAM fix. A file in the way moves to `~/.local/state/dotfiles-backup/<date>/`, and the script prints where. Running it again changes nothing.
 
-The first theme comes from the first image in `~/Pictures/Wallpapers`, or from `wallpapers/default.jpg` (a photo from Unsplash). Log in on tty1, or pick niri in your display manager. To change the wallpaper, press **Mod+W**.
+The first theme comes from the first image in `~/Pictures/Wallpapers`, or from `wallpapers/default.jpg`. Log in on tty1 (with zsh as your login shell, niri starts by itself; without zsh, run `niri-session`), or pick niri in your display manager. To change the wallpaper, press **Mod+W**.
 
 **This machine:** the keyboard layout and outputs live in `~/.config/niri/local.kdl`. The first run writes it from your current layout, and it is not in git.
+
+**Two GPUs:** if an external monitor lags on a laptop with two GPUs, have niri render on the GPU that monitor is wired to. `ls /sys/class/drm` shows which card has the port (for example `card1-HDMI-A-1`). `ls -l /dev/dri/by-path` shows that card's render node: the `renderD…` with the same PCI address. Add it to `local.kdl`, then log in again:
+
+```kdl
+debug {
+  render-drm-device "/dev/dri/renderD129"
+}
+```
 
 **Other apps:** matugen themes an app only if it is installed. Before it first writes over a config of yours, it saves a copy in `~/.local/state/dotfiles-backup/matugen/`.
 
