@@ -55,7 +55,7 @@ debug {
 | Key | Opens |
 | --- | --- |
 | `Mod+Space` | launcher: `>` run, `/` files, `?` web, `:` clipboard |
-| `Mod+Alt+V` | clipboard history |
+| `Mod+V` | clipboard history |
 | `Mod+W` | wallpaper picker |
 | `Mod+A` | control center |
 | `Mod+G` | hub |
@@ -63,10 +63,11 @@ debug {
 | `Mod+Shift+C` | calendar |
 | `Mod+Shift+G` | timer |
 | `Mod+N` | notifications |
-| `Mod+E` | power menu |
-| `Mod+Alt+L` | lock |
+| `Mod+Shift+N` | focus |
+| `Mod+Shift+Escape` | power menu |
+| `Mod+Escape` | lock |
 | `Mod+I` | settings |
-| `Print` | screenshot or recording |
+| `Print` / `Mod+Shift+S` | screenshot or recording |
 
 </details>
 
@@ -77,13 +78,15 @@ debug {
 | --- | --- |
 | `Mod+Return` | foot |
 | `Mod+B` | Firefox |
+| `Mod+E` | Yazi |
 | `Mod+Q` | close |
 | `Mod+O` | overview |
 | `Mod+F` / `Mod+Shift+F` | maximize / fullscreen |
-| `Mod+V` | toggle floating |
+| `Mod+Shift+V` | toggle floating |
 | `Mod+H/J/K/L` or arrows | focus |
 | `Mod+Ctrl+H/J/K/L` | move |
 | `Mod+1…9` / `Mod+Shift+1…9` | go to / move to workspace |
-| `Mod+Shift+/` | every other niri key |
+
+Every other key is in Settings > Shortcuts.
 
 </details>

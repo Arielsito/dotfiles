@@ -1,7 +1,30 @@
 binds {
   // help and session
-  Mod+Shift+Slash { show-hotkey-overlay; }
-  Mod+Shift+P { power-off-monitors; }
+  // Mod+Shift+Slash { show-hotkey-overlay; }
+  // Mod+Shift+P { power-off-monitors; }
+
+  // shell
+  Mod+I hotkey-overlay-title="Settings" { spawn "qs" "ipc" "call" "settings" "toggle"; }
+  Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "foot"; }
+  Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
+  Mod+V hotkey-overlay-title="Clipboard" { spawn "qs" "ipc" "call" "launcher" "clipboard"; }
+  Mod+W hotkey-overlay-title="Wallpaper" { spawn "qs" "ipc" "call" "themes" "toggle"; }
+  Mod+N hotkey-overlay-title="Notification center" { spawn "qs" "ipc" "call" "notifications" "toggle"; }
+  Mod+Shift+N hotkey-overlay-title="Focus" { spawn "qs" "ipc" "call" "notifications" "focus"; }
+  Mod+A hotkey-overlay-title="Control Center" { spawn "qs" "ipc" "call" "control" "toggle"; }
+  Mod+G hotkey-overlay-title="Clock" { spawn "qs" "ipc" "call" "hub" "toggle"; }
+  Mod+Shift+G hotkey-overlay-title="Timer" { spawn "qs" "ipc" "call" "timer" "open"; }
+  Mod+Shift+C hotkey-overlay-title="Calendar" { spawn "qs" "ipc" "call" "month" "toggle"; }
+  Mod+Shift+M hotkey-overlay-title="Music" { spawn "qs" "ipc" "call" "player" "toggle"; }
+  Mod+Shift+Escape hotkey-overlay-title="Power Menu" { spawn "qs" "ipc" "call" "power" "toggle"; }
+  Mod+Escape hotkey-overlay-title="Lock" { spawn "qs" "ipc" "call" "lock" "lock"; }
+  Mod+B hotkey-overlay-title="Browser" { spawn-sh "command -v firefox >/dev/null && exec firefox; notify-send -a Browser 'Firefox is not installed' 'install.sh can install it, or change Mod+B in binds.kdl'"; }
+  Mod+E hotkey-overlay-title="File Manager" { spawn "foot" "yazi"; }
+
+  // screenshot
+  Print hotkey-overlay-title="Screenshot" { spawn "qs" "ipc" "call" "capture" "toggle"; }
+  Mod+Shift+S hotkey-overlay-title="Screenshot" { spawn "qs" "ipc" "call" "capture" "toggle"; }
+  Alt+Print { screenshot-window; }
 
   // windows
   Mod+Q { close-window; }
@@ -13,8 +36,8 @@ binds {
   Mod+Equal { set-column-width "+10%"; }
   Mod+Shift+Minus { set-window-height "-10%"; }
   Mod+Shift+Equal { set-window-height "+10%"; }
-  Mod+V       { toggle-window-floating; }
-  Mod+Shift+V { switch-focus-between-floating-and-tiling; }
+  Mod+Shift+V       { toggle-window-floating; }
+  Mod+Alt+V { switch-focus-between-floating-and-tiling; }
   Mod+T { toggle-column-tabbed-display; }
   Mod+C { center-column; }
 
@@ -72,11 +95,21 @@ binds {
   Mod+Shift+7 { move-column-to-workspace 7; }
   Mod+Shift+8 { move-column-to-workspace 8; }
   Mod+Shift+9 { move-column-to-workspace 9; }
+  Mod+Page_Down      { focus-workspace-down; }
+  Mod+Page_Up        { focus-workspace-up; }
+  Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
+  Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
+  Mod+Shift+Page_Down { move-workspace-down; }
+  Mod+Shift+Page_Up   { move-workspace-up; }
 
-  // ss
-  Print hotkey-overlay-title="Screenshot" { spawn "qs" "ipc" "call" "capture" "toggle"; }
-  Ctrl+Print { screenshot-screen; }
-  Alt+Print { screenshot-window; }
+  // columns
+  Mod+End  { focus-column-last; }
+  Mod+Ctrl+Home { move-column-to-first; }
+  Mod+Ctrl+End  { move-column-to-last; }
+  Mod+M { maximize-window-to-edges; }
+  Mod+Ctrl+F { expand-column-to-available-width; }
+  Mod+Ctrl+C { center-visible-columns; }
+  Mod+Ctrl+R { reset-window-height; }
 
   // volume, brightness and audio
   XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1+ -l 1.0"; }
@@ -89,86 +122,4 @@ binds {
   XF86AudioStop        allow-when-locked=true { spawn-sh "playerctl stop"; }
   XF86AudioPrev        allow-when-locked=true { spawn-sh "playerctl previous"; }
   XF86AudioNext        allow-when-locked=true { spawn-sh "playerctl next"; }
-
-  // custom
-  Mod+I hotkey-overlay-title="Settings" { spawn "qs" "ipc" "call" "settings" "toggle"; }
-  Mod+Return hotkey-overlay-title="Open a Terminal" { spawn "foot"; }
-  Mod+Space hotkey-overlay-title="Launcher" { spawn "qs" "ipc" "call" "launcher" "toggle"; }
-  Mod+Alt+V hotkey-overlay-title="Clipboard" { spawn "qs" "ipc" "call" "launcher" "clipboard"; }
-  Mod+W hotkey-overlay-title="Wallpaper" { spawn "qs" "ipc" "call" "themes" "toggle"; }
-  Mod+N hotkey-overlay-title="Notification center" { spawn "qs" "ipc" "call" "notifications" "toggle"; }
-  Mod+Shift+N hotkey-overlay-title="Focus" { spawn "qs" "ipc" "call" "notifications" "focus"; }
-  Mod+A hotkey-overlay-title="Control Center" { spawn "qs" "ipc" "call" "control" "toggle"; }
-  Mod+G hotkey-overlay-title="Clock" { spawn "qs" "ipc" "call" "hub" "toggle"; }
-  Mod+Shift+G hotkey-overlay-title="Timer" { spawn "qs" "ipc" "call" "timer" "open"; }
-  Mod+Shift+C hotkey-overlay-title="Calendar" { spawn "qs" "ipc" "call" "month" "toggle"; }
-  Mod+Shift+M hotkey-overlay-title="Music" { spawn "qs" "ipc" "call" "player" "toggle"; }
-  Mod+E hotkey-overlay-title="Power Menu" { spawn "qs" "ipc" "call" "power" "toggle"; }
-  Mod+Alt+L hotkey-overlay-title="Lock" { spawn "qs" "ipc" "call" "lock" "lock"; }
-  Mod+B hotkey-overlay-title="Browser" { spawn-sh "command -v firefox >/dev/null && exec firefox; notify-send -a Browser 'Firefox is not installed' 'install.sh can install it, or change Mod+B in binds.kdl'"; }
-
-  Mod+End  { focus-column-last; }
-  Mod+Ctrl+Home { move-column-to-first; }
-  Mod+Ctrl+End  { move-column-to-last; }
-
-
-  Mod+Page_Down      { focus-workspace-down; }
-  Mod+Page_Up        { focus-workspace-up; }
-  Mod+U              { focus-workspace-down; }
-  // Mod+I              { focus-workspace-up; }
-  Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
-  Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
-  Mod+Ctrl+U         { move-column-to-workspace-down; }
-  Mod+Ctrl+I         { move-column-to-workspace-up; }
-
-  Mod+Shift+Page_Down { move-workspace-down; }
-  Mod+Shift+Page_Up   { move-workspace-up; }
-  Mod+Shift+U         { move-workspace-down; }
-  Mod+Shift+I         { move-workspace-up; }
-
-  Mod+Comma  { consume-window-into-column; }
-  // Expel the bottom window from the focused column to the right.
-  Mod+Period { expel-window-from-column; }
-
-
-  Mod+Ctrl+Shift+R { switch-preset-window-height; }
-  Mod+Ctrl+R { reset-window-height; }
-
-  // While maximize-column leaves gaps and borders around the window,
-  // maximize-window-to-edges doesn't: the window expands to the edges of the screen.
-  // This bind corresponds to normal window maximizing,
-  // e.g. by double-clicking on the titlebar.
-  Mod+M { maximize-window-to-edges; }
-
-  // Expand the focused column to space not taken up by other fully visible columns.
-  // Makes the column "fill the rest of the space".
-  Mod+Ctrl+F { expand-column-to-available-width; }
-
-  // Center all fully visible columns on screen.
-  Mod+Ctrl+C { center-visible-columns; }
-
-  // Finer width adjustments.
-  // This command can also:
-  // * set width in pixels: "1000"
-  // * adjust width in pixels: "-5" or "+5"
-  // * set width as a percentage of screen width: "25%"
-  // * adjust width as a percentage of screen width: "-10%" or "+10%"
-  // Pixel sizes use logical, or scaled, pixels. I.e. on an output with scale 2.0,
-  // set-column-width "100" will make the column occupy 200 physical screen pixels.
-
-  // Finer height adjustments when in column with other windows.
-
-
-  // Toggle tabbed column display mode.
-  // Windows in this column will appear as vertical tabs,
-  // rather than stacked on top of each other.
-
-  // Actions to switch layouts.
-  // Note: if you uncomment these, make sure you do NOT have
-  // a matching layout switch hotkey configured in xkb options above.
-  // Having both at once on the same hotkey will break the switching,
-  // since it will switch twice upon pressing the hotkey (once by xkb, once by niri).
-  // Mod+Space       { switch-layout "next"; }
-  // Mod+Shift+Space { switch-layout "prev"; }
-
 }
