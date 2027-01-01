@@ -123,8 +123,14 @@ if command -v pywalfox >/dev/null; then
   theme=$(sed -n 's/.*"extensions.activeThemeID", "\([^"]*\)".*/\1/p' "$prefs" 2>/dev/null)
   case "$theme" in
     "" | default-theme@mozilla.org | pywalfox@frewacom.org)
-      pywalfox "$mode" >/dev/null 2>&1 || true
-      pywalfox update >/dev/null 2>&1 || true
+      # pywalfox sends to its socket and exits 0 even when nobody listens: an open Firefox that isn't listening gets a notice
+      log="${state%/*}/pywalfox.log"
+      { pywalfox "$mode"; pywalfox update; } > "$log" 2>&1
+      sock="${TMPDIR:-/tmp}/pywalfox_socket_$(id -u)"
+      if pgrep -x firefox >/dev/null && ! python3 -c 'import socket, sys; socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM).connect(sys.argv[1])' "$sock" 2>>"$log"; then
+        echo "apply.sh: pywalfox isn't listening ($sock)" | tee -a "$log" >&2
+        notify-send -a Themes "Firefox kept its colors" "Pywalfox isn't connected. Restart Firefox, and check that the Pywalfox extension is installed." 9>&- || true
+      fi
       ;;
   esac
 fi
