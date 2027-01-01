@@ -2,12 +2,19 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// shortcuts: niri's binds.kdl, grouped by its comments; only to look at
+// shortcuts: niri's binds.kdl and local.kdl, grouped by their comments; only to look at
 Column {
   id: root
   width: parent?.width ?? 0
   spacing: 14
-  property var groups: []
+  property var main: []
+  property var local: []
+  // local.kdl comes last in niri, so its keys win
+  readonly property var groups: {
+    const ids = local.reduce((a, g) => a.concat(g.binds.map(b => b.id)), []);
+    return main.map(g => ({ name: g.name, binds: g.binds.filter(b => !ids.includes(b.id)) }))
+      .filter(g => g.binds.length).concat(local);
+  }
 
   // media keys: short names for the key and what it does
   readonly property var media: ({
@@ -39,10 +46,32 @@ Column {
     const name = m[1].replace(/-/g, " ");
     return name[0].toUpperCase() + name.slice(1) + (m[2] ? " " + m[2].replace(/"/g, "") : "");
   }
-  function parse(text) {
+  // only the lines inside binds { }
+  function bindLines(text) {
     const out = [];
-    let cur = { name: "General", binds: [] };
-    const lines = text.split("\n").map(l => l.trim());
+    let depth = 0, inside = false;
+    for (const l of text.split("\n").map(l => l.trim())) {
+      if (depth === 0 && /^binds\s*\{\s*$/.test(l)) {
+        inside = true;
+        depth = 1;
+        continue;
+      }
+      if (!l.startsWith("//"))
+        depth = Math.max(0, depth + (l.match(/\{/g) ?? []).length - (l.match(/\}/g) ?? []).length);
+      if (inside && depth <= 0) {
+        inside = false;
+        depth = 0;
+        continue;
+      }
+      if (inside)
+        out.push(l);
+    }
+    return out;
+  }
+  function parse(text, first) {
+    const out = [];
+    let cur = { name: first, binds: [] };
+    const lines = bindLines(text);
     for (let n = 0; n < lines.length; n++) {
       const l = lines[n];
       const c = l.match(/^\/\/\s*([^{]*)$/);
@@ -65,7 +94,7 @@ Column {
         const keys = b[1].split("+").map(k => media[k.replace(/^XF86/, "")] ? media[k.replace(/^XF86/, "")][0] : k.replace(/^XF86/, ""));
         const key = b[1].replace(/^XF86/, "");
         const title = b[2].match(/hotkey-overlay-title="([^"]*)"/);
-        cur.binds.push({ keys: keys, what: !title && media[key] ? media[key][1] : action(b[2], b[3]) });
+        cur.binds.push({ id: b[1], keys: keys, what: !title && media[key] ? media[key][1] : action(b[2], b[3]) });
       }
     }
     if (cur.binds.length)
@@ -75,7 +104,18 @@ Column {
   FileView {
     path: Quickshell.env("HOME") + "/.config/niri/binds.kdl"
     printErrors: false
-    onLoaded: root.groups = root.parse(text())
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: root.main = root.parse(text(), "General")
+    onLoadFailed: root.main = []
+  }
+  FileView {
+    path: Quickshell.env("HOME") + "/.config/niri/local.kdl"
+    printErrors: false
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: root.local = root.parse(text(), "This machine")
+    onLoadFailed: root.local = []
   }
 
   Repeater {
