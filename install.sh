@@ -132,6 +132,28 @@ if [ ! -e "$loc" ]; then
   fi
 fi
 
+# polkit: with two or more admins, each one gets their own password prompt
+step="polkit admin rule"
+rule=/etc/polkit-1/rules.d/40-current-admin.rules
+admins=$(getent group wheel | cut -d: -f4 | tr , '\n' | grep -c . || true)
+if [ "$admins" -gt 1 ]; then
+  q="$admins admins in wheel: make polkit ask for your own password, not another admin's (writes $rule; stops faillock failures on the other admin)?"
+  # rules.d is root:polkitd 750: only sudo can see inside
+  if [ "$dry" = 1 ] && ! sudo -n true 2>/dev/null; then
+    echo "would check with sudo: $rule"
+    ask "$q"
+    echo "would write: $rule"
+  elif ! sudo test -e "$rule" && ask "$q"; then
+    if [ "$dry" = 1 ]; then echo "would write: $rule"; else
+      printf '%s\n' 'polkit.addAdminRule(function(action, subject) {' \
+        '  if (subject.isInGroup("wheel"))' \
+        '    return ["unix-user:" + subject.user];' \
+        '});' | sudo tee "$rule" >/dev/null
+      echo "+ wrote $rule"
+    fi
+  fi
+fi
+
 # services: each one asked, and only where it has something to run
 step=services
 for s in NetworkManager bluetooth power-profiles-daemon; do
