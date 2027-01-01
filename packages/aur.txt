@@ -1,3 +1,2 @@
 quickshell-git
-python-pywalfox
 ttf-dm-fonts-git

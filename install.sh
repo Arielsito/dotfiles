@@ -35,14 +35,27 @@ stash() {
 
 # packages: only the missing ones (pacman -T knows what others provide)
 step=packages
-for f in repo.txt aur.txt; do [ -f "$here/packages/$f" ] || { echo "missing $here/packages/$f" >&2; exit 1; }; done
+for f in repo.txt aur.txt optional.txt; do [ -f "$here/packages/$f" ] || { echo "missing $here/packages/$f" >&2; exit 1; }; done
 missing=$(pacman -T $(list "$here/packages/repo.txt") || true)
 [ -z "$missing" ] || run sudo pacman -S --needed $missing
+# AUR: paru or yay
+aur() {
+  h=$(command -v paru || command -v yay || true)
+  [ -n "$h" ] || { echo "AUR packages missing, install paru or yay first: $*" >&2; exit 1; }
+  run "${h##*/}" -S --needed "$@"
+}
 missing=$(pacman -T $(list "$here/packages/aur.txt") || true)
-if [ -n "$missing" ]; then
-  aur=$(command -v paru || command -v yay || true)
-  [ -n "$aur" ] || { echo "AUR packages missing, install paru or yay first: $missing" >&2; exit 1; }
-  run "${aur##*/}" -S --needed $missing
+[ -z "$missing" ] || aur $missing
+# optional apps: one question for all of them
+step="optional apps"
+missing=$(pacman -T $(list "$here/packages/optional.txt") || true)
+if [ -n "$missing" ] && ask "optional apps, the rice works without them: $(echo $missing). Install them?"; then
+  repo= other=
+  for p in $missing; do
+    if pacman -Si "$p" >/dev/null 2>&1; then repo="$repo $p"; else other="$other $p"; fi
+  done
+  [ -z "$repo" ] || run sudo pacman -S --needed $repo
+  [ -z "$other" ] || aur $other
 fi
 
 # graphics: a card with a driver in use is left alone

@@ -7,6 +7,7 @@ stow
 zsh
 # colors and wallpaper
 matugen
+python
 awww
 ffmpeg
 adw-gtk-theme
@@ -20,6 +21,7 @@ power-profiles-daemon
 upower
 pipewire
 pipewire-pulse
+pipewire-audio
 libpulse
 wireplumber
 libqalculate
@@ -27,6 +29,8 @@ fd
 fzf
 cliphist
 wl-clipboard
+xdg-utils
+xdg-user-dirs
 wlsunset
 grim
 wf-recorder
@@ -36,18 +40,11 @@ playerctl
 sound-theme-freedesktop
 # apps with templates
 foot
-fastfetch
-btop
-imv
-mpv
-zathura
-zathura-pdf-mupdf
 nautilus
-yazi
-firefox
 # fonts and icons
 inter-font
 ttf-iosevka-nerd
 noto-fonts
 noto-fonts-emoji
 papirus-icon-theme
+qt6-imageformats

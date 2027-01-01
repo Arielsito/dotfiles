@@ -1,0 +1,13 @@
+# apps the rice themes but doesn't need; install.sh asks once for all
+firefox
+python-pywalfox
+yazi
+zathura
+zathura-pdf-mupdf
+mpv
+imv
+btop
+fastfetch
+cava
+obs-studio
+neovim
