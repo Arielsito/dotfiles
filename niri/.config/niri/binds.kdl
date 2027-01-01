@@ -18,6 +18,8 @@ binds {
   Mod+Shift+M hotkey-overlay-title="Music" { spawn "qs" "ipc" "call" "player" "toggle"; }
   Mod+Shift+Escape hotkey-overlay-title="Power Menu" { spawn "qs" "ipc" "call" "power" "toggle"; }
   Mod+Escape hotkey-overlay-title="Lock" { spawn "qs" "ipc" "call" "lock" "lock"; }
+  Mod+Shift+Grave hotkey-overlay-title="Power Menu" { spawn "qs" "ipc" "call" "power" "toggle"; }
+  Mod+Grave hotkey-overlay-title="Lock" { spawn "qs" "ipc" "call" "lock" "lock"; }
   Mod+B hotkey-overlay-title="Browser" { spawn-sh "command -v firefox >/dev/null && exec firefox; notify-send -a Browser 'Firefox is not installed' 'install.sh can install it, or change Mod+B in binds.kdl'"; }
   Mod+E hotkey-overlay-title="File Manager" { spawn "foot" "yazi"; }
 
