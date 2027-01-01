@@ -169,6 +169,21 @@ for d in "$HOME/.mozilla/native-messaging-hosts" "$HOME/.config/mozilla/native-m
   echo "+ wrote $d/pywalfox.json"; done_any=1
 done
 
+# images open in imv where no default is chosen yet (only if imv is installed)
+step="image viewer"
+app=/usr/share/applications/imv.desktop
+if [ -f "$app" ] && command -v xdg-mime >/dev/null; then
+  # the types set under [Default Applications] in any mimeapps.list niri reads
+  set=$(for d in "${XDG_CONFIG_HOME:-$HOME/.config}" /etc/xdg /usr/share/applications; do
+    for n in mimeapps.list niri-mimeapps.list; do [ -f "$d/$n" ] && { echo "[]"; cat "$d/$n"; echo; }; done
+  done | awk '/^\[/ { d = $0 == "[Default Applications]" } d && /=/ { sub(/=.*/, ""); print }')
+  todo=
+  for t in $(sed -n 's/^MimeType=//p' "$app" | tr ';' ' '); do
+    printf '%s\n' "$set" | grep -qxF "$t" || todo="$todo $t"
+  done
+  [ -z "$todo" ] || run xdg-mime default imv.desktop $todo
+fi
+
 # first theme: the first wallpaper there is, else the one shipped here
 step="first theme"
 if [ ! -f "$HOME/.cache/matugen/current" ]; then
